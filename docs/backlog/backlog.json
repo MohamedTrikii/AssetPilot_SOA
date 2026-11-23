@@ -529,9 +529,7 @@
       "points": 3,
       "sprint": "S3",
       "component": "asset",
-      "assignees": [
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "refs": [],
       "title": "Paginer et filtrer les listes d'équipements",
@@ -539,7 +537,8 @@
       "acceptance": [
         "Paramètres page, size, sort",
         "Filtres status et type",
-        "Réponse paginée documentée dans OpenAPI"
+        "Réponse paginée documentée dans OpenAPI",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ],
       "grading": [
         "C2"
@@ -926,8 +925,6 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
-        "mohamed",
-        "omar",
         "ibrahim",
         "yessine"
       ],
@@ -940,7 +937,7 @@
       "acceptance": [
         "Tests des services / règles métier de chaque microservice",
         "mvn test passe pour chaque module",
-        "Répartition : Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset"
+        "Ibrahim → Warranty et Maintenance · Yessine → Asset (les tests de la Gateway sont dans US-038)"
       ],
       "grading": [
         "C7"
@@ -955,10 +952,7 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
-        "mohamed",
-        "omar",
-        "ibrahim",
-        "yessine"
+        "omar"
       ],
       "status": "in-progress",
       "refs": [
@@ -971,7 +965,7 @@
         "Test d'intégration gRPC (serveur in-process)",
         "Test d'intégration SOAP (MockWebServiceClient)",
         "Test du flux interservices",
-        "Répartition : Mohamed → gRPC · Omar → Gateway (avec US-038) · Ibrahim → SOAP · Yessine → REST"
+        "Vérifie et complète un test d'intégration par style (REST, SOAP, gRPC) + Gateway ; tous passent avec mvn verify"
       ],
       "grading": [
         "C7"
@@ -989,10 +983,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "mohamed",
-        "omar",
-        "ibrahim",
-        "yessine"
+        "omar"
       ],
       "status": "in-progress",
       "refs": [
@@ -1004,7 +995,7 @@
       "acceptance": [
         "Collection Postman couvrant REST, SOAP et le flux principal",
         "Exemples grpcurl pour le Maintenance Service",
-        "Répartition : Mohamed → grpcurl et RabbitMQ · Omar → JWT et Gateway · Ibrahim → SOAP direct et résilience · Yessine → REST et pagination"
+        "Couvre REST, SOAP, gRPC (grpcurl) et la panne simulée ; chaque scénario exécutable sans aide"
       ],
       "grading": [
         "C8"
@@ -1094,10 +1085,7 @@
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "mohamed",
-        "omar",
-        "ibrahim",
-        "yessine"
+        "omar"
       ],
       "status": "in-progress",
       "refs": [
@@ -1111,7 +1099,7 @@
         "Services sans état (aucune session en mémoire, état uniquement en base)",
         "Logs sur la sortie standard (pas de fichier de log)",
         "/actuator/health exposé sur chaque service et utilisé par les healthchecks",
-        "Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)"
+        "Audit des 4 services : variables d'environnement, aucun secret en dur, Actuator, logs sur stdout"
       ],
       "grading": [
         "C6"
@@ -1168,10 +1156,8 @@
       "points": 3,
       "sprint": "S4",
       "component": "infra",
-      "assignees": [
-        "yessine"
-      ],
-      "status": "todo",
+      "assignees": [],
+      "status": "backlog",
       "refs": [
         "B15"
       ],
@@ -1180,7 +1166,8 @@
       "acceptance": [
         "En-tête de corrélation propagé par la Gateway et les clients SOAP / gRPC",
         "Identifiant présent dans les logs (MDC)",
-        "L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC"
+        "L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ],
       "grading": [
         "C6"
@@ -1195,10 +1182,7 @@
       "sprint": "S5",
       "component": "docs",
       "assignees": [
-        "mohamed",
-        "omar",
-        "ibrahim",
-        "yessine"
+        "ibrahim"
       ],
       "status": "in-progress",
       "refs": [
@@ -1211,7 +1195,7 @@
         "Commandes de lancement et de test",
         "Ports, URLs et exemples d'appels",
         "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)",
-        "Répartition : Mohamed → gRPC et résilience · Omar → Gateway et JWT · Ibrahim → SOAP, contrats et CI · Yessine → REST et observabilité"
+        "Chaque membre relit la section de son service avant la remise"
       ],
       "grading": [
         "C8"
@@ -1242,7 +1226,7 @@
         "Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)",
         "Difficultés rencontrées, limites et pistes d'amélioration",
         "8 à 12 pages, export PDF",
-        "Répartition (~2,5 pages chacun) : Mohamed → gRPC, résilience, architecture et assemblage · Omar → Gateway et sécurité · Ibrahim → SOAP, CI et tests · Yessine → REST et observabilité"
+        "Chacun rédige la section de son service (~2,5 pages) ; Mohamed assemble le document"
       ],
       "grading": [
         "C8"
@@ -1272,7 +1256,7 @@
         "Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)",
         "Démarrage via « docker compose up » et panne simulée en direct (résilience)",
         "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)",
-        "Répartition de la démo : Mohamed → gRPC streaming et RabbitMQ · Omar → Gateway et JWT · Ibrahim → SOAP Fault et panne simulée · Yessine → REST et traçage"
+        "Chacun présente sa partie et peut répondre sur les trois protocoles et la résilience"
       ],
       "grading": [
         "C8"
@@ -1405,10 +1389,8 @@
       "points": 3,
       "sprint": "S4",
       "component": "infra",
-      "assignees": [
-        "ibrahim"
-      ],
-      "status": "todo",
+      "assignees": [],
+      "status": "backlog",
       "grading": [
         "BONUS",
         "C7"
@@ -1418,7 +1400,8 @@
       "acceptance": [
         "Workflow par service (matrix) : mvn -B verify",
         "Build des images Docker",
-        "Badge de statut dans le README"
+        "Badge de statut dans le README",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ]
     },
     {
@@ -1431,9 +1414,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "gateway",
-      "assignees": [
-        "omar"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS"
@@ -1443,7 +1424,8 @@
       "acceptance": [
         "Validation d'un JWT (Spring Security resource server)",
         "Clé / issuer injectés par variable d'environnement",
-        "Démontré avec Postman (401 sans jeton, 200 avec)"
+        "Démontré avec Postman (401 sans jeton, 200 avec)",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ]
     },
     {
@@ -1458,9 +1440,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [
-        "ibrahim"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS",
@@ -1470,7 +1450,8 @@
       "story": "En tant qu'équipe, nous voulons tester la persistance contre une vraie base PostgreSQL afin d'éviter les écarts H2 / production.",
       "acceptance": [
         "@Testcontainers + PostgreSQLContainer sur au moins un service",
-        "Exécuté par la CI"
+        "Exécuté par la CI",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ]
     },
     {
@@ -1483,9 +1464,7 @@
       "points": 8,
       "sprint": "S5",
       "component": "maintenance",
-      "assignees": [
-        "mohamed"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS"
@@ -1495,7 +1474,8 @@
       "acceptance": [
         "Conteneur RabbitMQ dans docker-compose",
         "Événement publié par Maintenance et consommé par Asset",
-        "Démontré en soutenance"
+        "Démontré en soutenance",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ]
     },
     {
@@ -1510,9 +1490,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS",
@@ -1523,7 +1501,8 @@
       "acceptance": [
         "Micrometer Tracing + exporteur OTLP",
         "Conteneur Jaeger / Zipkin dans docker-compose",
-        "Trace complète Gateway → Asset → Warranty / Maintenance démontrée"
+        "Trace complète Gateway → Asset → Warranty / Maintenance démontrée",
+        "Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)"
       ]
     },
     {
@@ -1535,7 +1514,7 @@
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "mohamed"
+        "omar"
       ],
       "status": "todo",
       "refs": [],
