@@ -1557,6 +1557,415 @@
         "Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)",
         "Redémarrage du Warranty Service et retour à la normale vérifié"
       ]
+    },
+    {
+      "id": "US-046",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "must",
+      "points": 5,
+      "sprint": "S4",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli)",
+      "story": "En tant que client de l'API, je veux une réponse rapide et explicite quand un service est en panne afin de ne pas attendre indéfiniment.",
+      "acceptance": [
+        "Timeouts de connexion et de lecture sur chaque route",
+        "Circuit breaker par route (Asset, Warranty) avec route de repli",
+        "Repli : réponse Problem Details 503 indiquant le service indisponible",
+        "Démontré en arrêtant asset-service ou warranty-service"
+      ]
+    },
+    {
+      "id": "US-047",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Réponses d'erreur homogènes de la Gateway",
+      "story": "En tant que développeur front-end, je veux que les erreurs de la Gateway aient le même format que celles des services afin de les traiter de façon uniforme.",
+      "acceptance": [
+        "Route inconnue → 404, service injoignable → 502/503, délai dépassé → 504",
+        "Corps au format Problem Details (RFC 7807), comme l'Asset Service",
+        "Cas couverts par des tests"
+      ]
+    },
+    {
+      "id": "US-048",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "should",
+      "points": 2,
+      "sprint": "S3",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Journaliser les requêtes traversant la Gateway",
+      "story": "En tant qu'exploitant, je veux voir chaque requête dans les logs de la Gateway afin de diagnostiquer rapidement une panne.",
+      "acceptance": [
+        "Une ligne par requête sur stdout : méthode, chemin, route, statut, durée",
+        "Aucune donnée sensible journalisée (en-tête Authorization masqué)"
+      ]
+    },
+    {
+      "id": "US-049",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5"
+      ],
+      "title": "Durcir le docker-compose.yml",
+      "story": "En tant qu'équipe, je veux un Compose proche de la production afin de montrer une orchestration maîtrisée.",
+      "acceptance": [
+        "Limites de mémoire et de CPU pour chaque conteneur",
+        "Ports des bases de données publiés seulement dans un profil ou un fichier dev",
+        "Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement"
+      ]
+    },
+    {
+      "id": "US-050",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C7",
+        "C8"
+      ],
+      "title": "Exécuter automatiquement la collection Postman (Newman)",
+      "story": "En tant qu'équipe, je veux lancer tous les scénarios Postman en une commande afin de vérifier l'application avant chaque démo.",
+      "acceptance": [
+        "scripts/run-api-tests.sh et .ps1 lancent la collection avec Newman (ou npx newman)",
+        "Rapport lisible en sortie ; code de retour non nul en cas d'échec",
+        "Commande documentée dans le README"
+      ]
+    },
+    {
+      "id": "US-051",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "must",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5",
+        "C8"
+      ],
+      "title": "Tester le lancement sur une machine neuve et écrire le guide de dépannage",
+      "story": "En tant qu'enseignante, je veux lancer le projet sans aide sur ma machine afin de l'évaluer.",
+      "acceptance": [
+        "git clone + docker compose up --build testé sur une machine sans cache Docker",
+        "Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser"
+      ]
+    },
+    {
+      "id": "US-052",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Enregistrer une garantie (opération SOAP RegisterWarranty)",
+      "story": "En tant que gestionnaire de parc, je veux enregistrer la garantie d'un nouvel équipement afin qu'elle soit vérifiée lors des pannes.",
+      "acceptance": [
+        "Contract-first : RegisterWarrantyRequest/Response ajoutés au XSD avant le code",
+        "WSDL régénéré et valide ; copie du XSD dans l'Asset Service synchronisée",
+        "SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES",
+        "Tests de l'endpoint (succès et faults)"
+      ]
+    },
+    {
+      "id": "US-053",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties)",
+      "story": "En tant que gestionnaire de parc, je veux connaître les garanties qui expirent dans les prochains jours afin d'anticiper leur renouvellement.",
+      "acceptance": [
+        "Contract-first : opération ajoutée au XSD avec le paramètre days",
+        "SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0",
+        "Tests de l'endpoint"
+      ]
+    },
+    {
+      "id": "US-054",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Valider et journaliser les messages SOAP (intercepteurs)",
+      "story": "En tant qu'exploitant, je veux que tout message SOAP non conforme au XSD soit rejeté et que chaque échange soit tracé afin de diagnostiquer les erreurs d'un partenaire.",
+      "acceptance": [
+        "PayloadValidatingInterceptor : requêtes et réponses validées contre le XSD",
+        "Message invalide → SOAP Fault client explicite",
+        "Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout"
+      ]
+    },
+    {
+      "id": "US-055",
+      "epic": "EP-06",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-052"
+      ],
+      "grading": [
+        "C1",
+        "C6"
+      ],
+      "title": "Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty)",
+      "story": "En tant que gestionnaire de parc, je veux saisir la garantie en même temps que l'équipement afin de ne pas l'oublier.",
+      "acceptance": [
+        "Champs de garantie optionnels dans la création d'un équipement (REST)",
+        "Appel SOAP RegisterWarranty via WebServiceTemplate, avec timeout",
+        "Retry et circuit breaker « warranty » réutilisés ; repli : équipement créé, garantie marquée à enregistrer",
+        "Test d'intégration avec MockWebServiceServer"
+      ]
+    },
+    {
+      "id": "US-056",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "must",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C1",
+        "C8"
+      ],
+      "title": "Schéma d'architecture final",
+      "story": "En tant que lecteur du rapport, je veux un schéma exact de l'architecture afin de comprendre les services, leurs bases et leurs flux.",
+      "acceptance": [
+        "Diagramme : services, bases, Gateway, protocoles et sens des appels",
+        "Source versionnée (Mermaid ou draw.io) et image exportée",
+        "Intégré au README et au rapport"
+      ]
+    },
+    {
+      "id": "US-057",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Gérer les modifications concurrentes (verrouillage optimiste et ETag)",
+      "story": "En tant que gestionnaire de parc, je veux être averti si quelqu'un a modifié un équipement en même temps que moi afin de ne pas écraser ses changements.",
+      "acceptance": [
+        "Champ @Version sur Equipment, Employee et Assignment (migration Flyway)",
+        "En-tête ETag sur GET ; If-Match accepté sur PUT",
+        "Version obsolète → 412 Precondition Failed (ou 409) en Problem Details",
+        "Tests des cas concurrents"
+      ]
+    },
+    {
+      "id": "US-058",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "must",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Compléter la documentation OpenAPI",
+      "story": "En tant que développeur front-end, je veux une spécification OpenAPI complète afin d'intégrer l'API sans lire le code.",
+      "acceptance": [
+        "@ApiResponse pour chaque code renvoyé (200, 201, 204, 400, 404, 409, 503)",
+        "Exemples de requêtes et schéma ProblemDetail documenté",
+        "docs/openapi/openapi.json et .yaml régénérés et à jour"
+      ]
+    },
+    {
+      "id": "US-059",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Consulter l'historique des affectations",
+      "story": "En tant que gestionnaire de parc, je veux voir l'historique des affectations d'un employé ou d'un équipement afin de savoir qui l'a utilisé.",
+      "acceptance": [
+        "GET /api/v1/employees/{id}/assignments et GET /api/v1/equipments/{id}/assignments",
+        "Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas",
+        "Tests et documentation OpenAPI"
+      ]
+    },
+    {
+      "id": "US-060",
+      "epic": "EP-06",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-053"
+      ],
+      "grading": [
+        "C2"
+      ],
+      "title": "Exposer en REST les garanties qui expirent bientôt",
+      "story": "En tant que gestionnaire de parc, je veux la liste des équipements dont la garantie expire bientôt afin de planifier leur renouvellement.",
+      "acceptance": [
+        "GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)",
+        "Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements",
+        "503 explicite si le Warranty Service est indisponible ; test d'intégration"
+      ]
+    },
+    {
+      "id": "US-061",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C7"
+      ],
+      "title": "Tester la couche web de l'Asset Service (@WebMvcTest)",
+      "story": "En tant qu'équipe, je veux des tests rapides des contrôleurs afin de garantir les codes HTTP et le format des erreurs.",
+      "acceptance": [
+        "@WebMvcTest pour chaque contrôleur, services simulés",
+        "Codes HTTP, validation des entrées et Problem Details vérifiés"
+      ]
     }
   ],
   "grading": [
