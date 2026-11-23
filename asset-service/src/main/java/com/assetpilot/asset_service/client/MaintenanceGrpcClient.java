@@ -6,6 +6,7 @@ import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionState;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionStatusEvent;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceRequestInfo;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
+import com.assetpilot.asset_service.resilience.ResilienceNames;
 import com.assetpilot.maintenance.proto.v1.CreateMaintenanceRequestRequest;
 import com.assetpilot.maintenance.proto.v1.GetInterventionRequest;
 import com.assetpilot.maintenance.proto.v1.Intervention;
@@ -16,6 +17,8 @@ import com.assetpilot.maintenance.proto.v1.ScheduleInterventionRequest;
 import com.assetpilot.maintenance.proto.v1.TrackInterventionStatusRequest;
 import com.assetpilot.maintenance.proto.v1.UpdateInterventionStatusRequest;
 import com.google.protobuf.Timestamp;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.ClientCallStreamObserver;
@@ -32,6 +35,12 @@ import java.util.function.Consumer;
 /**
  * Client gRPC du Maintenance Service. Chaque appel unaire porte un deadline ;
  * les statuts gRPC sont traduits en {@link RemoteServiceException} (statut HTTP équivalent).
+ * <p>
+ * Résilience (Resilience4j, instance "maintenance") : circuit breaker sur tous les appels unaires
+ * (UNAVAILABLE et DEADLINE_EXCEEDED comptent comme échecs). Le retry est réservé à la lecture
+ * {@code getIntervention} : rejouer une création ou un changement de statut pourrait l'appliquer
+ * deux fois si seule la réponse a été perdue. Le flux TrackInterventionStatus n'est pas protégé
+ * (appel long, annulé par le client HTTP).
  */
 @Component
 public class MaintenanceGrpcClient {
@@ -54,6 +63,7 @@ public class MaintenanceGrpcClient {
         return blockingStub.withDeadlineAfter(properties.deadline().toMillis(), TimeUnit.MILLISECONDS);
     }
 
+    @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
     public MaintenanceRequestInfo createMaintenanceRequest(String assetTag, String description) {
         try {
             MaintenanceRequest created = stub().createMaintenanceRequest(CreateMaintenanceRequestRequest.newBuilder()
@@ -66,6 +76,7 @@ public class MaintenanceGrpcClient {
         }
     }
 
+    @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
     public InterventionInfo scheduleIntervention(String maintenanceRequestId, Instant scheduledAt) {
         try {
             Intervention intervention = stub().scheduleIntervention(ScheduleInterventionRequest.newBuilder()
@@ -78,6 +89,9 @@ public class MaintenanceGrpcClient {
         }
     }
 
+    /** Lecture idempotente : seule opération rejouée par le retry. */
+    @Retry(name = ResilienceNames.MAINTENANCE)
+    @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
     public InterventionInfo getIntervention(String interventionId) {
         try {
             return toDto(stub().getIntervention(GetInterventionRequest.newBuilder()
@@ -88,6 +102,7 @@ public class MaintenanceGrpcClient {
         }
     }
 
+    @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
     public InterventionInfo updateInterventionStatus(String interventionId, InterventionState status) {
         try {
             return toDto(stub().updateInterventionStatus(UpdateInterventionStatusRequest.newBuilder()
