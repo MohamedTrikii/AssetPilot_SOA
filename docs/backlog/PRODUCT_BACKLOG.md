@@ -740,7 +740,9 @@ _En tant qu'équipe, nous voulons un rapport PDF clair afin de justifier nos cho
 - [ ] Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)
 - [ ] Difficultés rencontrées, limites et pistes d'amélioration
 - [ ] 8 à 12 pages, export PDF
-- [ ] Chacun rédige la section de son service (~2,5 pages) ; Mohamed assemble le document
+- [ ] Travail d’équipe : plan, introduction, architecture, difficultés, limites et pistes d’amélioration rédigés ensemble
+- [ ] Chaque membre rédige la section de son service et de ses tâches (~2,5 pages)
+- [ ] Relecture croisée : chaque section est relue par un autre membre ; mise en forme et export PDF faits ensemble
 
 </details>
 
@@ -755,7 +757,9 @@ _En tant qu'équipe, nous voulons un scénario de démonstration répété afin 
 - [ ] Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)
 - [ ] Démarrage via « docker compose up » et panne simulée en direct (résilience)
 - [ ] Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)
-- [ ] Chacun présente sa partie et peut répondre sur les trois protocoles et la résilience
+- [ ] Travail d’équipe : scénario de démo construit ensemble et répété au moins deux fois en conditions réelles
+- [ ] Chaque membre présente sa partie et doit pouvoir expliquer les trois protocoles, la résilience et Docker
+- [ ] Préparation commune aux questions individuelles (questions types et réponses partagées)
 
 </details>
 
