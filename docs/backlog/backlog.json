@@ -892,8 +892,7 @@
       "sprint": "S3",
       "component": "gateway",
       "assignees": [
-        "omar",
-        "mohamed"
+        "omar"
       ],
       "status": "in-progress",
       "refs": [
@@ -940,7 +939,8 @@
       "story": "En tant qu'équipe, nous voulons des tests unitaires sur la logique métier afin d'éviter les régressions.",
       "acceptance": [
         "Tests des services / règles métier de chaque microservice",
-        "mvn test passe pour chaque module"
+        "mvn test passe pour chaque module",
+        "Répartition : Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset"
       ],
       "grading": [
         "C7"
@@ -956,6 +956,7 @@
       "component": "infra",
       "assignees": [
         "mohamed",
+        "omar",
         "ibrahim",
         "yessine"
       ],
@@ -969,7 +970,8 @@
         "Test d'intégration REST (MockMvc / WebTestClient)",
         "Test d'intégration gRPC (serveur in-process)",
         "Test d'intégration SOAP (MockWebServiceClient)",
-        "Test du flux interservices"
+        "Test du flux interservices",
+        "Répartition : Mohamed → gRPC · Omar → Gateway (avec US-038) · Ibrahim → SOAP · Yessine → REST"
       ],
       "grading": [
         "C7"
@@ -1001,7 +1003,8 @@
       "story": "En tant qu'évaluateur, je veux une collection de tests prête à l'emploi afin de rejouer les scénarios rapidement.",
       "acceptance": [
         "Collection Postman couvrant REST, SOAP et le flux principal",
-        "Exemples grpcurl pour le Maintenance Service"
+        "Exemples grpcurl pour le Maintenance Service",
+        "Répartition : Mohamed → grpcurl et RabbitMQ · Omar → JWT et Gateway · Ibrahim → SOAP direct et résilience · Yessine → REST et pagination"
       ],
       "grading": [
         "C8"
@@ -1107,7 +1110,8 @@
         "Fichier .env.example versionné, .env ignoré par git, aucun secret en dur dans le dépôt",
         "Services sans état (aucune session en mémoire, état uniquement en base)",
         "Logs sur la sortie standard (pas de fichier de log)",
-        "/actuator/health exposé sur chaque service et utilisé par les healthchecks"
+        "/actuator/health exposé sur chaque service et utilisé par les healthchecks",
+        "Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)"
       ],
       "grading": [
         "C6"
@@ -1161,7 +1165,7 @@
       "epic": "EP-09",
       "type": "task",
       "priority": "could",
-      "points": 2,
+      "points": 3,
       "sprint": "S4",
       "component": "infra",
       "assignees": [
@@ -1175,7 +1179,8 @@
       "story": "En tant que développeur, je veux suivre une requête à travers les services afin de diagnostiquer plus vite.",
       "acceptance": [
         "En-tête de corrélation propagé par la Gateway et les clients SOAP / gRPC",
-        "Identifiant présent dans les logs (MDC)"
+        "Identifiant présent dans les logs (MDC)",
+        "L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC"
       ],
       "grading": [
         "C6"
@@ -1205,7 +1210,8 @@
         "Sujet, architecture, prérequis",
         "Commandes de lancement et de test",
         "Ports, URLs et exemples d'appels",
-        "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)"
+        "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)",
+        "Répartition : Mohamed → gRPC et résilience · Omar → Gateway et JWT · Ibrahim → SOAP, contrats et CI · Yessine → REST et observabilité"
       ],
       "grading": [
         "C8"
@@ -1235,7 +1241,8 @@
         "Problème traité et découpage en services",
         "Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)",
         "Difficultés rencontrées, limites et pistes d'amélioration",
-        "8 à 12 pages, export PDF"
+        "8 à 12 pages, export PDF",
+        "Répartition (~2,5 pages chacun) : Mohamed → gRPC, résilience, architecture et assemblage · Omar → Gateway et sécurité · Ibrahim → SOAP, CI et tests · Yessine → REST et observabilité"
       ],
       "grading": [
         "C8"
@@ -1264,7 +1271,8 @@
       "acceptance": [
         "Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)",
         "Démarrage via « docker compose up » et panne simulée en direct (résilience)",
-        "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)"
+        "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)",
+        "Répartition de la démo : Mohamed → gRPC streaming et RabbitMQ · Omar → Gateway et JWT · Ibrahim → SOAP Fault et panne simulée · Yessine → REST et traçage"
       ],
       "grading": [
         "C8"
@@ -1346,9 +1354,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "ibrahim",
-        "mohamed",
-        "yessine"
+        "ibrahim"
       ],
       "status": "todo",
       "grading": [
@@ -1400,7 +1406,7 @@
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "mohamed"
+        "ibrahim"
       ],
       "status": "todo",
       "grading": [
@@ -1453,8 +1459,7 @@
       "sprint": "S5",
       "component": "infra",
       "assignees": [
-        "ibrahim",
-        "yessine"
+        "ibrahim"
       ],
       "status": "backlog",
       "grading": [
@@ -1479,8 +1484,7 @@
       "sprint": "S5",
       "component": "maintenance",
       "assignees": [
-        "mohamed",
-        "yessine"
+        "mohamed"
       ],
       "status": "backlog",
       "grading": [
@@ -1507,8 +1511,7 @@
       "sprint": "S5",
       "component": "infra",
       "assignees": [
-        "yessine",
-        "omar"
+        "yessine"
       ],
       "status": "backlog",
       "grading": [
@@ -1521,6 +1524,59 @@
         "Micrometer Tracing + exporteur OTLP",
         "Conteneur Jaeger / Zipkin dans docker-compose",
         "Trace complète Gateway → Asset → Warranty / Maintenance démontrée"
+      ]
+    },
+    {
+      "id": "US-044",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5"
+      ],
+      "title": "Alléger les images Docker des services",
+      "story": "En tant qu'équipe, je veux des images Docker légères afin d'accélérer le déploiement et de réduire la surface d'attaque.",
+      "acceptance": [
+        "Image d'exécution JRE minimale (Alpine ou distroless) pour chaque service",
+        "Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code",
+        "Taille des images mesurée avant/après et reportée dans le rapport",
+        "docker compose up --build fonctionne toujours, healthchecks UP"
+      ]
+    },
+    {
+      "id": "US-045",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "must",
+      "points": 1,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-031"
+      ],
+      "grading": [
+        "C6"
+      ],
+      "title": "Script de démonstration de la panne du Warranty Service",
+      "story": "En tant qu'équipe, je veux un script qui simule la panne du Warranty Service afin de démontrer la résilience sans hésitation pendant la soutenance.",
+      "acceptance": [
+        "scripts/demo-resilience.sh et .ps1 : arrêt du Warranty Service, déclarations de panne en mode dégradé (UNKNOWN)",
+        "Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)",
+        "Redémarrage du Warranty Service et retour à la normale vérifié"
       ]
     }
   ],
