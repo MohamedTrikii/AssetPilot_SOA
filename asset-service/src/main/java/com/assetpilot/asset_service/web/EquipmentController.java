@@ -1,6 +1,7 @@
 package com.assetpilot.asset_service.web;
 
 import com.assetpilot.asset_service.domain.EquipmentStatus;
+import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentType;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentResponse;
@@ -8,11 +9,19 @@ import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceTicket;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
+import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,6 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,29 +61,65 @@ public class EquipmentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un équipement")
-    public EquipmentResponse get(@PathVariable Long id) {
-        return EquipmentResponse.from(equipmentService.findById(id));
+    @ApiResponse(responseCode = "200", description = "Équipement trouvé",
+            headers = @Header(name = HttpHeaders.ETAG, description = "ETag fort de cette version",
+                    schema = @Schema(type = "string")))
+    public ResponseEntity<EquipmentResponse> get(@PathVariable Long id) {
+        Equipment equipment = equipmentService.findById(id);
+        return ResponseEntity.ok().eTag(EquipmentEtag.value(equipment)).body(EquipmentResponse.from(equipment));
     }
 
     @PostMapping
     @Operation(summary = "Créer un équipement")
+    @ApiResponse(responseCode = "201", description = "Équipement créé",
+            headers = @Header(name = HttpHeaders.ETAG, description = "ETag fort de la version créée",
+                    schema = @Schema(type = "string")))
     public ResponseEntity<EquipmentResponse> create(@Valid @RequestBody EquipmentRequest request) {
-        EquipmentResponse created = EquipmentResponse.from(equipmentService.create(request));
+        Equipment created = equipmentService.create(request);
         return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri()).body(created);
+                        .path("/{id}").buildAndExpand(created.getId()).toUri())
+                .eTag(EquipmentEtag.value(created))
+                .body(EquipmentResponse.from(created));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Mettre à jour un équipement")
-    public EquipmentResponse update(@PathVariable Long id, @Valid @RequestBody EquipmentRequest request) {
-        return EquipmentResponse.from(equipmentService.update(id, request));
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Équipement mis à jour",
+                    headers = @Header(name = HttpHeaders.ETAG, description = "ETag fort après mise à jour",
+                            schema = @Schema(type = "string"))),
+            @ApiResponse(responseCode = "400", description = "If-Match mal formé ou requête invalide"),
+            @ApiResponse(responseCode = "412", description = "Aucun ETag fort ne correspond à la version actuelle"),
+            @ApiResponse(responseCode = "428", description = "If-Match obligatoire")
+    })
+    public ResponseEntity<EquipmentResponse> update(
+            @PathVariable Long id,
+            @Parameter(name = HttpHeaders.IF_MATCH, in = ParameterIn.HEADER, required = true,
+                    description = "ETag fort reçu lors de la lecture. Accepte une liste de tags forts. "
+                            + "If-Match: * vérifie seulement l'existence et ne protège pas contre une version ancienne.")
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
+            @Valid @RequestBody EquipmentRequest request) {
+        EquipmentWritePrecondition precondition = EquipmentEtag.parseIfMatch(ifMatch);
+        Equipment updated = equipmentService.update(id, request, precondition);
+        return ResponseEntity.ok().eTag(EquipmentEtag.value(updated)).body(EquipmentResponse.from(updated));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer un équipement (sans historique d'affectation)")
-    public void delete(@PathVariable Long id) {
-        equipmentService.delete(id);
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Équipement supprimé"),
+            @ApiResponse(responseCode = "400", description = "If-Match mal formé"),
+            @ApiResponse(responseCode = "412", description = "Aucun ETag fort ne correspond à la version actuelle"),
+            @ApiResponse(responseCode = "428", description = "If-Match obligatoire")
+    })
+    public void delete(
+            @PathVariable Long id,
+            @Parameter(name = HttpHeaders.IF_MATCH, in = ParameterIn.HEADER, required = true,
+                    description = "ETag fort reçu lors de la lecture. Accepte une liste de tags forts. "
+                            + "If-Match: * vérifie seulement l'existence et ne protège pas contre une version ancienne.")
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        equipmentService.delete(id, EquipmentEtag.parseIfMatch(ifMatch));
     }
 
     // ----------------------------------------------------- Flux inter-services
