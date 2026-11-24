@@ -112,12 +112,18 @@ function render(data) {
   L.push(`- Statuts : ${Object.keys(enums.status).map((s) => `${STATUS_ICON[s] ?? ''} ${enums.status[s]} (${items.filter((i) => i.status === s).length})`).join(' · ')}`, '');
 
   L.push('## Équipe et charge', '');
-  L.push('| Membre | GitHub | Rôle | Éléments | Points | Terminés |', '|---|---|---|---:|---:|---:|');
+  L.push('| Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |', '|---|---|---|---:|---:|---:|---:|---:|---:|');
+  // Part réelle : une tâche partagée est divisée entre ses membres
+  const share = (arr) => arr.reduce((s, i) => s + (i.points || 0) / i.assignees.length, 0);
+  const fmt = (n) => n.toFixed(1).replace('.', ',');
   for (const m of data.members) {
     const mine = items.filter((i) => (i.assignees || []).includes(m.id));
-    L.push(`| ${m.name} | ${m.github ? `@${m.github}` : '—'} | ${m.role ?? ''} | ${mine.length} | ${sum(mine)} | ${mine.filter((i) => i.status === 'done').length} |`);
+    const done = mine.filter((i) => i.status === 'done');
+    L.push(`| ${m.name} | ${m.github ? `@${m.github}` : '—'} | ${m.role ?? ''} | ${mine.length} | ${sum(mine)} | ${done.length} | ${fmt(share(done))} | ${fmt(share(mine.filter((i) => i.status !== 'done')))} | **${fmt(share(mine))}** |`);
   }
-  L.push('', '_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._', '');
+  L.push('', '_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  ');
+  L.push('_Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._', '');
+  if (data.project.note) L.push(`> ${data.project.note}`, '');
 
   L.push('## Sprints', '');
   L.push('| Sprint | Période | Objectif | Éléments | Points |', '|---|---|---|---:|---:|');
@@ -138,7 +144,7 @@ function render(data) {
     L.push('');
   }
 
-  L.push('## Backlog par épic', '');
+  L.push('## Backlog complet par partie', '', '_Chaque partie du projet (épic) avec ses tâches et leur(s) responsable(s)._', '');
   for (const e of data.epics) {
     const its = items.filter((i) => i.epic === e.id);
     L.push(`### ${e.id} — ${e.title}`, '', `${e.description}  `, `Composant : ${enums.component[e.component].label} · ${its.length} éléments · ${sum(its)} pts`, '');
@@ -147,6 +153,30 @@ function render(data) {
     for (const i of its) {
       L.push(`| ${i.id} | ${i.title} | ${enums.type[i.type]} | ${enums.priority[i.priority]} | ${i.points ?? '—'} | ${i.sprint ?? '—'} | ${owners(data, i)} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} | ${(i.refs || []).join(', ')} |`);
     }
+    L.push('');
+  }
+
+  L.push('## Tâches de chaque membre', '');
+  const epicTitle = (id) => (data.epics.find((e) => e.id === id) || {}).title || id;
+  for (const m of data.members) {
+    const mine = items.filter((i) => (i.assignees || []).includes(m.id));
+    const solo = mine.filter((i) => i.assignees.length === 1);
+    L.push(`### ${m.name} — ${m.role ?? ''}`, '');
+    L.push(`${mine.length} éléments (${solo.length} individuels, ${mine.length - solo.length} partagés) · ${sum(mine)} pts · ${mine.filter((i) => i.status === 'done').length} terminés`, '');
+    L.push('| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |', '|---|---|---|---|---:|---|---|');
+    const order = (i) => (i.sprint ?? 'S9') + (i.assignees.length > 1 ? '1' : '0') + i.id;
+    for (const i of [...mine].sort((a, b) => order(a).localeCompare(order(b)))) {
+      const others = i.assignees.filter((a) => a !== m.id);
+      const avec = !others.length ? '—' : others.length === data.members.length - 1 ? 'toute l’équipe' : others.map((a) => memberName(data, a)).join(', ');
+      L.push(`| ${i.id} | ${i.title} | ${epicTitle(i.epic)} | ${i.sprint ?? '—'} | ${i.points ?? '—'} | ${avec} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} |`);
+    }
+    L.push('');
+  }
+  const free = items.filter((i) => !(i.assignees || []).length);
+  if (free.length) {
+    L.push('### Innovation et créativité — à prendre librement', '');
+    L.push('| ID | Tâche | Sprint | Pts |', '|---|---|---|---:|');
+    for (const i of free) L.push(`| ${i.id} | ${i.title} | ${i.sprint ?? '—'} | ${i.points ?? '—'} |`);
     L.push('');
   }
 
