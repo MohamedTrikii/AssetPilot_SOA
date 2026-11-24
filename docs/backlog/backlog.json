@@ -4,7 +4,8 @@
     "name": "AssetPilot",
     "description": "Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et Services Web",
     "supervisor": "Dr. Ing. Ghada Feki",
-    "repo": "MohamedTrikii/AssetPilot_SOA"
+    "repo": "MohamedTrikii/AssetPilot_SOA",
+    "note": "**Travail minimum du projet.** La répartition ci-dessous couvre l’essentiel exigé par l’énoncé, à complexité et importance égales dans chaque sprint (les tâches les plus lourdes reviennent au chef de projet). Les tâches d’innovation et de créativité (épic EP-11) s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend."
   },
   "members": [
     {
@@ -198,10 +199,10 @@
     },
     {
       "id": "EP-11",
-      "title": "Fonctionnalités bonus",
+      "title": "Innovation et créativité (en plus du travail minimum)",
       "component": "infra",
       "priority": "could",
-      "description": "Bonus valorisés jusqu'à +2 points, à condition d'être démontrés."
+      "description": "Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés."
     }
   ],
   "items": [
@@ -529,9 +530,7 @@
       "points": 3,
       "sprint": "S3",
       "component": "asset",
-      "assignees": [
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "refs": [],
       "title": "Paginer et filtrer les listes d'équipements",
@@ -539,7 +538,8 @@
       "acceptance": [
         "Paramètres page, size, sort",
         "Filtres status et type",
-        "Réponse paginée documentée dans OpenAPI"
+        "Réponse paginée documentée dans OpenAPI",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
       "grading": [
         "C2"
@@ -892,8 +892,7 @@
       "sprint": "S3",
       "component": "gateway",
       "assignees": [
-        "omar",
-        "mohamed"
+        "omar"
       ],
       "status": "in-progress",
       "refs": [
@@ -940,7 +939,8 @@
       "story": "En tant qu'équipe, nous voulons des tests unitaires sur la logique métier afin d'éviter les régressions.",
       "acceptance": [
         "Tests des services / règles métier de chaque microservice",
-        "mvn test passe pour chaque module"
+        "mvn test passe pour chaque module",
+        "Répartition : chacun teste la logique métier de son service — Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset"
       ],
       "grading": [
         "C7"
@@ -955,9 +955,7 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
-        "mohamed",
-        "ibrahim",
-        "yessine"
+        "mohamed"
       ],
       "status": "in-progress",
       "refs": [
@@ -987,10 +985,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "mohamed",
-        "omar",
-        "ibrahim",
-        "yessine"
+        "ibrahim"
       ],
       "status": "in-progress",
       "refs": [
@@ -1107,7 +1102,8 @@
         "Fichier .env.example versionné, .env ignoré par git, aucun secret en dur dans le dépôt",
         "Services sans état (aucune session en mémoire, état uniquement en base)",
         "Logs sur la sortie standard (pas de fichier de log)",
-        "/actuator/health exposé sur chaque service et utilisé par les healthchecks"
+        "/actuator/health exposé sur chaque service et utilisé par les healthchecks",
+        "Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)"
       ],
       "grading": [
         "C6"
@@ -1161,13 +1157,11 @@
       "epic": "EP-09",
       "type": "task",
       "priority": "could",
-      "points": 2,
+      "points": 3,
       "sprint": "S4",
       "component": "infra",
-      "assignees": [
-        "yessine"
-      ],
-      "status": "todo",
+      "assignees": [],
+      "status": "backlog",
       "refs": [
         "B15"
       ],
@@ -1175,7 +1169,9 @@
       "story": "En tant que développeur, je veux suivre une requête à travers les services afin de diagnostiquer plus vite.",
       "acceptance": [
         "En-tête de corrélation propagé par la Gateway et les clients SOAP / gRPC",
-        "Identifiant présent dans les logs (MDC)"
+        "Identifiant présent dans les logs (MDC)",
+        "L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
       "grading": [
         "C6"
@@ -1205,7 +1201,8 @@
         "Sujet, architecture, prérequis",
         "Commandes de lancement et de test",
         "Ports, URLs et exemples d'appels",
-        "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)"
+        "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)",
+        "Répartition : chacun rédige la section de son service ; relecture croisée avant la remise"
       ],
       "grading": [
         "C8"
@@ -1235,7 +1232,10 @@
         "Problème traité et découpage en services",
         "Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)",
         "Difficultés rencontrées, limites et pistes d'amélioration",
-        "8 à 12 pages, export PDF"
+        "8 à 12 pages, export PDF",
+        "Travail d’équipe : plan, introduction, architecture, difficultés, limites et pistes d’amélioration rédigés ensemble",
+        "Chaque membre rédige la section de son service et de ses tâches (~2,5 pages)",
+        "Relecture croisée : chaque section est relue par un autre membre ; mise en forme et export PDF faits ensemble"
       ],
       "grading": [
         "C8"
@@ -1264,7 +1264,10 @@
       "acceptance": [
         "Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)",
         "Démarrage via « docker compose up » et panne simulée en direct (résilience)",
-        "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)"
+        "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)",
+        "Travail d’équipe : scénario de démo construit ensemble et répété au moins deux fois en conditions réelles",
+        "Chaque membre présente sa partie et doit pouvoir expliquer les trois protocoles, la résilience et Docker",
+        "Préparation commune aux questions individuelles (questions types et réponses partagées)"
       ],
       "grading": [
         "C8"
@@ -1346,9 +1349,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "ibrahim",
-        "mohamed",
-        "yessine"
+        "mohamed"
       ],
       "status": "todo",
       "grading": [
@@ -1399,10 +1400,8 @@
       "points": 3,
       "sprint": "S4",
       "component": "infra",
-      "assignees": [
-        "mohamed"
-      ],
-      "status": "todo",
+      "assignees": [],
+      "status": "backlog",
       "grading": [
         "BONUS",
         "C7"
@@ -1412,7 +1411,8 @@
       "acceptance": [
         "Workflow par service (matrix) : mvn -B verify",
         "Build des images Docker",
-        "Badge de statut dans le README"
+        "Badge de statut dans le README",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ]
     },
     {
@@ -1425,9 +1425,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "gateway",
-      "assignees": [
-        "omar"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS"
@@ -1437,7 +1435,8 @@
       "acceptance": [
         "Validation d'un JWT (Spring Security resource server)",
         "Clé / issuer injectés par variable d'environnement",
-        "Démontré avec Postman (401 sans jeton, 200 avec)"
+        "Démontré avec Postman (401 sans jeton, 200 avec)",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ]
     },
     {
@@ -1452,10 +1451,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [
-        "ibrahim",
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS",
@@ -1465,7 +1461,8 @@
       "story": "En tant qu'équipe, nous voulons tester la persistance contre une vraie base PostgreSQL afin d'éviter les écarts H2 / production.",
       "acceptance": [
         "@Testcontainers + PostgreSQLContainer sur au moins un service",
-        "Exécuté par la CI"
+        "Exécuté par la CI",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ]
     },
     {
@@ -1478,10 +1475,7 @@
       "points": 8,
       "sprint": "S5",
       "component": "maintenance",
-      "assignees": [
-        "mohamed",
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS"
@@ -1491,7 +1485,8 @@
       "acceptance": [
         "Conteneur RabbitMQ dans docker-compose",
         "Événement publié par Maintenance et consommé par Asset",
-        "Démontré en soutenance"
+        "Démontré en soutenance",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ]
     },
     {
@@ -1506,10 +1501,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [
-        "yessine",
-        "omar"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS",
@@ -1520,7 +1512,522 @@
       "acceptance": [
         "Micrometer Tracing + exporteur OTLP",
         "Conteneur Jaeger / Zipkin dans docker-compose",
-        "Trace complète Gateway → Asset → Warranty / Maintenance démontrée"
+        "Trace complète Gateway → Asset → Warranty / Maintenance démontrée",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+      ]
+    },
+    {
+      "id": "US-044",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5"
+      ],
+      "title": "Alléger les images Docker des services",
+      "story": "En tant qu'équipe, je veux des images Docker légères afin d'accélérer le déploiement et de réduire la surface d'attaque.",
+      "acceptance": [
+        "Image d'exécution JRE minimale (Alpine ou distroless) pour chaque service",
+        "Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code",
+        "Taille des images mesurée avant/après et reportée dans le rapport",
+        "docker compose up --build fonctionne toujours, healthchecks UP"
+      ]
+    },
+    {
+      "id": "US-045",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "must",
+      "points": 1,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-031"
+      ],
+      "grading": [
+        "C6"
+      ],
+      "title": "Script de démonstration de la panne du Warranty Service",
+      "story": "En tant qu'équipe, je veux un script qui simule la panne du Warranty Service afin de démontrer la résilience sans hésitation pendant la soutenance.",
+      "acceptance": [
+        "scripts/demo-resilience.sh et .ps1 : arrêt du Warranty Service, déclarations de panne en mode dégradé (UNKNOWN)",
+        "Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)",
+        "Redémarrage du Warranty Service et retour à la normale vérifié"
+      ]
+    },
+    {
+      "id": "US-046",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "must",
+      "points": 5,
+      "sprint": "S4",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli)",
+      "story": "En tant que client de l'API, je veux une réponse rapide et explicite quand un service est en panne afin de ne pas attendre indéfiniment.",
+      "acceptance": [
+        "Timeouts de connexion et de lecture sur chaque route",
+        "Circuit breaker par route (Asset, Warranty) avec route de repli",
+        "Repli : réponse Problem Details 503 indiquant le service indisponible",
+        "Démontré en arrêtant asset-service ou warranty-service"
+      ]
+    },
+    {
+      "id": "US-047",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Réponses d'erreur homogènes de la Gateway",
+      "story": "En tant que développeur front-end, je veux que les erreurs de la Gateway aient le même format que celles des services afin de les traiter de façon uniforme.",
+      "acceptance": [
+        "Route inconnue → 404, service injoignable → 502/503, délai dépassé → 504",
+        "Corps au format Problem Details (RFC 7807), comme l'Asset Service",
+        "Cas couverts par des tests"
+      ]
+    },
+    {
+      "id": "US-048",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "should",
+      "points": 2,
+      "sprint": "S3",
+      "component": "gateway",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Journaliser les requêtes traversant la Gateway",
+      "story": "En tant qu'exploitant, je veux voir chaque requête dans les logs de la Gateway afin de diagnostiquer rapidement une panne.",
+      "acceptance": [
+        "Une ligne par requête sur stdout : méthode, chemin, route, statut, durée",
+        "Aucune donnée sensible journalisée (en-tête Authorization masqué)"
+      ]
+    },
+    {
+      "id": "US-049",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5"
+      ],
+      "title": "Durcir le docker-compose.yml",
+      "story": "En tant qu'équipe, je veux un Compose proche de la production afin de montrer une orchestration maîtrisée.",
+      "acceptance": [
+        "Limites de mémoire et de CPU pour chaque conteneur",
+        "Ports des bases de données publiés seulement dans un profil ou un fichier dev",
+        "Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement"
+      ]
+    },
+    {
+      "id": "US-050",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C7",
+        "C8"
+      ],
+      "title": "Exécuter automatiquement la collection Postman (Newman)",
+      "story": "En tant qu'équipe, je veux lancer tous les scénarios Postman en une commande afin de vérifier l'application avant chaque démo.",
+      "acceptance": [
+        "scripts/run-api-tests.sh et .ps1 lancent la collection avec Newman (ou npx newman)",
+        "Rapport lisible en sortie ; code de retour non nul en cas d'échec",
+        "Commande documentée dans le README"
+      ]
+    },
+    {
+      "id": "US-051",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "must",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5",
+        "C8"
+      ],
+      "title": "Tester le lancement sur une machine neuve et écrire le guide de dépannage",
+      "story": "En tant qu'enseignante, je veux lancer le projet sans aide sur ma machine afin de l'évaluer.",
+      "acceptance": [
+        "git clone + docker compose up --build testé sur une machine sans cache Docker",
+        "Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser"
+      ]
+    },
+    {
+      "id": "US-052",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Enregistrer une garantie (opération SOAP RegisterWarranty)",
+      "story": "En tant que gestionnaire de parc, je veux enregistrer la garantie d'un nouvel équipement afin qu'elle soit vérifiée lors des pannes.",
+      "acceptance": [
+        "Contract-first : RegisterWarrantyRequest/Response ajoutés au XSD avant le code",
+        "WSDL régénéré et valide ; copie du XSD dans l'Asset Service synchronisée",
+        "SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES",
+        "Tests de l'endpoint (succès et faults)"
+      ]
+    },
+    {
+      "id": "US-053",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties)",
+      "story": "En tant que gestionnaire de parc, je veux connaître les garanties qui expirent dans les prochains jours afin d'anticiper leur renouvellement.",
+      "acceptance": [
+        "Contract-first : opération ajoutée au XSD avec le paramètre days",
+        "SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0",
+        "Tests de l'endpoint"
+      ]
+    },
+    {
+      "id": "US-054",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Valider et journaliser les messages SOAP (intercepteurs)",
+      "story": "En tant qu'exploitant, je veux que tout message SOAP non conforme au XSD soit rejeté et que chaque échange soit tracé afin de diagnostiquer les erreurs d'un partenaire.",
+      "acceptance": [
+        "PayloadValidatingInterceptor : requêtes et réponses validées contre le XSD",
+        "Message invalide → SOAP Fault client explicite",
+        "Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout"
+      ]
+    },
+    {
+      "id": "US-055",
+      "epic": "EP-06",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-052"
+      ],
+      "grading": [
+        "C1",
+        "C6"
+      ],
+      "title": "Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty)",
+      "story": "En tant que gestionnaire de parc, je veux saisir la garantie en même temps que l'équipement afin de ne pas l'oublier.",
+      "acceptance": [
+        "Champs de garantie optionnels dans la création d'un équipement (REST)",
+        "Appel SOAP RegisterWarranty via WebServiceTemplate, avec timeout",
+        "Retry et circuit breaker « warranty » réutilisés ; repli : équipement créé, garantie marquée à enregistrer",
+        "Test d'intégration avec MockWebServiceServer"
+      ]
+    },
+    {
+      "id": "US-056",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "must",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C1",
+        "C8"
+      ],
+      "title": "Schéma d'architecture final",
+      "story": "En tant que lecteur du rapport, je veux un schéma exact de l'architecture afin de comprendre les services, leurs bases et leurs flux.",
+      "acceptance": [
+        "Diagramme : services, bases, Gateway, protocoles et sens des appels",
+        "Source versionnée (Mermaid ou draw.io) et image exportée",
+        "Intégré au README et au rapport"
+      ]
+    },
+    {
+      "id": "US-057",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Gérer les modifications concurrentes (verrouillage optimiste et ETag)",
+      "story": "En tant que gestionnaire de parc, je veux être averti si quelqu'un a modifié un équipement en même temps que moi afin de ne pas écraser ses changements.",
+      "acceptance": [
+        "Champ @Version sur Equipment, Employee et Assignment (migration Flyway)",
+        "En-tête ETag sur GET ; If-Match accepté sur PUT",
+        "Version obsolète → 412 Precondition Failed (ou 409) en Problem Details",
+        "Tests des cas concurrents"
+      ]
+    },
+    {
+      "id": "US-058",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "must",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Compléter la documentation OpenAPI",
+      "story": "En tant que développeur front-end, je veux une spécification OpenAPI complète afin d'intégrer l'API sans lire le code.",
+      "acceptance": [
+        "@ApiResponse pour chaque code renvoyé (200, 201, 204, 400, 404, 409, 503)",
+        "Exemples de requêtes et schéma ProblemDetail documenté",
+        "docs/openapi/openapi.json et .yaml régénérés et à jour"
+      ]
+    },
+    {
+      "id": "US-059",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Consulter l'historique des affectations",
+      "story": "En tant que gestionnaire de parc, je veux voir l'historique des affectations d'un employé ou d'un équipement afin de savoir qui l'a utilisé.",
+      "acceptance": [
+        "GET /api/v1/employees/{id}/assignments et GET /api/v1/equipments/{id}/assignments",
+        "Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas",
+        "Tests et documentation OpenAPI"
+      ]
+    },
+    {
+      "id": "US-060",
+      "epic": "EP-06",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-053"
+      ],
+      "grading": [
+        "C2"
+      ],
+      "title": "Exposer en REST les garanties qui expirent bientôt",
+      "story": "En tant que gestionnaire de parc, je veux la liste des équipements dont la garantie expire bientôt afin de planifier leur renouvellement.",
+      "acceptance": [
+        "GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)",
+        "Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements",
+        "503 explicite si le Warranty Service est indisponible ; test d'intégration"
+      ]
+    },
+    {
+      "id": "US-061",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C7"
+      ],
+      "title": "Tester la couche web de l'Asset Service (@WebMvcTest)",
+      "story": "En tant qu'équipe, je veux des tests rapides des contrôleurs afin de garantir les codes HTTP et le format des erreurs.",
+      "acceptance": [
+        "@WebMvcTest pour chaque contrôleur, services simulés",
+        "Codes HTTP, validation des entrées et Problem Details vérifiés"
+      ]
+    },
+    {
+      "id": "US-062",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 7,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Supervision des services avec Prometheus et Grafana",
+      "story": "En tant qu'exploitant, je veux suivre l'état et les métriques de tous les services sur un tableau de bord afin de repérer une panne en un coup d'œil.",
+      "acceptance": [
+        "Endpoint /actuator/prometheus exposé par les 4 services (Micrometer)",
+        "Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)",
+        "Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers",
+        "Démontré pendant la panne simulée (circuit OPEN visible)"
+      ]
+    },
+    {
+      "id": "US-063",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "should",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2",
+        "C8"
+      ],
+      "title": "Guide d'utilisation de l'API REST pour le front-end",
+      "story": "En tant que développeur front-end, je veux un guide de l'API afin de l'intégrer sans lire le code.",
+      "acceptance": [
+        "Conventions : URI, verbes, codes HTTP, format Problem Details, versionnement /api/v1",
+        "Exemples curl des scénarios principaux (via la Gateway)",
+        "Intégré au README et relu par un autre membre"
       ]
     }
   ],

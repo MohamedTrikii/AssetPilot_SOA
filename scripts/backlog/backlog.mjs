@@ -118,6 +118,7 @@ function render(data) {
     L.push(`| ${m.name} | ${m.github ? `@${m.github}` : '—'} | ${m.role ?? ''} | ${mine.length} | ${sum(mine)} | ${mine.filter((i) => i.status === 'done').length} |`);
   }
   L.push('', '_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._', '');
+  if (data.project.note) L.push(`> ${data.project.note}`, '');
 
   L.push('## Sprints', '');
   L.push('| Sprint | Période | Objectif | Éléments | Points |', '|---|---|---|---:|---:|');
