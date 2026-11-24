@@ -925,6 +925,8 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
+        "mohamed",
+        "omar",
         "ibrahim",
         "yessine"
       ],
@@ -937,7 +939,7 @@
       "acceptance": [
         "Tests des services / règles métier de chaque microservice",
         "mvn test passe pour chaque module",
-        "Ibrahim → Warranty et Maintenance · Yessine → Asset (les tests de la Gateway sont dans US-038)"
+        "Répartition : chacun teste la logique métier de son service — Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset"
       ],
       "grading": [
         "C7"
@@ -952,7 +954,7 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
-        "omar"
+        "mohamed"
       ],
       "status": "in-progress",
       "refs": [
@@ -964,8 +966,7 @@
         "Test d'intégration REST (MockMvc / WebTestClient)",
         "Test d'intégration gRPC (serveur in-process)",
         "Test d'intégration SOAP (MockWebServiceClient)",
-        "Test du flux interservices",
-        "Vérifie et complète un test d'intégration par style (REST, SOAP, gRPC) + Gateway ; tous passent avec mvn verify"
+        "Test du flux interservices"
       ],
       "grading": [
         "C7"
@@ -983,7 +984,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "omar"
+        "ibrahim"
       ],
       "status": "in-progress",
       "refs": [
@@ -994,8 +995,7 @@
       "story": "En tant qu'évaluateur, je veux une collection de tests prête à l'emploi afin de rejouer les scénarios rapidement.",
       "acceptance": [
         "Collection Postman couvrant REST, SOAP et le flux principal",
-        "Exemples grpcurl pour le Maintenance Service",
-        "Couvre REST, SOAP, gRPC (grpcurl) et la panne simulée ; chaque scénario exécutable sans aide"
+        "Exemples grpcurl pour le Maintenance Service"
       ],
       "grading": [
         "C8"
@@ -1085,7 +1085,10 @@
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "omar"
+        "mohamed",
+        "omar",
+        "ibrahim",
+        "yessine"
       ],
       "status": "in-progress",
       "refs": [
@@ -1099,7 +1102,7 @@
         "Services sans état (aucune session en mémoire, état uniquement en base)",
         "Logs sur la sortie standard (pas de fichier de log)",
         "/actuator/health exposé sur chaque service et utilisé par les healthchecks",
-        "Audit des 4 services : variables d'environnement, aucun secret en dur, Actuator, logs sur stdout"
+        "Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)"
       ],
       "grading": [
         "C6"
@@ -1182,7 +1185,10 @@
       "sprint": "S5",
       "component": "docs",
       "assignees": [
-        "ibrahim"
+        "mohamed",
+        "omar",
+        "ibrahim",
+        "yessine"
       ],
       "status": "in-progress",
       "refs": [
@@ -1195,7 +1201,7 @@
         "Commandes de lancement et de test",
         "Ports, URLs et exemples d'appels",
         "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)",
-        "Chaque membre relit la section de son service avant la remise"
+        "Répartition : chacun rédige la section de son service ; relecture croisée avant la remise"
       ],
       "grading": [
         "C8"
@@ -1342,7 +1348,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "ibrahim"
+        "mohamed"
       ],
       "status": "todo",
       "grading": [
@@ -1544,7 +1550,7 @@
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "ibrahim"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -1571,7 +1577,7 @@
       "sprint": "S4",
       "component": "gateway",
       "assignees": [
-        "omar"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -1622,7 +1628,7 @@
       "sprint": "S3",
       "component": "gateway",
       "assignees": [
-        "omar"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -1671,7 +1677,7 @@
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "omar"
+        "ibrahim"
       ],
       "status": "todo",
       "refs": [],
@@ -1773,7 +1779,7 @@
       "sprint": "S3",
       "component": "warranty",
       "assignees": [
-        "ibrahim"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -1969,6 +1975,58 @@
       "acceptance": [
         "@WebMvcTest pour chaque contrôleur, services simulés",
         "Codes HTTP, validation des entrées et Problem Details vérifiés"
+      ]
+    },
+    {
+      "id": "US-062",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 7,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Supervision des services avec Prometheus et Grafana",
+      "story": "En tant qu'exploitant, je veux suivre l'état et les métriques de tous les services sur un tableau de bord afin de repérer une panne en un coup d'œil.",
+      "acceptance": [
+        "Endpoint /actuator/prometheus exposé par les 4 services (Micrometer)",
+        "Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)",
+        "Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers",
+        "Démontré pendant la panne simulée (circuit OPEN visible)"
+      ]
+    },
+    {
+      "id": "US-063",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "should",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2",
+        "C8"
+      ],
+      "title": "Guide d'utilisation de l'API REST pour le front-end",
+      "story": "En tant que développeur front-end, je veux un guide de l'API afin de l'intégrer sans lire le code.",
+      "acceptance": [
+        "Conventions : URI, verbes, codes HTTP, format Problem Details, versionnement /api/v1",
+        "Exemples curl des scénarios principaux (via la Gateway)",
+        "Intégré au README et relu par un autre membre"
       ]
     }
   ],
