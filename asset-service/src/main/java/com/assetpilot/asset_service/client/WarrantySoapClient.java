@@ -2,9 +2,13 @@ package com.assetpilot.asset_service.client;
 
 import com.assetpilot.asset_service.client.warranty.soap.CheckWarrantyRequest;
 import com.assetpilot.asset_service.client.warranty.soap.CheckWarrantyResponse;
+import com.assetpilot.asset_service.client.warranty.soap.CoverageType;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsRequest;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsResponse;
+import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyRequest;
+import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyResponse;
 import com.assetpilot.asset_service.client.warranty.soap.ServiceFault;
+import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
@@ -23,6 +27,9 @@ import org.springframework.ws.soap.SoapFaultDetail;
 import org.springframework.ws.soap.SoapFaultDetailElement;
 import org.springframework.ws.soap.client.SoapFaultClientException;
 
+import javax.xml.datatype.DatatypeConfigurationException;
+import javax.xml.datatype.DatatypeConstants;
+import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
@@ -143,6 +150,81 @@ public class WarrantySoapClient {
         }
     }
 
+    // -------------------------------------------------------------------------
+    // US-055 : RegisterWarranty
+    // -------------------------------------------------------------------------
+
+    /**
+     * Enregistre une garantie auprès du Warranty Service (appel direct).
+     */
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public WarrantyDetails registerWarranty(String assetTag, WarrantyRegistrationRequest req) {
+        return doRegisterWarranty(assetTag, req);
+    }
+
+    /**
+     * Variante résiliente avec repli lors de la création d'équipement :
+     * si le service est indisponible ou le circuit ouvert, le repli capture l'état
+     * sans faire échouer la création de l'équipement.
+     */
+    @Retry(name = ResilienceNames.WARRANTY, fallbackMethod = "unverifiedRegisterWarranty")
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public WarrantyCoverage registerWarrantyOrFallback(String assetTag, WarrantyRegistrationRequest req) {
+        WarrantyDetails details = doRegisterWarranty(assetTag, req);
+        return new WarrantyCoverage(details.assetTag(), true, details.status(),
+                details.endDate(), details.coverageType(), "Garantie enregistrée avec succès", true);
+    }
+
+    /** Repli en cas d'erreur de communication avec le Warranty Service. */
+    WarrantyCoverage unverifiedRegisterWarranty(String assetTag, WarrantyRegistrationRequest req, RemoteServiceException e) {
+        log.warn("Enregistrement de garantie impossible pour {} : {} — repli UNKNOWN", assetTag, e.getMessage());
+        return unknownCoverage(assetTag, "Garantie à enregistrer ultérieurement : " + e.getMessage());
+    }
+
+    /** Repli lorsque le circuit breaker est ouvert. */
+    WarrantyCoverage unverifiedRegisterWarranty(String assetTag, WarrantyRegistrationRequest req, CallNotPermittedException e) {
+        log.warn("Circuit '{}' ouvert : garantie de {} non enregistrée — repli UNKNOWN",
+                e.getCausingCircuitBreakerName(), assetTag);
+        return unknownCoverage(assetTag,
+                "Garantie à enregistrer ultérieurement : Warranty Service temporairement indisponible (circuit ouvert)");
+    }
+
+    private WarrantyDetails doRegisterWarranty(String assetTag, WarrantyRegistrationRequest req) {
+        RegisterWarrantyRequest request = new RegisterWarrantyRequest();
+        request.setAssetId(assetTag);
+        request.setContractNumber(req.contractNumber());
+        request.setProvider(req.provider());
+        request.setStartDate(toXmlCalendar(req.startDate()));
+        request.setEndDate(toXmlCalendar(req.endDate()));
+        if (req.coverageType() != null) {
+            try {
+                request.setCoverageType(CoverageType.fromValue(req.coverageType().trim().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                request.setCoverageType(CoverageType.STANDARD);
+            }
+        } else {
+            request.setCoverageType(CoverageType.STANDARD);
+        }
+        request.setSlaLevel(req.slaLevel() != null ? req.slaLevel() : "STANDARD");
+        request.setTerms(req.terms());
+        request.setSupportContact(req.supportContact());
+
+        try {
+            RegisterWarrantyResponse response = (RegisterWarrantyResponse) template.marshalSendAndReceive(request);
+            var w = response.getWarranty();
+            return new WarrantyDetails(w.getId(), w.getAssetId(), w.getContractNumber(), w.getProvider(),
+                    toLocalDate(w.getStartDate()), toLocalDate(w.getEndDate()),
+                    w.getStatus() != null ? w.getStatus().value() : null,
+                    w.getCoverageType() != null ? w.getCoverageType().value() : null,
+                    w.getSlaLevel(), w.getTerms(), w.getSupportContact());
+        } catch (SoapFaultClientException fault) {
+            throw translateFault(fault, extractServiceFault(fault));
+        } catch (WebServiceException e) {
+            throw translateTransport(e);
+        }
+    }
+
     private RemoteServiceException translateFault(SoapFaultClientException fault, ServiceFault detail) {
         String code = detail != null ? detail.getErrorCode() : fault.getFaultStringOrReason();
         String message = detail != null ? detail.getErrorMessage() : fault.getFaultStringOrReason();
@@ -206,5 +288,15 @@ public class WarrantySoapClient {
 
     private static LocalDate toLocalDate(XMLGregorianCalendar date) {
         return date == null ? null : LocalDate.of(date.getYear(), date.getMonth(), date.getDay());
+    }
+
+    private static XMLGregorianCalendar toXmlCalendar(LocalDate date) {
+        if (date == null) return null;
+        try {
+            return DatatypeFactory.newInstance().newXMLGregorianCalendarDate(
+                    date.getYear(), date.getMonthValue(), date.getDayOfMonth(), DatatypeConstants.FIELD_UNDEFINED);
+        } catch (DatatypeConfigurationException e) {
+            throw new IllegalStateException("Erreur conversion date : " + date, e);
+        }
     }
 }
