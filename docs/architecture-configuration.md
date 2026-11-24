@@ -58,7 +58,7 @@ AssetPilot est composé de trois microservices métier et d'une API Gateway. Cha
 
 1. L'Asset Service vérifie la garantie auprès du Warranty Service (SOAP).
    - Garantie absente : le SOAP Fault `WARRANTY_NOT_FOUND` donne `covered=false`.
-   - Service injoignable ou trop lent : repli `status=UNKNOWN`, et le traitement continue.
+   - Service injoignable ou trop lent : 3 tentatives avec backoff, puis repli `status=UNKNOWN`, et le traitement continue. Après plusieurs échecs, le circuit breaker s'ouvre et le repli est immédiat (voir [Résilience](../README.md#résilience-resilience4j)).
 2. L'Asset Service crée la demande de maintenance (gRPC). Si une date est fournie, il planifie aussi l'intervention.
 3. L'équipement passe à `IN_MAINTENANCE`. Il redevient `ASSIGNED` ou `AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`.
 
