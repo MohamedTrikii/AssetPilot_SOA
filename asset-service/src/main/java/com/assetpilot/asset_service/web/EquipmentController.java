@@ -56,9 +56,14 @@ public class EquipmentController {
     }
 
     @PostMapping
-    @Operation(summary = "Créer un équipement")
+    @Operation(summary = "Créer un équipement (avec enregistrement optionnel de garantie)")
     public ResponseEntity<EquipmentResponse> create(@Valid @RequestBody EquipmentRequest request) {
-        EquipmentResponse created = EquipmentResponse.from(equipmentService.create(request));
+        var equipment = equipmentService.create(request);
+        WarrantyCoverage warranty = null;
+        if (request.warranty() != null) {
+            warranty = orchestrationService.registerWarranty(equipment.getAssetTag(), request.warranty());
+        }
+        EquipmentResponse created = EquipmentResponse.from(equipment, warranty);
         return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.id()).toUri()).body(created);
     }
