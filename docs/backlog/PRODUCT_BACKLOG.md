@@ -12,12 +12,14 @@
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés |
 |---|---|---|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 30 | 113 | 15 |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 17 | 55 | 5 |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 30 | 111 | 15 |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 17 | 57 | 5 |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 23 | 78 | 11 |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 12 |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._
+
+> **Travail minimum du projet.** La répartition ci-dessous couvre l’essentiel exigé par l’énoncé, à complexité et importance égales dans chaque sprint (les tâches les plus lourdes reviennent au chef de projet). Les tâches d’innovation et de créativité (épic EP-11) s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend.
 
 ## Sprints
 
@@ -134,7 +136,7 @@ Composant : API Gateway · 5 éléments · 16 pts
 |---|---|---|---|---:|---|---|---|---|
 | US-023 | Initialiser Spring Cloud Gateway et les premières routes | Tâche technique | Must have | 3 | S1 | Omar Ezzeddine | 🟢 Terminée | B08 |
 | US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine | 🟡 En cours | B12 |
-| US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | User story | Must have | 5 | S4 | Mohamed Triki | 🔵 À faire |  |
+| US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | User story | Must have | 5 | S4 | Omar Ezzeddine | 🔵 À faire |  |
 | US-047 | Réponses d'erreur homogènes de la Gateway | User story | Should have | 3 | S3 | Omar Ezzeddine | 🔵 À faire |  |
 | US-048 | Journaliser les requêtes traversant la Gateway | User story | Should have | 2 | S3 | Mohamed Triki | 🔵 À faire |  |
 
@@ -166,7 +168,7 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Mohamed Triki | 🔵 À faire |  |
 | US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Mohamed Triki | 🔵 À faire |  |
 | US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
 | US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🔵 À faire |  |
@@ -185,9 +187,9 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 | US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🔵 À faire |  |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | User story | Should have | 2 | S5 | Yessine Koubaa | 🔵 À faire |  |
 
-### EP-11 — Fonctionnalités bonus
+### EP-11 — Innovation et créativité (en plus du travail minimum)
 
-Bonus valorisés jusqu'à +2 points, à condition d'être démontrés.  
+Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés.  
 Composant : Infra / Docker / CI · 5 éléments · 26 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
@@ -378,7 +380,7 @@ _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements p
 - [ ] Paramètres page, size, sort
 - [ ] Filtres status et type
 - [ ] Réponse paginée documentée dans OpenAPI
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -708,7 +710,7 @@ _En tant que développeur, je veux suivre une requête à travers les services a
 - [ ] En-tête de corrélation propagé par la Gateway et les clients SOAP / gRPC
 - [ ] Identifiant présent dans les logs (MDC)
 - [ ] L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -832,7 +834,7 @@ _En tant qu'équipe, nous voulons une CI qui construit et teste chaque service �
 - [ ] Workflow par service (matrix) : mvn -B verify
 - [ ] Build des images Docker
 - [ ] Badge de statut dans le README
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -847,7 +849,7 @@ _En tant qu'administrateur, je veux que seules les requêtes authentifiées pass
 - [ ] Validation d'un JWT (Spring Security resource server)
 - [ ] Clé / issuer injectés par variable d'environnement
 - [ ] Démontré avec Postman (401 sans jeton, 200 avec)
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -861,7 +863,7 @@ _En tant qu'équipe, nous voulons tester la persistance contre une vraie base Po
 
 - [ ] @Testcontainers + PostgreSQLContainer sur au moins un service
 - [ ] Exécuté par la CI
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 **Dépend de :** US-036
 
@@ -878,7 +880,7 @@ _En tant que Asset Service, je veux être notifié de façon asynchrone de la fi
 - [ ] Conteneur RabbitMQ dans docker-compose
 - [ ] Événement publié par Maintenance et consommé par Asset
 - [ ] Démontré en soutenance
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -893,7 +895,7 @@ _En tant que développeur, je veux visualiser une requête à travers la Gateway
 - [ ] Micrometer Tracing + exporteur OTLP
 - [ ] Conteneur Jaeger / Zipkin dans docker-compose
 - [ ] Trace complète Gateway → Asset → Warranty / Maintenance démontrée
-- [ ] Innovation libre : à prendre par un membre volontaire (s'attribuer la tâche avant de commencer)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 **Dépend de :** US-032
 
@@ -903,7 +905,7 @@ _En tant que développeur, je veux visualiser une requête à travers la Gateway
 
 _En tant qu'équipe, je veux des images Docker légères afin d'accélérer le déploiement et de réduire la surface d'attaque._
 
-**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C5
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** C5
 
 **Critères d’acceptation**
 
@@ -934,7 +936,7 @@ _En tant qu'équipe, je veux un script qui simule la panne du Warranty Service a
 
 _En tant que client de l'API, je veux une réponse rapide et explicite quand un service est en panne afin de ne pas attendre indéfiniment._
 
-**Épic :** EP-07 · **Sprint :** S4 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** C6
+**Épic :** EP-07 · **Sprint :** S4 · **Points :** 5 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C6
 
 **Critères d’acceptation**
 

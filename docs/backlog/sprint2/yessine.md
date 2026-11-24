@@ -33,6 +33,8 @@
 | S5 | US-063 | Guide d'utilisation de l'API REST pour le front-end | 2 | ⭐ | `docs/api-guide` |
 | S5 | US-033 / 034 / 035 | README, rapport et démo, en équipe | — | — | — |
 
-## 4. Innovation (libre)
+## 4. Innovation et créativité (en plus du minimum)
+
+Les tâches ci-dessus sont ton **travail minimum**. Chaque innovation que tu réalises s’ajoute en plus à ta contribution : attribue-la-toi avant de commencer (`node scripts/backlog/backlog.mjs set <ID> --assignee <toi> --status in-progress`).
 
 À choisir dans le backlog quand l'essentiel avance bien (par exemple US-012 Pagination ou US-043 Traçage distribué).

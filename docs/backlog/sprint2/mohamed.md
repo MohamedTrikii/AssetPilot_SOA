@@ -39,14 +39,16 @@ grpcurl -plaintext -d '{"intervention_id":"<id>"}' \
 | S3 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | ⭐ | `feature/gateway-logging` |
 | S3 | US-037 | Regrouper les contrats dans `docs/contracts` | 2 | ⭐ | `feature/contracts` |
 | S3 | US-025 | Tests unitaires : partie Maintenance | — | ⭐ | `feature/unit-tests-maintenance` |
-| S4 | US-046 | Résilience de la Gateway (timeouts, circuit breaker, repli) | 5 | ⭐⭐⭐ | `feature/gateway-resilience` |
+| S4 | US-044 | Images Docker plus légères (les 4 services) | 3 | ⭐⭐ | `feature/docker-images` |
 | S4 | US-062 | Supervision avec Prometheus et Grafana | 7 | ⭐⭐⭐ | `feature/monitoring` |
 | S4 | US-045 | Script de démo de la panne du Warranty Service | 1 | ⭐ | `feature/demo-resilience` |
 | S4 | US-030 | Configuration et Actuator : partie Maintenance | — | ⭐ | — |
 | S5 | US-033 / 034 / 035 | README, rapport et démo, en équipe | — | — | — |
 
-US-054 et US-046 touchent le Warranty Service et la Gateway : préviens Ibrahim et Omar avant de commencer, et demande-leur de relire ces PR.
+US-054 et US-048 touchent le Warranty Service et la Gateway : préviens Ibrahim et Omar avant de commencer, et demande-leur de relire ces PR.
 
-## 4. Innovation (libre)
+## 4. Innovation et créativité (en plus du minimum)
+
+Les tâches ci-dessus sont ton **travail minimum**. Chaque innovation que tu réalises s’ajoute en plus à ta contribution : attribue-la-toi avant de commencer (`node scripts/backlog/backlog.mjs set <ID> --assignee <toi> --status in-progress`).
 
 En S5, ton lot est léger : c'est le moment de prendre une tâche d'innovation (par exemple US-042 RabbitMQ).
