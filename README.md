@@ -70,6 +70,12 @@ Les appels de l'Asset Service vers les deux autres services sont protégés en c
 
 **Démonstration d'une panne simulée** (après `docker compose up --build`) :
 
+Un script automatisé est fourni pour rejouer l'ensemble du scénario de panne et de rétablissement :
+- Linux / macOS / Git Bash : `./scripts/demo-resilience.sh`
+- Windows PowerShell : `.\scripts\demo-resilience.ps1`
+
+Ou manuellement :
+
 ```bash
 docker compose stop warranty-service                       # panne du service SOAP
 
