@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **44** éléments, **165** points — **24** terminés (83 pts, 50 %)
-- Statuts : ⚪ Backlog (5) · 🔵 À faire (7) · 🟡 En cours (6) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (24)
+- Statuts : ⚪ Backlog (5) · 🔵 À faire (6) · 🟡 En cours (6) · 🟣 En revue (3) · 🔴 Bloquée (0) · 🟢 Terminée (24)
 
 ## Équipe et charge
 
@@ -14,8 +14,8 @@
 |---|---|---|---:|---:|---:|
 | Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 29 | 111 | 15 |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 16 | 56 | 5 |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 22 | 80 | 11 |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 27 | 108 | 12 |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 21 | 72 | 11 |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 100 | 12 |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._
 
@@ -149,7 +149,7 @@ Composant : Infra / Docker / CI · 7 éléments · 25 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B14 |
 | US-029 | Orchestrer les services avec Docker Compose | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟣 En revue | B14 |
 | US-030 | Configuration externalisée, services sans état et Actuator | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B15 |
-| US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | User story | Must have | 8 | S4 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🔵 À faire | B15 |
+| US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | User story | Must have | 8 | S4 | Mohamed Triki | 🟣 En revue | B15 |
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 2 | S4 | Yessine Koubaa | 🔵 À faire | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
@@ -657,7 +657,7 @@ _En tant qu'opérateur, je veux configurer les services par variables d'environn
 
 _En tant qu'utilisateur, je veux que la plateforme reste utilisable quand un service tombe afin de ne pas bloquer la déclaration de pannes._
 
-**Épic :** EP-09 · **Sprint :** S4 · **Points :** 8 · **Responsable(s) :** Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah · **Grille :** C6
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** C6
 
 **Critères d’acceptation**
 
@@ -669,6 +669,8 @@ _En tant qu'utilisateur, je veux que la plateforme reste utilisable quand un ser
 - [ ] Panne simulée démontrée : docker compose stop warranty-service → la déclaration de panne fonctionne en mode dégradé
 
 **Dépend de :** US-020, US-021
+
+**Réalisation :** branche `feature/resilience4j` · [`ab299ae`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ab299ae), [`1acc6b8`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/1acc6b8), [`5ec991d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5ec991d)
 
 </details>
 

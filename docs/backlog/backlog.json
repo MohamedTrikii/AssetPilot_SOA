@@ -1126,11 +1126,9 @@
       "sprint": "S4",
       "component": "asset",
       "assignees": [
-        "yessine",
-        "mohamed",
-        "ibrahim"
+        "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [
         "B15"
       ],
@@ -1150,6 +1148,12 @@
       ],
       "grading": [
         "C6"
+      ],
+      "branch": "feature/resilience4j",
+      "commits": [
+        "ab299ae",
+        "1acc6b8",
+        "5ec991d"
       ]
     },
     {

@@ -59,7 +59,7 @@ public class MaintenanceOrchestrationService {
         }
         String assetTag = equipment.getAssetTag();
 
-        // 1. SOAP : vérification de garantie (repli UNKNOWN si le service est indisponible)
+        // 1. SOAP : vérification de garantie (retry + circuit breaker ; repli UNKNOWN si le service est indisponible)
         WarrantyCoverage warranty = warrantyClient.checkWarrantyOrFallback(assetTag);
         log.info("Garantie de {} : covered={} status={}", assetTag, warranty.covered(), warranty.status());
 
