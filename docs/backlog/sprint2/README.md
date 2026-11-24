@@ -10,11 +10,11 @@ Les 10 éléments du Sprint 2 sont terminés (voir [../sprints/S2.md](../sprints
 
 ## Principe de répartition des sprints suivants
 
-Dans chaque sprint, les membres reçoivent des tâches de **même complexité et de même importance**. Les tâches les plus complexes ou les plus importantes vont à **Mohamed (chef de projet)**.
+**Toutes les tâches sont divisées équitablement** entre les quatre membres : dans chaque sprint, chacun reçoit des tâches de **même complexité et de même importance**.
 
 > **Travail minimum du projet.** Cette répartition couvre l’essentiel exigé par l’énoncé. Les tâches d’innovation et de créativité s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend.
 
-| Sprint | Mohamed (tâches lourdes) | Omar | Ibrahim | Yessine |
+| Sprint | Mohamed | Omar | Ibrahim | Yessine |
 |---|---|---|---|---|
 | **S3** (30/11 → 06/12) | US-026 Tests d'intégration par style · US-054 Intercepteurs SOAP · US-048 Logs Gateway · US-037 Contrats | US-024 Routage Gateway · US-038 Tests des routes · US-047 Erreurs Gateway | US-052 `RegisterWarranty` · US-053 `ListExpiringWarranties` · US-027 Postman / grpcurl | US-058 OpenAPI · US-059 Historique · US-061 `@WebMvcTest` |
 | **S4** (07/12 → 13/12) | US-062 Prometheus + Grafana · US-044 Images légères · US-045 Script de panne | US-046 Résilience Gateway · US-049 Compose renforcé | US-055 Asset → `RegisterWarranty` · US-050 Newman | US-057 ETag / `@Version` · US-060 Garanties qui expirent |

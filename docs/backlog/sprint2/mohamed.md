@@ -1,4 +1,4 @@
-# Sprint 2 — Mohamed Triki (chef de projet · Maintenance Service, gRPC)
+# Sprint 2 — Mohamed Triki (Maintenance Service, gRPC)
 
 **Période :** 23/11 → 29/11/2026 · **Suivi 2 :** 29/11
 
@@ -22,7 +22,7 @@ grpcurl -plaintext -d '{"intervention_id":"<id>"}' \
 
 **Questions à préparer :** pourquoi gRPC pour la maintenance (échange interne, performant, flux continu) ; différence entre unaire et server-streaming ; rôle du deadline ; règles d'évolution du `.proto` (numéros de champs, `reserved`, passage en v2) ; pourquoi la création n'est pas rejouée par le retry.
 
-## 2. Cette semaine (rôle de chef de projet)
+## 2. Cette semaine
 
 - [ ] Faire relire puis fusionner la PR #10 (`feature/resilience4j`) → US-031 Terminée
 - [ ] Puis la PR #11 (`docs/backlog-repartition`), et lancer `node scripts/backlog/backlog.mjs sync`
@@ -30,7 +30,7 @@ grpcurl -plaintext -d '{"intervention_id":"<id>"}' \
 - [ ] Valider la démo de panne avec Docker démarré (README, section Résilience)
 - [ ] Organiser la répétition commune du Suivi 2
 
-## 3. Sprints suivants : les tâches les plus complexes et importantes
+## 3. Sprints suivants
 
 | Sprint | ID | Tâche | Pts | Complexité | Branche suggérée |
 |---|---|---|---:|---|---|

@@ -139,7 +139,7 @@ function render(data) {
     L.push('');
   }
 
-  L.push('## Backlog par épic', '');
+  L.push('## Backlog complet par partie', '', '_Chaque partie du projet (épic) avec ses tâches et leur(s) responsable(s)._', '');
   for (const e of data.epics) {
     const its = items.filter((i) => i.epic === e.id);
     L.push(`### ${e.id} — ${e.title}`, '', `${e.description}  `, `Composant : ${enums.component[e.component].label} · ${its.length} éléments · ${sum(its)} pts`, '');
@@ -148,6 +148,30 @@ function render(data) {
     for (const i of its) {
       L.push(`| ${i.id} | ${i.title} | ${enums.type[i.type]} | ${enums.priority[i.priority]} | ${i.points ?? '—'} | ${i.sprint ?? '—'} | ${owners(data, i)} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} | ${(i.refs || []).join(', ')} |`);
     }
+    L.push('');
+  }
+
+  L.push('## Tâches de chaque membre', '');
+  const epicTitle = (id) => (data.epics.find((e) => e.id === id) || {}).title || id;
+  for (const m of data.members) {
+    const mine = items.filter((i) => (i.assignees || []).includes(m.id));
+    const solo = mine.filter((i) => i.assignees.length === 1);
+    L.push(`### ${m.name} — ${m.role ?? ''}`, '');
+    L.push(`${mine.length} éléments (${solo.length} individuels, ${mine.length - solo.length} partagés) · ${sum(mine)} pts · ${mine.filter((i) => i.status === 'done').length} terminés`, '');
+    L.push('| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |', '|---|---|---|---|---:|---|---|');
+    const order = (i) => (i.sprint ?? 'S9') + (i.assignees.length > 1 ? '1' : '0') + i.id;
+    for (const i of [...mine].sort((a, b) => order(a).localeCompare(order(b)))) {
+      const others = i.assignees.filter((a) => a !== m.id);
+      const avec = !others.length ? '—' : others.length === data.members.length - 1 ? 'toute l’équipe' : others.map((a) => memberName(data, a)).join(', ');
+      L.push(`| ${i.id} | ${i.title} | ${epicTitle(i.epic)} | ${i.sprint ?? '—'} | ${i.points ?? '—'} | ${avec} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} |`);
+    }
+    L.push('');
+  }
+  const free = items.filter((i) => !(i.assignees || []).length);
+  if (free.length) {
+    L.push('### Innovation et créativité — à prendre librement', '');
+    L.push('| ID | Tâche | Sprint | Pts |', '|---|---|---|---:|');
+    for (const i of free) L.push(`| ${i.id} | ${i.title} | ${i.sprint ?? '—'} | ${i.points ?? '—'} |`);
     L.push('');
   }
 

@@ -5,7 +5,7 @@
     "description": "Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et Services Web",
     "supervisor": "Dr. Ing. Ghada Feki",
     "repo": "MohamedTrikii/AssetPilot_SOA",
-    "note": "**Travail minimum du projet.** La répartition ci-dessous couvre l’essentiel exigé par l’énoncé, à complexité et importance égales dans chaque sprint (les tâches les plus lourdes reviennent au chef de projet). Les tâches d’innovation et de créativité (épic EP-11) s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend."
+    "note": "**Travail minimum du projet.** Toutes les tâches de l’essentiel exigé par l’énoncé sont divisées équitablement entre les membres : dans chaque sprint, chacun reçoit des tâches de même complexité et de même importance. Les tâches d’innovation et de créativité (épic EP-11) s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend."
   },
   "members": [
     {
@@ -1124,7 +1124,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [
         "B15"
       ],
@@ -1149,7 +1149,8 @@
       "commits": [
         "ab299ae",
         "1acc6b8",
-        "5ec991d"
+        "5ec991d",
+        "d145cfb"
       ]
     },
     {
