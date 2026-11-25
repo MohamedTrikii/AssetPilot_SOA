@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **64** éléments, **232** points — **25** terminés (91 pts, 39 %)
-- Statuts : ⚪ Backlog (7) · 🔵 À faire (24) · 🟡 En cours (6) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (25)
+- Statuts : ⚪ Backlog (7) · 🔵 À faire (23) · 🟡 En cours (6) · 🟣 En revue (3) · 🔴 Bloquée (0) · 🟢 Terminée (25)
 
 ## Équipe et charge
 
@@ -174,7 +174,7 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
 | US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
 | US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
-| US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🔵 À faire |  |
+| US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟣 En revue |  |
 
 ### EP-10 — Documentation et livraison
 
@@ -227,7 +227,7 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
-| US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🔵 À faire |
+| US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🟣 En revue |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
