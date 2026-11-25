@@ -280,7 +280,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [
         "B01",
         "B02"
@@ -1992,7 +1992,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -2005,6 +2005,9 @@
         "Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)",
         "Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers",
         "Démontré pendant la panne simulée (circuit OPEN visible)"
+      ],
+      "commits": [
+        "ca8e1b0"
       ]
     },
     {

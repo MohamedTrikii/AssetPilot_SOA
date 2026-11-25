@@ -88,6 +88,19 @@ docker compose start warranty-service                      # rétablissement
 curl -s localhost:8083/api/v1/equipments/1/warranty
 ```
 
+### Supervision (Prometheus et Grafana)
+
+Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prometheus les collecte toutes les 5 s ([`monitoring/prometheus/prometheus.yml`](monitoring/prometheus/prometheus.yml)). Grafana démarre avec sa source de données et le tableau de bord **AssetPilot — Vue d'ensemble des services** déjà provisionnés ([`monitoring/grafana`](monitoring/grafana)).
+
+| Panneau | Ce qu'il montre |
+|---|---|
+| État des services | `UP` / `DOWN` de chacun des 4 services (dernière collecte) |
+| Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
+| Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
+| Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
+
+Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
+
 ## Lancement
 
 ### Scripts de lancement (le plus simple)
@@ -142,6 +155,9 @@ mvn verify   # dans chaque dossier de service
 | Warranty Service direct | http://localhost:8082/ws |
 | Maintenance Service gRPC | localhost:9090 (réflexion activée) |
 | Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084 |
+| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084 |
+| Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
+| Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
 
 ## Tester
 
