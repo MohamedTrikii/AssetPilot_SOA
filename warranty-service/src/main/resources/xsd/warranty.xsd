@@ -75,6 +75,25 @@
     </xs:element>
 
     <!-- =================================================================== -->
+    <!-- Operations: ListExpiringWarranties                                 -->
+    <!-- =================================================================== -->
+    <xs:element name="ListExpiringWarrantiesRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="days" type="xs:int"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ListExpiringWarrantiesResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranties" type="tns:WarrantyDetails" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
     <!-- SOAP Fault Detail (Payload for custom SOAP Faults)                  -->
     <!-- =================================================================== -->
     <xs:element name="ServiceFault">
