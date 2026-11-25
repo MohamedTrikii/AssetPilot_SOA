@@ -28,7 +28,7 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
                 ┌───────────────────────────┐   SOAP (CheckWarranty,      ┌──────────────────────┐
                 │  Asset Service  :8081     │──── GetWarrantyDetails) ───▶│ Warranty Service     │
                 │  REST /api/v1 + OpenAPI   │                             │ :8082  SOAP/XSD/WSDL │
-                │  H2 assetdb               │   gRPC (unaire + stream)    └──────────────────────┘
+                │  PostgreSQL assetdb       │   gRPC (unaire + stream)    └──────────────────────┘
                 │                           │────────────────────────────▶┌──────────────────────┐
                 └───────────────────────────┘                             │ Maintenance Service  │
                                                                           │ :9090 gRPC  :8084 HC │
@@ -42,15 +42,51 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
 
 Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
 
-Chaque service possède sa propre base de données (H2). Contrats : [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd), OpenAPI généré (`/v3/api-docs`). L'Asset Service embarque une copie de ces deux contrats pour générer ses clients (à resynchroniser en cas de modification).
+Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Contrats : [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd), OpenAPI généré (`/v3/api-docs`). L'Asset Service embarque une copie de ces deux contrats pour générer ses clients (à resynchroniser en cas de modification).
 
 ### Flux principal : déclarer une panne
 
 `POST /api/v1/equipments/{id}/maintenance-requests`
 
-1. **Asset → Warranty (SOAP `CheckWarranty`)** : vérification de la couverture. SOAP Fault `WARRANTY_NOT_FOUND` → `covered=false, status=NOT_FOUND`. Service injoignable ou trop lent → repli `status=UNKNOWN, verified=false` (la demande est quand même créée).
+1. **Asset → Warranty (SOAP `CheckWarranty`)** : vérification de la couverture. SOAP Fault `WARRANTY_NOT_FOUND` → `covered=false, status=NOT_FOUND`. Service injoignable ou trop lent → 3 tentatives (retry), puis repli `status=UNKNOWN, verified=false` (la demande est quand même créée).
 2. **Asset → Maintenance (gRPC `CreateMaintenanceRequest`)**, puis `ScheduleIntervention` si `scheduledAt` est fourni. Deadline de 3 s par appel.
 3. L'équipement passe à `IN_MAINTENANCE` ; il redevient `ASSIGNED`/`AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`.
+
+### Résilience (Resilience4j)
+
+Les appels de l'Asset Service vers les deux autres services sont protégés en couches : `Retry( CircuitBreaker( appel avec timeout ) )`.
+
+| Mécanisme | Warranty (SOAP) | Maintenance (gRPC) |
+|---|---|---|
+| Timeout | connexion 2 s, lecture 3 s (`WebServiceTemplate`) | deadline 3 s par appel unaire |
+| Retry avec backoff | 3 tentatives, attente 300 ms puis 600 ms | idem, **uniquement** `GetIntervention` (lecture idempotente) |
+| Circuit breaker | ouverture à ≥ 50 % d'échecs sur 10 appels (5 minimum), fermé à nouveau après 15 s et 2 appels d'essai | idem |
+| Repli | `CheckWarranty` avant intervention → couverture `UNKNOWN`, la demande est créée | — (réponse 503 immédiate) |
+
+- Seules les pannes techniques (service injoignable → 503, délai dépassé → 504) sont rejouées et comptées par le circuit breaker. Un SOAP Fault `WARRANTY_NOT_FOUND` ou un statut gRPC `NOT_FOUND` prouve que le service distant répond : il n'est ni rejoué ni compté ([`TransientRemoteFailure`](asset-service/src/main/java/com/assetpilot/asset_service/resilience/TransientRemoteFailure.java)).
+- La création d'une demande et le changement de statut ne sont pas rejoués : si seule la réponse est perdue, un deuxième appel les appliquerait deux fois.
+- Circuit ouvert : le service distant n'est plus appelé. Les appels directs répondent `503` avec `remoteCode: CIRCUIT_OPEN`.
+- Supervision : `/actuator/circuitbreakers`, `/actuator/circuitbreakerevents`, `/actuator/retries`, `/actuator/health` (le circuit est visible, mais son ouverture ne rend pas le service `DOWN`). Les transitions d'état et les nouvelles tentatives sont journalisées sur la sortie standard.
+
+**Démonstration d'une panne simulée** (après `docker compose up --build`) :
+
+```bash
+docker compose stop warranty-service                       # panne du service SOAP
+
+# Déclarer des pannes : 201, warranty.status = UNKNOWN (repli). Le circuit s'ouvre au 2e appel.
+curl -s -X POST localhost:8083/api/v1/equipments/3/maintenance-requests \
+  -H 'Content-Type: application/json' -d '{"description":"Clavier HS"}'
+curl -s -X POST localhost:8083/api/v1/equipments/4/maintenance-requests \
+  -H 'Content-Type: application/json' -d '{"description":"Écran HS"}'
+
+curl -s localhost:8081/actuator/circuitbreakers             # warranty : OPEN
+curl -s localhost:8083/api/v1/equipments/2/warranty         # 503 immédiat, remoteCode CIRCUIT_OPEN
+docker compose logs asset-service | grep -E "Retry|Circuit" # tentatives et CLOSED -> OPEN
+
+docker compose start warranty-service                      # rétablissement
+# après 15 s : HALF_OPEN, puis CLOSED dès que 2 appels d'essai réussissent
+curl -s localhost:8083/api/v1/equipments/1/warranty
+```
 
 ## Lancement
 
@@ -70,7 +106,7 @@ Le script vérifie les prérequis et les ports, démarre les services dans le bo
 docker compose up --build
 ```
 
-L'ordre de démarrage est géré par les healthchecks (Warranty + Maintenance → Asset → Gateway). Les données Asset et Maintenance sont conservées dans les volumes `asset-data` et `maintenance-data` (`docker compose down -v` pour repartir de zéro).
+L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL → Warranty + Maintenance → Asset → Gateway). Les données des trois services sont conservées dans les volumes `asset-db-data`, `warranty-db-data` et `maintenance-db-data` (`docker compose down -v` pour repartir de zéro). Les identifiants des bases se changent dans un fichier `.env` (modèle : [`.env.example`](.env.example)).
 
 ### Option 2 — En local avec Maven (4 terminaux, Java 17+)
 
@@ -89,7 +125,7 @@ mvn verify   # dans chaque dossier de service
 
 | Service | Tests |
 |---|---|
-| asset-service | REST (CRUD, validation, règles métier, OpenAPI) + flux inter-services (mock SOAP, serveur gRPC in-process) |
+| asset-service | REST (CRUD, validation, règles métier, OpenAPI) + flux inter-services (mock SOAP, serveur gRPC in-process) + résilience (retry, ouverture du circuit, repli) |
 | maintenance-service | gRPC unaire, streaming, statuts d'erreur, deadline |
 | warranty-service | Endpoint SOAP, validation XSD, SOAP Fault |
 | gateway | Chargement du contexte |
@@ -102,7 +138,7 @@ mvn verify   # dans chaque dossier de service
 | Swagger UI (via Gateway) | http://localhost:8083/swagger-ui.html |
 | OpenAPI JSON | http://localhost:8083/v3/api-docs |
 | WSDL (via Gateway) | http://localhost:8083/ws/warranties.wsdl |
-| Asset Service direct | http://localhost:8081 (Swagger : `/swagger-ui.html`, H2 : `/h2-console`) |
+| Asset Service direct | http://localhost:8081 (Swagger : `/swagger-ui.html` ; console H2 `/h2-console` en mode local uniquement) |
 | Warranty Service direct | http://localhost:8082/ws |
 | Maintenance Service gRPC | localhost:9090 (réflexion activée) |
 | Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084 |
@@ -172,7 +208,7 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 
 ## Technologies
 
-Java 17, Spring Boot 3.3.x (Gateway : Spring Boot 4.1 / Spring Cloud 2025.1), Maven, Spring Cloud Gateway, REST/OpenAPI (springdoc), gRPC (net.devh grpc-spring-boot-starter), Spring Web Services, H2, Docker Compose.
+Java 17, Spring Boot 3.3.x (Gateway : Spring Boot 4.1 / Spring Cloud 2025.1), Maven, Spring Cloud Gateway, REST/OpenAPI (springdoc), gRPC (net.devh grpc-spring-boot-starter), Spring Web Services, Resilience4j, PostgreSQL 16, H2, Flyway, Docker Compose.
 
 ## Branches
 

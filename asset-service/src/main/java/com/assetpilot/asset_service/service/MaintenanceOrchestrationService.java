@@ -4,6 +4,7 @@ import com.assetpilot.asset_service.client.MaintenanceGrpcClient;
 import com.assetpilot.asset_service.client.WarrantySoapClient;
 import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
+import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionInfo;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionState;
@@ -52,6 +53,15 @@ public class MaintenanceOrchestrationService {
         return warrantyClient.getWarrantyDetails(equipment.getAssetTag());
     }
 
+    /**
+     * Enregistre la garantie auprès du Warranty Service lors de la création d'un équipement (US-055).
+     * En cas d'indisponibilité du Warranty Service, le repli assure que l'équipement reste créé.
+     */
+    public WarrantyCoverage registerWarranty(String assetTag, WarrantyRegistrationRequest request) {
+        log.info("Enregistrement de la garantie pour l'équipement {}...", assetTag);
+        return warrantyClient.registerWarrantyOrFallback(assetTag, request);
+    }
+
     public MaintenanceTicket openMaintenance(Long equipmentId, CreateMaintenanceRequest request) {
         Equipment equipment = equipmentService.findById(equipmentId);
         if (equipment.getStatus() == EquipmentStatus.RETIRED) {
@@ -59,7 +69,7 @@ public class MaintenanceOrchestrationService {
         }
         String assetTag = equipment.getAssetTag();
 
-        // 1. SOAP : vérification de garantie (repli UNKNOWN si le service est indisponible)
+        // 1. SOAP : vérification de garantie (retry + circuit breaker ; repli UNKNOWN si le service est indisponible)
         WarrantyCoverage warranty = warrantyClient.checkWarrantyOrFallback(assetTag);
         log.info("Garantie de {} : covered={} status={}", assetTag, warranty.covered(), warranty.status());
 
