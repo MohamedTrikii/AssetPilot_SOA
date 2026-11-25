@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
@@ -45,6 +46,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.ws.test.client.RequestMatchers.payload;
@@ -170,6 +172,10 @@ class InterServiceFlowTest {
     @Test
     @DisplayName("SOAP CheckWarranty puis gRPC Create + Schedule : ticket complet, équipement IN_MAINTENANCE")
     void openMaintenanceFullFlow() throws Exception {
+        String etagBeforeMaintenance = mvc.perform(get("/api/v1/equipments/1"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+
         soapServer.expect(payload(new StringSource(
                         "<CheckWarrantyRequest xmlns=\"http://assetpilot.com/warranty/v1\"><assetId>AST-001</assetId></CheckWarrantyRequest>")))
                 .andRespond(withPayload(new StringSource(COVERED)));
@@ -185,6 +191,10 @@ class InterServiceFlowTest {
         soapServer.verify();
 
         mvc.perform(get("/api/v1/equipments/1")).andExpect(jsonPath("$.status").value("IN_MAINTENANCE"));
+        mvc.perform(put("/api/v1/equipments/1").header(HttpHeaders.IF_MATCH, etagBeforeMaintenance)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"assetTag\":\"AST-001\",\"name\":\"Stale update\",\"type\":\"LAPTOP\",\"serialNumber\":\"SN-STALE\"}"))
+                .andExpect(status().isPreconditionFailed());
 
         // Fin d'intervention : l'équipement (affecté) redevient ASSIGNED
         mvc.perform(patch("/api/v1/interventions/INT-1/status").contentType(MediaType.APPLICATION_JSON)

@@ -11,17 +11,31 @@ public final class EmployeeDtos {
     private EmployeeDtos() {
     }
 
-    @Schema(name = "EmployeeRequest")
+    @Schema(name = "EmployeeRequest",
+            example = """
+                    {"firstName":"Sarra","lastName":"Ben Salah",
+                     "email":"sarra.bensalah@assetpilot.tn","department":"Finance","jobTitle":"Comptable"}
+                    """)
     public record EmployeeRequest(
-            @Schema(example = "Sarra") @NotBlank @Size(max = 60) String firstName,
-            @Schema(example = "Ben Salah") @NotBlank @Size(max = 60) String lastName,
-            @Schema(example = "sarra.bensalah@assetpilot.tn") @NotBlank @Email @Size(max = 120) String email,
-            @Schema(example = "Finance") @Size(max = 80) String department,
-            @Schema(example = "Comptable") @Size(max = 80) String jobTitle
+            @Schema(example = "Sarra", minLength = 1, maxLength = 60,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotBlank @Size(max = 60) String firstName,
+            @Schema(example = "Ben Salah", minLength = 1, maxLength = 60,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotBlank @Size(max = 60) String lastName,
+            @Schema(example = "sarra.bensalah@assetpilot.tn", format = "email", minLength = 1, maxLength = 120,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotBlank @Email @Size(max = 120) String email,
+            @Schema(example = "Finance", maxLength = 80) @Size(max = 80) String department,
+            @Schema(example = "Comptable", maxLength = 80) @Size(max = 80) String jobTitle
     ) {
     }
 
-    @Schema(name = "EmployeeResponse")
+    @Schema(name = "EmployeeResponse",
+            example = """
+                    {"id":1,"firstName":"Sarra","lastName":"Ben Salah",
+                     "email":"sarra.bensalah@assetpilot.tn","department":"Finance","jobTitle":"Comptable"}
+                    """)
     public record EmployeeResponse(
             Long id,
             String firstName,
