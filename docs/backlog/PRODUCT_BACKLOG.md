@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **64** éléments, **232** points — **25** terminés (91 pts, 39 %)
-- Statuts : ⚪ Backlog (7) · 🔵 À faire (24) · 🟡 En cours (6) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (25)
+- **64** éléments, **232** points — **27** terminés (101 pts, 44 %)
+- Statuts : ⚪ Backlog (7) · 🔵 À faire (23) · 🟡 En cours (6) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (27)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 24 | 95 | 16 | 41,8 | 16,3 | **58,1** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 24 | 95 | 18 | 51,8 | 6,3 | **58,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 5 | 5,5 | 37,3 | **42,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 26 | 85 | 11 | 18,3 | 31,8 | **50,1** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 12 | 25,3 | 23,8 | **49,1** |
@@ -42,8 +42,8 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 5/8 | US-052, US-053, US-054 |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 3/7 | US-029, US-044, US-049, US-051 |
-| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062 | 2/10 | US-030, US-032, US-043, US-045, US-046, US-048, US-055, US-062 |
-| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 2/10 | US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 |
+| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062 | 3/10 | US-030, US-032, US-043, US-045, US-046, US-048, US-055 |
+| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 3/10 | US-025, US-026, US-038, US-039, US-041, US-050, US-061 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063 | 0/9 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043 | 0/5 | US-039, US-040, US-041, US-042, US-043 |
 
@@ -60,7 +60,7 @@ Composant : Infra / Docker / CI · 3 éléments · 7 pts
 |---|---|---|---|---:|---|---|---|---|
 | US-001 | Initialiser le dépôt GitHub | Tâche technique | Must have | 2 | S0 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B01 |
 | US-002 | Définir la stratégie de branches et les règles de Pull Request | Tâche technique | Must have | 2 | S0 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B02 |
-| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Tâche technique | Must have | 3 | S1 | Mohamed Triki | 🟣 En revue | B01, B02 |
+| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Tâche technique | Must have | 3 | S1 | Mohamed Triki | 🟢 Terminée | B01, B02 |
 
 ### EP-02 — Architecture et contrats interservices
 
@@ -174,7 +174,7 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
 | US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
 | US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
-| US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🔵 À faire |  |
+| US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟢 Terminée |  |
 
 ### EP-10 — Documentation et livraison
 
@@ -207,13 +207,13 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-24 éléments (9 individuels, 15 partagés) · 95 pts · 16 terminés
+24 éléments (9 individuels, 15 partagés) · 95 pts · 18 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
 | US-001 | Initialiser le dépôt GitHub | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
 | US-002 | Définir la stratégie de branches et les règles de Pull Request | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
-| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Organisation du projet et dépôt GitHub | S1 | 3 | — | 🟣 En revue |
+| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Organisation du projet et dépôt GitHub | S1 | 3 | — | 🟢 Terminée |
 | US-005 | Définir le contrat .proto versionné du Maintenance Service | Architecture et contrats interservices | S1 | 3 | — | 🟢 Terminée |
 | US-004 | Définir l'architecture et les flux interservices | Architecture et contrats interservices | S1 | 3 | toute l’équipe | 🟢 Terminée |
 | US-007 | Exporter et versionner la spécification OpenAPI | Architecture et contrats interservices | S1 | 2 | Yessine Koubaa | 🟢 Terminée |
@@ -227,7 +227,7 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
-| US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🔵 À faire |
+| US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🟢 Terminée |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
@@ -381,10 +381,10 @@ _En tant qu'équipe, nous voulons un backlog versionné et synchronisé avec Git
 
 **Critères d’acceptation**
 
-- [ ] Backlog maintenu dans docs/backlog/backlog.json
-- [ ] Issues, labels et milestones (sprints) générés automatiquement
-- [ ] Tableau GitHub Projects avec les colonnes Backlog / À faire / En cours / En revue / Terminée / Bloquée
-- [ ] Modèles d'Issues (story, tâche, bug) disponibles
+- [x] Backlog maintenu dans docs/backlog/backlog.json
+- [x] Issues, labels et milestones (sprints) générés automatiquement
+- [x] Tableau GitHub Projects avec les colonnes Backlog / À faire / En cours / En revue / Terminée / Bloquée
+- [x] Modèles d'Issues (story, tâche, bug) disponibles
 
 **Réalisation :** branche `docs/product-backlog`
 
@@ -1310,10 +1310,12 @@ _En tant qu'exploitant, je veux suivre l'état et les métriques de tous les ser
 
 **Critères d’acceptation**
 
-- [ ] Endpoint /actuator/prometheus exposé par les 4 services (Micrometer)
-- [ ] Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)
-- [ ] Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers
-- [ ] Démontré pendant la panne simulée (circuit OPEN visible)
+- [x] Endpoint /actuator/prometheus exposé par les 4 services (Micrometer)
+- [x] Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)
+- [x] Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers
+- [x] Démontré pendant la panne simulée (circuit OPEN visible)
+
+**Réalisation :** [`ca8e1b0`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ca8e1b0)
 
 </details>
 
