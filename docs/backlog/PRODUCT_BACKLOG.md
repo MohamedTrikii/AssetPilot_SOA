@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **64** éléments, **232** points — **28** terminés (106 pts, 46 %)
-- Statuts : ⚪ Backlog (7) · 🔵 À faire (22) · 🟡 En cours (6) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
+- **65** éléments, **240** points — **28** terminés (106 pts, 44 %)
+- Statuts : ⚪ Backlog (7) · 🔵 À faire (22) · 🟡 En cours (7) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 24 | 95 | 18 | 51,8 | 6,3 | **58,1** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 25 | 103 | 18 | 51,8 | 14,3 | **66,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 5 | 5,5 | 37,3 | **42,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 26 | 85 | 11 | 18,3 | 31,8 | **50,1** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 13 | 30,3 | 18,8 | **49,1** |
@@ -31,7 +31,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | **Sprint 2 – SOAP, gRPC & appels** | 2026-11-23 → 2026-11-29 | Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels. | 10 | 40 |
 | **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 15 | 48 |
 | **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
-| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 10 | 43 |
+| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 11 | 51 |
 
 ## Couverture de la grille d’évaluation
 
@@ -44,7 +44,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 3/7 | US-029, US-044, US-049, US-051 |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062 | 3/10 | US-030, US-032, US-043, US-045, US-046, US-048, US-055 |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 3/10 | US-025, US-026, US-038, US-039, US-041, US-050, US-061 |
-| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063 | 0/9 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063 |
+| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 0/10 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043 | 0/5 | US-039, US-040, US-041, US-042, US-043 |
 
 ## Backlog complet par partie
@@ -193,7 +193,7 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 ### EP-11 — Innovation et créativité (en plus du travail minimum)
 
 Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés.  
-Composant : Infra / Docker / CI · 5 éléments · 26 pts
+Composant : Infra / Docker / CI · 6 éléments · 34 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
@@ -202,12 +202,13 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | — | ⚪ Backlog |  |
 | US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
+| US-064 | Front-end web React pour la démonstration | User story | Could have | 8 | S5 | Mohamed Triki | 🟡 En cours |  |
 
 ## Tâches de chaque membre
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-24 éléments (9 individuels, 15 partagés) · 95 pts · 18 terminés
+25 éléments (10 individuels, 15 partagés) · 103 pts · 18 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -232,6 +233,7 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
+| US-064 | Front-end web React pour la démonstration | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟡 En cours |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
@@ -1330,6 +1332,21 @@ _En tant que développeur front-end, je veux un guide de l'API afin de l'intégr
 - [ ] Conventions : URI, verbes, codes HTTP, format Problem Details, versionnement /api/v1
 - [ ] Exemples curl des scénarios principaux (via la Gateway)
 - [ ] Intégré au README et relu par un autre membre
+
+</details>
+
+<details><summary><b>US-064</b> — Front-end web React pour la démonstration</summary>
+
+_En tant qu'utilisateur du parc, je veux une interface web afin de gérer équipements, employés, affectations et maintenances sans passer par curl ni grpcurl._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** C8
+
+**Critères d’acceptation**
+
+- [ ] React + Vite + TypeScript dans frontend/, n'appelle que la Gateway
+- [ ] Les 5 scénarios de démo du prompt sont réalisables depuis l'interface (affectation, conflit 412, panne, suivi SSE, repli de garantie)
+- [ ] ETag / If-Match respecté, erreurs Problem Details affichées clairement
+- [ ] npm run build, npm run lint et npm test passent ; README du front
 
 </details>
 
