@@ -2035,6 +2035,32 @@
         "Exemples curl des scénarios principaux (via la Gateway)",
         "Intégré au README et relu par un autre membre"
       ]
+    },
+    {
+      "id": "US-064",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "in-progress",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C8"
+      ],
+      "title": "Front-end web React pour la démonstration",
+      "story": "En tant qu'utilisateur du parc, je veux une interface web afin de gérer équipements, employés, affectations et maintenances sans passer par curl ni grpcurl.",
+      "acceptance": [
+        "React + Vite + TypeScript dans frontend/, n'appelle que la Gateway",
+        "Les 5 scénarios de démo du prompt sont réalisables depuis l'interface (affectation, conflit 412, panne, suivi SSE, repli de garantie)",
+        "ETag / If-Match respecté, erreurs Problem Details affichées clairement",
+        "npm run build, npm run lint et npm test passent ; README du front"
+      ]
     }
   ],
   "grading": [
