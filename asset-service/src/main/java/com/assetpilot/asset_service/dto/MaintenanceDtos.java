@@ -25,13 +25,21 @@ public final class MaintenanceDtos {
         CANCELLED
     }
 
-    @Schema(name = "WarrantyCoverage", description = "Résultat de CheckWarranty (Warranty Service, SOAP)")
+    @Schema(name = "WarrantyCoverage", description = "Résultat de CheckWarranty (Warranty Service, SOAP)",
+            example = """
+                    {"assetTag":"AST-010","covered":true,"status":"ACTIVE","expiryDate":"2027-01-15",
+                     "coverageType":"STANDARD","message":"Garantie active","verified":true}
+                    """)
     public record WarrantyCoverage(
             String assetTag,
             @Schema(description = "true si une garantie active couvre l'équipement aujourd'hui") boolean covered,
-            @Schema(example = "ACTIVE", description = "ACTIVE, EXPIRED, VOIDED, PENDING, NOT_FOUND ou UNKNOWN")
+            @Schema(example = "ACTIVE", description = "Statuts SOAP : ACTIVE, EXPIRED, VOIDED, PENDING. "
+                    + "Le service Asset peut aussi retourner NOT_FOUND ou UNKNOWN.",
+                    allowableValues = {"ACTIVE", "EXPIRED", "VOIDED", "PENDING", "NOT_FOUND", "UNKNOWN"})
             String status,
+            @Schema(example = "2027-01-15", format = "date")
             LocalDate expiryDate,
+            @Schema(example = "STANDARD", allowableValues = {"STANDARD", "PREMIUM", "EXTENDED", "PARTS_ONLY", "LABOR_ONLY"})
             String coverageType,
             String message,
             @Schema(description = "false si le Warranty Service n'a pas pu répondre (valeur de repli)")
@@ -39,53 +47,91 @@ public final class MaintenanceDtos {
     ) {
     }
 
-    @Schema(name = "WarrantyDetails", description = "Résultat de GetWarrantyDetails (Warranty Service, SOAP)")
+    @Schema(name = "WarrantyDetails", description = "Résultat de GetWarrantyDetails (Warranty Service, SOAP)",
+            example = """
+                    {"id":"W-010","assetTag":"AST-010","contractNumber":"CNT-010","provider":"AssetCare",
+                     "startDate":"2025-01-15","endDate":"2027-01-15","status":"ACTIVE",
+                     "coverageType":"STANDARD","slaLevel":"NEXT_BUSINESS_DAY","terms":"Support matériel",
+                     "supportContact":"support@example.test"}
+                    """)
     public record WarrantyDetails(
             String id,
             String assetTag,
             String contractNumber,
             String provider,
+            @Schema(example = "2025-01-15", format = "date")
             LocalDate startDate,
+            @Schema(example = "2027-01-15", format = "date")
             LocalDate endDate,
+            @Schema(example = "ACTIVE", allowableValues = {"ACTIVE", "EXPIRED", "VOIDED", "PENDING"})
             String status,
+            @Schema(example = "STANDARD", allowableValues = {"STANDARD", "PREMIUM", "EXTENDED", "PARTS_ONLY", "LABOR_ONLY"})
             String coverageType,
+            @Schema(example = "NEXT_BUSINESS_DAY", description = "Texte libre dans le contrat XSD")
             String slaLevel,
             String terms,
             String supportContact
     ) {
     }
 
-    @Schema(name = "CreateMaintenanceRequest")
+    @Schema(name = "CreateMaintenanceRequest",
+            example = """
+                    {"description":"L'écran clignote au démarrage","scheduledAt":"2026-12-10T09:00:00Z"}
+                    """)
     public record CreateMaintenanceRequest(
-            @Schema(example = "L'écran clignote au démarrage") @NotBlank @Size(max = 1000) String description,
-            @Schema(example = "2026-12-01T09:00:00Z", description = "Optionnel : planifie directement l'intervention")
+            @Schema(example = "L'écran clignote au démarrage", minLength = 1, maxLength = 1000,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotBlank @Size(max = 1000) String description,
+            @Schema(example = "2026-12-10T09:00:00Z", format = "date-time",
+                    description = "Optionnel; doit être dans le futur pour planifier directement l'intervention")
             @Future Instant scheduledAt
     ) {
     }
 
-    @Schema(name = "ScheduleInterventionRequest")
+    @Schema(name = "ScheduleInterventionRequest",
+            example = """
+                    {"scheduledAt":"2026-12-10T09:00:00Z"}
+                    """)
     public record ScheduleInterventionRequest(
-            @Schema(example = "2026-12-01T09:00:00Z") @NotNull @Future Instant scheduledAt
+            @Schema(example = "2026-12-10T09:00:00Z", format = "date-time",
+                    description = "Obligatoire et doit être dans le futur",
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotNull @Future Instant scheduledAt
     ) {
     }
 
-    @Schema(name = "UpdateInterventionStatusRequest")
+    @Schema(name = "UpdateInterventionStatusRequest",
+            example = """
+                    {"status":"IN_PROGRESS"}
+                    """)
     public record UpdateInterventionStatusRequest(
-            @Schema(example = "IN_PROGRESS") @NotNull InterventionState status
+            @Schema(example = "IN_PROGRESS", allowableValues = {"SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"},
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotNull InterventionState status
     ) {
     }
 
-    @Schema(name = "MaintenanceRequestInfo")
+    @Schema(name = "MaintenanceRequestInfo",
+            example = """
+                    {"id":"REQ-010","assetTag":"AST-010","description":"L'écran clignote au démarrage",
+                     "createdAt":"2026-11-25T00:00:00Z","status":"OPEN"}
+                    """)
     public record MaintenanceRequestInfo(
             String id,
             String assetTag,
             String description,
             Instant createdAt,
+            @Schema(description = "Valeurs du contrat gRPC MaintenanceRequestStatus",
+                    allowableValues = {"UNSPECIFIED", "OPEN", "SCHEDULED", "RESOLVED", "CANCELLED"})
             String status
     ) {
     }
 
-    @Schema(name = "InterventionInfo")
+    @Schema(name = "InterventionInfo",
+            example = """
+                    {"id":"INT-010","maintenanceRequestId":"REQ-010","assetTag":"AST-010",
+                     "scheduledAt":"2026-12-10T09:00:00Z","status":"SCHEDULED"}
+                    """)
     public record InterventionInfo(
             String id,
             String maintenanceRequestId,
@@ -95,7 +141,11 @@ public final class MaintenanceDtos {
     ) {
     }
 
-    @Schema(name = "InterventionStatusEvent")
+    @Schema(name = "InterventionStatusEvent",
+            example = """
+                    {"interventionId":"INT-010","previousStatus":"SCHEDULED",
+                     "currentStatus":"IN_PROGRESS","changedAt":"2026-12-10T09:00:00Z"}
+                    """)
     public record InterventionStatusEvent(
             String interventionId,
             InterventionState previousStatus,
@@ -105,7 +155,17 @@ public final class MaintenanceDtos {
     }
 
     @Schema(name = "MaintenanceTicket",
-            description = "Résultat du flux Asset → Warranty (SOAP) → Maintenance (gRPC)")
+            description = "Résultat du flux Asset → Warranty (SOAP) → Maintenance (gRPC)",
+            example = """
+                    {"equipmentId":42,"assetTag":"AST-010",
+                     "warranty":{"assetTag":"AST-010","covered":true,"status":"ACTIVE",
+                     "expiryDate":"2027-01-15","coverageType":"STANDARD",
+                     "message":"Garantie active","verified":true},
+                     "maintenanceRequest":{"id":"REQ-010","assetTag":"AST-010",
+                     "description":"L'écran clignote au démarrage",
+                     "createdAt":"2026-11-25T00:00:00Z","status":"OPEN"},
+                     "intervention":null}
+                    """)
     public record MaintenanceTicket(
             Long equipmentId,
             String assetTag,

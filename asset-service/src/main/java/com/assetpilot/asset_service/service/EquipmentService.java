@@ -6,9 +6,12 @@ import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.domain.EquipmentType;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
+import com.assetpilot.asset_service.exception.EquipmentPreconditionException;
 import com.assetpilot.asset_service.exception.ResourceNotFoundException;
 import com.assetpilot.asset_service.repository.AssignmentRepository;
 import com.assetpilot.asset_service.repository.EquipmentRepository;
+import jakarta.persistence.OptimisticLockException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,11 +59,12 @@ public class EquipmentService {
         EquipmentStatus initial = request.status() == null ? EquipmentStatus.AVAILABLE : request.status();
         checkManualStatus(initial);
         equipment.setStatus(initial);
-        return equipmentRepository.save(equipment);
+        return equipmentRepository.saveAndFlush(equipment);
     }
 
-    public Equipment update(Long id, EquipmentRequest request) {
+    public Equipment update(Long id, EquipmentRequest request, EquipmentWritePrecondition precondition) {
         Equipment equipment = findById(id);
+        requireMatchingPrecondition(equipment, precondition);
         String assetTag = request.assetTag().trim();
         String serial = request.serialNumber().trim();
         if (!equipment.getAssetTag().equals(assetTag) && equipmentRepository.existsByAssetTag(assetTag)) {
@@ -79,11 +83,13 @@ public class EquipmentService {
             }
             equipment.setStatus(request.status());
         }
+        flushConditionalWrite();
         return equipment;
     }
 
-    public void delete(Long id) {
+    public void delete(Long id, EquipmentWritePrecondition precondition) {
         Equipment equipment = findById(id);
+        requireMatchingPrecondition(equipment, precondition);
         if (assignmentRepository.existsByEquipmentId(id)) {
             throw new BusinessRuleException("L'équipement " + equipment.getAssetTag()
                     + " possède un historique d'affectations : passez-le au statut RETIRED plutôt que de le supprimer");
@@ -92,6 +98,7 @@ public class EquipmentService {
             throw new BusinessRuleException("L'équipement " + equipment.getAssetTag() + " est en maintenance");
         }
         equipmentRepository.delete(equipment);
+        flushConditionalWrite();
     }
 
     /** Passe l'équipement en maintenance (appelé après création de la demande gRPC). */
@@ -117,6 +124,33 @@ public class EquipmentService {
             throw new BusinessRuleException("Le statut " + status
                     + " est géré automatiquement (affectations / maintenance) ; valeurs autorisées : " + MANUAL_STATUSES);
         }
+    }
+
+    private static void requireMatchingPrecondition(Equipment equipment,
+                                                    EquipmentWritePrecondition precondition) {
+        if (!precondition.matches(equipment)) {
+            throw EquipmentPreconditionException.failed();
+        }
+    }
+
+    private void flushConditionalWrite() {
+        try {
+            equipmentRepository.flush();
+        } catch (RuntimeException exception) {
+            if (hasOptimisticLockCause(exception)) {
+                throw EquipmentPreconditionException.failed(exception);
+            }
+            throw exception;
+        }
+    }
+
+    private static boolean hasOptimisticLockCause(Throwable exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof OptimisticLockingFailureException || cause instanceof OptimisticLockException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void apply(Equipment equipment, EquipmentRequest request) {
