@@ -142,6 +142,7 @@ services:
       WARRANTY_SERVICE_URL: http://warranty-service:8082/ws
       MAINTENANCE_GRPC_ADDRESS: static://maintenance-service:9090
       GATEWAY_PUBLIC_URL: http://localhost:8083
+      ASSET_SERVICE_PUBLIC_URL: http://localhost:8081
     ports:
       - "8081:8081"
     networks: [assetpilot-net]
