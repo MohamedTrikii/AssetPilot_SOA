@@ -1,23 +1,18 @@
 package com.assetpilot.warranty.service;
 
 import com.assetpilot.warranty.model.WarrantyEntity;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface WarrantyService {
 
     /**
      * Recherche la garantie associée à un équipement.
-     * @param assetId identifiant de l'équipement
-     * @return entité WarrantyEntity
-     * @throws com.assetpilot.warranty.exception.WarrantyNotFoundException si non trouvée
-     * @throws com.assetpilot.warranty.exception.InvalidContractException si assetId vide ou invalide
      */
     WarrantyEntity getWarrantyByAssetId(String assetId);
 
     /**
      * Vérifie si un équipement dispose d'une garantie active et valide à ce jour.
-     * @param assetId identifiant de l'équipement
-     * @return true si couverte, false sinon
      */
     boolean isWarrantyCovered(String assetId);
 
@@ -30,4 +25,23 @@ public interface WarrantyService {
      * Liste toutes les garanties existantes.
      */
     List<WarrantyEntity> getAllWarranties();
+
+    /**
+     * Enregistre une nouvelle garantie (US-052 — RegisterWarranty).
+     * @throws com.assetpilot.warranty.exception.DuplicateWarrantyException   si une garantie existe déjà pour cet assetId
+     * @throws com.assetpilot.warranty.exception.InvalidWarrantyDatesException si endDate est avant startDate
+     * @throws com.assetpilot.warranty.exception.InvalidContractException      si les champs obligatoires sont vides
+     */
+    WarrantyEntity registerWarranty(String assetId, String contractNumber, String provider,
+            LocalDate startDate, LocalDate endDate,
+            WarrantyEntity.CoverageType coverageType, String slaLevel,
+            String terms, String supportContact);
+
+    /**
+     * Liste les garanties qui expirent dans les {@code days} jours à venir (US-053 — ListExpiringWarranties).
+     * @param days nombre de jours (doit être > 0)
+     * @throws com.assetpilot.warranty.exception.InvalidContractException si days <= 0
+     */
+    List<WarrantyEntity> findExpiringWarranties(int days);
 }
+
