@@ -5,6 +5,7 @@ import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentType;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentResponse;
+import com.assetpilot.asset_service.dto.ApiProblemResponse;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceTicket;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
@@ -16,6 +17,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -54,6 +57,17 @@ public class EquipmentController {
 
     @GetMapping
     @Operation(summary = "Lister les équipements (filtres optionnels : statut, type)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des équipements",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = EquipmentResponse.class)))),
+            @ApiResponse(responseCode = "400", description = "Filtre de statut ou type invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public List<EquipmentResponse> list(@RequestParam(required = false) EquipmentStatus status,
                                         @RequestParam(required = false) EquipmentType type) {
         return equipmentService.findAll(status, type).stream().map(EquipmentResponse::from).toList();
@@ -61,9 +75,19 @@ public class EquipmentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un équipement")
-    @ApiResponse(responseCode = "200", description = "Équipement trouvé",
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Équipement trouvé",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EquipmentResponse.class)),
             headers = @Header(name = HttpHeaders.ETAG, description = "ETag fort de cette version",
-                    schema = @Schema(type = "string")))
+                    schema = @Schema(type = "string", example = "\"equipment-42-v3\""))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public ResponseEntity<EquipmentResponse> get(@PathVariable Long id) {
         Equipment equipment = equipmentService.findById(id);
         return ResponseEntity.ok().eTag(EquipmentEtag.value(equipment)).body(EquipmentResponse.from(equipment));
@@ -71,9 +95,26 @@ public class EquipmentController {
 
     @PostMapping
     @Operation(summary = "Créer un équipement")
-    @ApiResponse(responseCode = "201", description = "Équipement créé",
-            headers = @Header(name = HttpHeaders.ETAG, description = "ETag fort de la version créée",
-                    schema = @Schema(type = "string")))
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Équipement créé",
+                    headers = {
+                            @Header(name = HttpHeaders.LOCATION, description = "URI de l'équipement créé",
+                                    schema = @Schema(type = "string", example = "/api/v1/equipments/42")),
+                            @Header(name = HttpHeaders.ETAG, description = "ETag fort de la version créée",
+                                    schema = @Schema(type = "string", example = "\"equipment-42-v0\""))
+                    },
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EquipmentResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Corps JSON ou champs invalides",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Règle métier ou contrainte d'intégrité non respectée",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public ResponseEntity<EquipmentResponse> create(@Valid @RequestBody EquipmentRequest request) {
         Equipment created = equipmentService.create(request);
         return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
@@ -83,20 +124,41 @@ public class EquipmentController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Mettre à jour un équipement")
+    @Operation(summary = "Mettre à jour un équipement",
+            description = "If-Match est obligatoire. Exemple : If-Match: \"equipment-42-v3\". "
+                    + "Les listes de tags forts sont acceptées. If-Match: * vérifie seulement l'existence "
+                    + "et ne protège pas contre une version ancienne.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Équipement mis à jour",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EquipmentResponse.class)),
                     headers = @Header(name = HttpHeaders.ETAG, description = "ETag fort après mise à jour",
-                            schema = @Schema(type = "string"))),
-            @ApiResponse(responseCode = "400", description = "If-Match mal formé ou requête invalide"),
-            @ApiResponse(responseCode = "412", description = "Aucun ETag fort ne correspond à la version actuelle"),
-            @ApiResponse(responseCode = "428", description = "If-Match obligatoire")
+                            schema = @Schema(type = "string", example = "\"equipment-42-v4\""))),
+            @ApiResponse(responseCode = "400", description = "If-Match mal formé ou corps invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Règle métier, intégrité ou conflit concurrent non conditionnel",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "412", description = "Aucun ETag fort ne correspond à la version actuelle",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "428", description = "If-Match obligatoire",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
     })
     public ResponseEntity<EquipmentResponse> update(
             @PathVariable Long id,
             @Parameter(name = HttpHeaders.IF_MATCH, in = ParameterIn.HEADER, required = true,
                     description = "ETag fort reçu lors de la lecture. Accepte une liste de tags forts. "
-                            + "If-Match: * vérifie seulement l'existence et ne protège pas contre une version ancienne.")
+                            + "If-Match: * vérifie seulement l'existence et ne protège pas contre une version ancienne.",
+                    example = "\"equipment-42-v3\"")
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody EquipmentRequest request) {
         EquipmentWritePrecondition precondition = EquipmentEtag.parseIfMatch(ifMatch);
@@ -106,18 +168,37 @@ public class EquipmentController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Supprimer un équipement (sans historique d'affectation)")
+    @Operation(summary = "Supprimer un équipement (sans historique d'affectation)",
+            description = "If-Match est obligatoire. Exemple : If-Match: \"equipment-42-v3\". "
+                    + "Les listes de tags forts sont acceptées. If-Match: * vérifie seulement l'existence "
+                    + "et ne protège pas contre une version ancienne.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Équipement supprimé"),
-            @ApiResponse(responseCode = "400", description = "If-Match mal formé"),
-            @ApiResponse(responseCode = "412", description = "Aucun ETag fort ne correspond à la version actuelle"),
-            @ApiResponse(responseCode = "428", description = "If-Match obligatoire")
+            @ApiResponse(responseCode = "400", description = "If-Match mal formé",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Équipement protégé par des règles métier",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "412", description = "Aucun ETag fort ne correspond à la version actuelle",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "428", description = "If-Match obligatoire",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
     })
     public void delete(
             @PathVariable Long id,
             @Parameter(name = HttpHeaders.IF_MATCH, in = ParameterIn.HEADER, required = true,
                     description = "ETag fort reçu lors de la lecture. Accepte une liste de tags forts. "
-                            + "If-Match: * vérifie seulement l'existence et ne protège pas contre une version ancienne.")
+                            + "If-Match: * vérifie seulement l'existence et ne protège pas contre une version ancienne.",
+                    example = "\"equipment-42-v3\"")
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         equipmentService.delete(id, EquipmentEtag.parseIfMatch(ifMatch));
     }
@@ -126,12 +207,58 @@ public class EquipmentController {
 
     @GetMapping("/{id}/warranty")
     @Operation(summary = "Vérifier la garantie (Warranty Service — SOAP CheckWarranty)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Résultat de la vérification SOAP",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = WarrantyCoverage.class))),
+            @ApiResponse(responseCode = "400", description = "Identifiant invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Réponse SOAP invalide ou faute distante",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "503", description = "Warranty Service indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "504", description = "Délai SOAP dépassé",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public WarrantyCoverage checkWarranty(@PathVariable Long id) {
         return orchestrationService.checkWarranty(id);
     }
 
     @GetMapping("/{id}/warranty/details")
     @Operation(summary = "Détails du contrat de garantie (Warranty Service — SOAP GetWarrantyDetails)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Détails du contrat SOAP",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = WarrantyDetails.class))),
+            @ApiResponse(responseCode = "400", description = "Identifiant invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement ou contrat introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Réponse SOAP invalide ou faute distante",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "503", description = "Warranty Service indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "504", description = "Délai SOAP dépassé",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public WarrantyDetails warrantyDetails(@PathVariable Long id) {
         return orchestrationService.getWarrantyDetails(id);
     }
@@ -139,6 +266,32 @@ public class EquipmentController {
     @PostMapping("/{id}/maintenance-requests")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Déclarer une panne : vérifie la garantie (SOAP) puis crée/planifie l'intervention (gRPC)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Demande créée et intervention éventuellement planifiée",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = MaintenanceTicket.class))),
+            @ApiResponse(responseCode = "400", description = "Corps invalide ou date de planification non future",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Règle métier non respectée",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Erreur de protocole du service distant",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "503", description = "Service distant indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "504", description = "Délai d'appel distant dépassé",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public MaintenanceTicket openMaintenance(@PathVariable Long id, @Valid @RequestBody CreateMaintenanceRequest request) {
         return orchestrationService.openMaintenance(id, request);
     }

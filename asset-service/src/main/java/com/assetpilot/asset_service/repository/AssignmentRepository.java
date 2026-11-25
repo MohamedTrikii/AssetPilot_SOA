@@ -18,10 +18,12 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
     @Query("""
             select a from Assignment a
+            join fetch a.equipment
+            join fetch a.employee
             where (:employeeId is null or a.employee.id = :employeeId)
               and (:equipmentId is null or a.equipment.id = :equipmentId)
               and (:status is null or a.status = :status)
-            order by a.id
+            order by a.id asc
             """)
     List<Assignment> search(@Param("employeeId") Long employeeId,
                             @Param("equipmentId") Long equipmentId,
