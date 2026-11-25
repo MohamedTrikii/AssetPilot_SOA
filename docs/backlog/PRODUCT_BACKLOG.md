@@ -5,8 +5,8 @@
 
 ## Vue d’ensemble
 
-- **64** éléments, **232** points — **27** terminés (101 pts, 44 %)
-- Statuts : ⚪ Backlog (7) · 🔵 À faire (23) · 🟡 En cours (6) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (27)
+- **64** éléments, **232** points — **28** terminés (106 pts, 46 %)
+- Statuts : ⚪ Backlog (7) · 🔵 À faire (22) · 🟡 En cours (6) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
 
 ## Équipe et charge
 
@@ -15,7 +15,7 @@
 | Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 24 | 95 | 18 | 51,8 | 6,3 | **58,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 5 | 5,5 | 37,3 | **42,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 26 | 85 | 11 | 18,3 | 31,8 | **50,1** |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 12 | 25,3 | 23,8 | **49,1** |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 13 | 30,3 | 18,8 | **49,1** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
 _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._
@@ -38,7 +38,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
 | C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 5/9 | US-024, US-037, US-055, US-056 |
-| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 5/12 | US-012, US-047, US-057, US-058, US-059, US-060, US-063 |
+| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 6/12 | US-012, US-047, US-058, US-059, US-060, US-063 |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 5/8 | US-052, US-053, US-054 |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 3/7 | US-029, US-044, US-049, US-051 |
@@ -87,7 +87,7 @@ Composant : Asset Service (REST) · 8 éléments · 30 pts
 | US-010 | Affecter et restituer un équipement (Assignment) | User story | Must have | 5 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-011 | Valider les entrées et centraliser la gestion des erreurs | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B05 |
 | US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | — | ⚪ Backlog |  |
-| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | User story | Should have | 5 | S4 | Yessine Koubaa | 🔵 À faire |  |
+| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | User story | Should have | 5 | S4 | Yessine Koubaa | 🟢 Terminée |  |
 | US-058 | Compléter la documentation OpenAPI | User story | Must have | 3 | S3 | Yessine Koubaa | 🔵 À faire |  |
 | US-059 | Consulter l'historique des affectations | User story | Should have | 3 | S3 | Yessine Koubaa | 🔵 À faire |  |
 
@@ -299,7 +299,7 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 
 ### Yessine Koubaa — Asset Service (REST)
 
-24 éléments (9 individuels, 15 partagés) · 87 pts · 12 terminés
+24 éléments (9 individuels, 15 partagés) · 87 pts · 13 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -318,7 +318,7 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 | US-059 | Consulter l'historique des affectations | Asset Service — API REST | S3 | 3 | — | 🔵 À faire |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | Qualité et tests | S3 | 3 | — | 🔵 À faire |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
-| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | Asset Service — API REST | S4 | 5 | — | 🔵 À faire |
+| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | Asset Service — API REST | S4 | 5 | — | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
@@ -1237,10 +1237,10 @@ _En tant que gestionnaire de parc, je veux être averti si quelqu'un a modifié 
 
 **Critères d’acceptation**
 
-- [ ] Champ @Version sur Equipment, Employee et Assignment (migration Flyway)
-- [ ] En-tête ETag sur GET ; If-Match accepté sur PUT
-- [ ] Version obsolète → 412 Precondition Failed (ou 409) en Problem Details
-- [ ] Tests des cas concurrents
+- [x] Champ @Version sur Equipment, Employee et Assignment (migration Flyway)
+- [x] En-tête ETag sur GET ; If-Match accepté sur PUT
+- [x] Version obsolète → 412 Precondition Failed (ou 409) en Problem Details
+- [x] Tests des cas concurrents
 
 </details>
 
