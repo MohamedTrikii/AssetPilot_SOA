@@ -2,12 +2,20 @@ package com.assetpilot.asset_service.client;
 
 import com.assetpilot.asset_service.client.warranty.soap.CheckWarrantyRequest;
 import com.assetpilot.asset_service.client.warranty.soap.CheckWarrantyResponse;
+import com.assetpilot.asset_service.client.warranty.soap.CoverageType;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsRequest;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsResponse;
+import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyRequest;
+import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyResponse;
 import com.assetpilot.asset_service.client.warranty.soap.ServiceFault;
+import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
+import com.assetpilot.asset_service.resilience.ResilienceNames;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -19,6 +27,9 @@ import org.springframework.ws.soap.SoapFaultDetail;
 import org.springframework.ws.soap.SoapFaultDetailElement;
 import org.springframework.ws.soap.client.SoapFaultClientException;
 
+import javax.xml.datatype.DatatypeConfigurationException;
+import javax.xml.datatype.DatatypeConstants;
+import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
@@ -28,6 +39,11 @@ import java.util.Iterator;
 /**
  * Client SOAP du Warranty Service (opérations CheckWarranty et GetWarrantyDetails).
  * Les SOAP Faults sont décodés (élément ServiceFault du &lt;detail&gt;) et traduits en erreurs HTTP.
+ * <p>
+ * Résilience (Resilience4j, instance "warranty") : timeouts de connexion et de lecture sur le
+ * WebServiceTemplate, retry avec backoff exponentiel puis circuit breaker. Les annotations ne
+ * s'appliquent qu'aux appels venant d'un autre bean (proxy AOP) : les méthodes publiques ne
+ * s'appellent donc jamais entre elles et passent par {@code doCheckWarranty}.
  */
 @Component
 public class WarrantySoapClient {
@@ -46,8 +62,49 @@ public class WarrantySoapClient {
     /**
      * Vérifie la couverture de garantie. Une garantie inexistante n'est pas une erreur :
      * la réponse indique {@code covered=false} et {@code status=NOT_FOUND}.
+     * <p>
+     * Les pannes transitoires sont rejouées (retry avec backoff exponentiel) ; si le circuit
+     * est ouvert, l'appel échoue immédiatement par {@link CallNotPermittedException} (HTTP 503).
      */
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
     public WarrantyCoverage checkWarranty(String assetTag) {
+        return doCheckWarranty(assetTag);
+    }
+
+    /**
+     * Variante résiliente utilisée avant une intervention : si le Warranty Service reste indisponible
+     * après les nouvelles tentatives, ou si le circuit est ouvert, on poursuit avec une couverture
+     * "UNKNOWN" (méthode de repli {@link #unverifiedCoverage}).
+     * <p>
+     * Le repli est porté par {@code @Retry}, l'aspect le plus externe : placé sur le circuit breaker,
+     * il masquerait l'échec avant que le retry ne puisse rejouer l'appel.
+     */
+    @Retry(name = ResilienceNames.WARRANTY, fallbackMethod = "unverifiedCoverage")
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public WarrantyCoverage checkWarrantyOrFallback(String assetTag) {
+        return doCheckWarranty(assetTag);
+    }
+
+    /** Repli : erreur du Warranty Service (après retry) ou SOAP Fault inattendu. */
+    WarrantyCoverage unverifiedCoverage(String assetTag, RemoteServiceException e) {
+        log.warn("Vérification de garantie impossible pour {} : {} — repli UNKNOWN", assetTag, e.getMessage());
+        return unknownCoverage(assetTag, "Garantie non vérifiée : " + e.getMessage());
+    }
+
+    /** Repli : circuit ouvert, le Warranty Service n'est même pas appelé. */
+    WarrantyCoverage unverifiedCoverage(String assetTag, CallNotPermittedException e) {
+        log.warn("Circuit '{}' ouvert : garantie de {} non vérifiée — repli UNKNOWN",
+                e.getCausingCircuitBreakerName(), assetTag);
+        return unknownCoverage(assetTag,
+                "Garantie non vérifiée : Warranty Service temporairement indisponible (circuit ouvert)");
+    }
+
+    private static WarrantyCoverage unknownCoverage(String assetTag, String message) {
+        return new WarrantyCoverage(assetTag, false, "UNKNOWN", null, null, message, false);
+    }
+
+    private WarrantyCoverage doCheckWarranty(String assetTag) {
         CheckWarrantyRequest request = new CheckWarrantyRequest();
         request.setAssetId(assetTag);
         try {
@@ -73,25 +130,88 @@ public class WarrantySoapClient {
         }
     }
 
-    /**
-     * Variante résiliente utilisée avant une intervention : si le Warranty Service est indisponible
-     * ou trop lent, on poursuit avec une couverture "UNKNOWN" (méthode de repli).
-     */
-    public WarrantyCoverage checkWarrantyOrFallback(String assetTag) {
-        try {
-            return checkWarranty(assetTag);
-        } catch (RemoteServiceException e) {
-            log.warn("Vérification de garantie impossible pour {} : {} — repli UNKNOWN", assetTag, e.getMessage());
-            return new WarrantyCoverage(assetTag, false, "UNKNOWN", null, null,
-                    "Garantie non vérifiée : " + e.getMessage(), false);
-        }
-    }
-
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
     public WarrantyDetails getWarrantyDetails(String assetTag) {
         GetWarrantyDetailsRequest request = new GetWarrantyDetailsRequest();
         request.setAssetId(assetTag);
         try {
             GetWarrantyDetailsResponse response = (GetWarrantyDetailsResponse) template.marshalSendAndReceive(request);
+            var w = response.getWarranty();
+            return new WarrantyDetails(w.getId(), w.getAssetId(), w.getContractNumber(), w.getProvider(),
+                    toLocalDate(w.getStartDate()), toLocalDate(w.getEndDate()),
+                    w.getStatus() != null ? w.getStatus().value() : null,
+                    w.getCoverageType() != null ? w.getCoverageType().value() : null,
+                    w.getSlaLevel(), w.getTerms(), w.getSupportContact());
+        } catch (SoapFaultClientException fault) {
+            throw translateFault(fault, extractServiceFault(fault));
+        } catch (WebServiceException e) {
+            throw translateTransport(e);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // US-055 : RegisterWarranty
+    // -------------------------------------------------------------------------
+
+    /**
+     * Enregistre une garantie auprès du Warranty Service (appel direct).
+     */
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public WarrantyDetails registerWarranty(String assetTag, WarrantyRegistrationRequest req) {
+        return doRegisterWarranty(assetTag, req);
+    }
+
+    /**
+     * Variante résiliente avec repli lors de la création d'équipement :
+     * si le service est indisponible ou le circuit ouvert, le repli capture l'état
+     * sans faire échouer la création de l'équipement.
+     */
+    @Retry(name = ResilienceNames.WARRANTY, fallbackMethod = "unverifiedRegisterWarranty")
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public WarrantyCoverage registerWarrantyOrFallback(String assetTag, WarrantyRegistrationRequest req) {
+        WarrantyDetails details = doRegisterWarranty(assetTag, req);
+        return new WarrantyCoverage(details.assetTag(), true, details.status(),
+                details.endDate(), details.coverageType(), "Garantie enregistrée avec succès", true);
+    }
+
+    /** Repli en cas d'erreur de communication avec le Warranty Service. */
+    WarrantyCoverage unverifiedRegisterWarranty(String assetTag, WarrantyRegistrationRequest req, RemoteServiceException e) {
+        log.warn("Enregistrement de garantie impossible pour {} : {} — repli UNKNOWN", assetTag, e.getMessage());
+        return unknownCoverage(assetTag, "Garantie à enregistrer ultérieurement : " + e.getMessage());
+    }
+
+    /** Repli lorsque le circuit breaker est ouvert. */
+    WarrantyCoverage unverifiedRegisterWarranty(String assetTag, WarrantyRegistrationRequest req, CallNotPermittedException e) {
+        log.warn("Circuit '{}' ouvert : garantie de {} non enregistrée — repli UNKNOWN",
+                e.getCausingCircuitBreakerName(), assetTag);
+        return unknownCoverage(assetTag,
+                "Garantie à enregistrer ultérieurement : Warranty Service temporairement indisponible (circuit ouvert)");
+    }
+
+    private WarrantyDetails doRegisterWarranty(String assetTag, WarrantyRegistrationRequest req) {
+        RegisterWarrantyRequest request = new RegisterWarrantyRequest();
+        request.setAssetId(assetTag);
+        request.setContractNumber(req.contractNumber());
+        request.setProvider(req.provider());
+        request.setStartDate(toXmlCalendar(req.startDate()));
+        request.setEndDate(toXmlCalendar(req.endDate()));
+        if (req.coverageType() != null) {
+            try {
+                request.setCoverageType(CoverageType.fromValue(req.coverageType().trim().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                request.setCoverageType(CoverageType.STANDARD);
+            }
+        } else {
+            request.setCoverageType(CoverageType.STANDARD);
+        }
+        request.setSlaLevel(req.slaLevel() != null ? req.slaLevel() : "STANDARD");
+        request.setTerms(req.terms());
+        request.setSupportContact(req.supportContact());
+
+        try {
+            RegisterWarrantyResponse response = (RegisterWarrantyResponse) template.marshalSendAndReceive(request);
             var w = response.getWarranty();
             return new WarrantyDetails(w.getId(), w.getAssetId(), w.getContractNumber(), w.getProvider(),
                     toLocalDate(w.getStartDate()), toLocalDate(w.getEndDate()),
@@ -168,5 +288,15 @@ public class WarrantySoapClient {
 
     private static LocalDate toLocalDate(XMLGregorianCalendar date) {
         return date == null ? null : LocalDate.of(date.getYear(), date.getMonth(), date.getDay());
+    }
+
+    private static XMLGregorianCalendar toXmlCalendar(LocalDate date) {
+        if (date == null) return null;
+        try {
+            return DatatypeFactory.newInstance().newXMLGregorianCalendarDate(
+                    date.getYear(), date.getMonthValue(), date.getDayOfMonth(), DatatypeConstants.FIELD_UNDEFINED);
+        } catch (DatatypeConfigurationException e) {
+            throw new IllegalStateException("Erreur conversion date : " + date, e);
+        }
     }
 }

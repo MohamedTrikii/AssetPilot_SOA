@@ -3,6 +3,7 @@ package com.assetpilot.asset_service.web;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
 import com.assetpilot.asset_service.exception.ResourceNotFoundException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,6 +66,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = problem(e.getStatus(), "Erreur du service " + e.getService(), e.getMessage());
         problem.setProperty("service", e.getService());
         problem.setProperty("remoteCode", e.getRemoteCode());
+        return problem;
+    }
+
+    /** Circuit breaker ouvert : le service distant n'est pas appelé, réponse immédiate 503. */
+    @ExceptionHandler(CallNotPermittedException.class)
+    public ProblemDetail handleCircuitOpen(CallNotPermittedException e) {
+        String circuit = e.getCausingCircuitBreakerName();
+        log.warn("Appel refusé : circuit breaker '{}' ouvert", circuit);
+        ProblemDetail problem = problem(HttpStatus.SERVICE_UNAVAILABLE, "Service temporairement indisponible",
+                "Le service distant est en panne : appels suspendus par le circuit breaker '" + circuit + "'");
+        problem.setProperty("service", circuit + "-service");
+        problem.setProperty("remoteCode", "CIRCUIT_OPEN");
         return problem;
     }
 

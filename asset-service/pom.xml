@@ -32,6 +32,9 @@
 
         <!-- Client SOAP : génération JAXB depuis le XSD du Warranty Service -->
         <jaxb-maven-plugin.version>4.0.8</jaxb-maven-plugin.version>
+
+        <!-- Résilience des appels inter-services (circuit breaker, retry avec backoff) -->
+        <resilience4j.version>2.2.0</resilience4j.version>
     </properties>
 
     <dependencyManagement>
@@ -80,6 +83,23 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- PostgreSQL en Docker ; H2 conservé pour le mode local et les tests -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Migrations de schéma versionnées (src/main/resources/db/migration) -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
         <!-- Documentation OpenAPI et interface Swagger UI -->
         <dependency>
             <groupId>org.springdoc</groupId>
@@ -116,6 +136,17 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+
+        <!-- Résilience : circuit breaker et retry avec backoff (annotations appliquées par AOP) -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
         <!-- Tests unitaires et tests d'intégration -->
