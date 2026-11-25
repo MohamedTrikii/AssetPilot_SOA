@@ -5,19 +5,22 @@
 
 ## Vue d’ensemble
 
-- **44** éléments, **165** points — **24** terminés (83 pts, 50 %)
-- Statuts : ⚪ Backlog (5) · 🔵 À faire (7) · 🟡 En cours (6) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (24)
+- **64** éléments, **232** points — **27** terminés (101 pts, 44 %)
+- Statuts : ⚪ Backlog (7) · 🔵 À faire (23) · 🟡 En cours (6) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (27)
 
 ## Équipe et charge
 
-| Membre | GitHub | Rôle | Éléments | Points | Terminés |
-|---|---|---|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 29 | 111 | 15 |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 16 | 56 | 5 |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 22 | 80 | 11 |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 27 | 108 | 12 |
+| Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 24 | 95 | 18 | 51,8 | 6,3 | **58,1** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 5 | 5,5 | 37,3 | **42,8** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 26 | 85 | 11 | 18,3 | 31,8 | **50,1** |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 12 | 25,3 | 23,8 | **49,1** |
 
-_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._
+_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
+_Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._
+
+> **Travail minimum du projet.** Les tâches de l’essentiel exigé par l’énoncé sont réparties équitablement entre les membres, chacun dans son domaine. Les tâches d’innovation et de créativité (épic EP-11) s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend.
 
 ## Sprints
 
@@ -26,25 +29,27 @@ _Un élément affecté à plusieurs membres est une tâche collective ; le premi
 | **Sprint 0 – Préparation** | 2026-10-27 → 2026-11-14 | Dépôt GitHub organisé, branches initialisées, backlog et répartition validés, structures de base des composants. | 2 | 4 |
 | **Sprint 1 – Architecture & REST** | 2026-11-15 → 2026-11-22 | Architecture et configuration initiales ; Asset Service REST avec OpenAPI ; contrats XSD et .proto ; Gateway initialisée. | 10 | 33 |
 | **Sprint 2 – SOAP, gRPC & appels** | 2026-11-23 → 2026-11-29 | Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels. | 10 | 40 |
-| **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 7 | 23 |
-| **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 8 | 28 |
-| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 7 | 37 |
+| **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 15 | 48 |
+| **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
+| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 10 | 43 |
 
 ## Couverture de la grille d’évaluation
 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
-| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037 | 5/7 | US-024, US-037 |
-| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012 | 5/6 | US-012 |
+| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 5/9 | US-024, US-037, US-055, US-056 |
+| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 5/12 | US-012, US-047, US-057, US-058, US-059, US-060, US-063 |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
-| C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020 | 5/5 | ✅ |
-| C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001 | 3/4 | US-029 |
-| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043 | 1/5 | US-030, US-031, US-032, US-043 |
-| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041 | 2/8 | US-003, US-025, US-026, US-038, US-039, US-041 |
-| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037 | 0/5 | US-027, US-033, US-034, US-035, US-037 |
+| C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 5/8 | US-052, US-053, US-054 |
+| C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 3/7 | US-029, US-044, US-049, US-051 |
+| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062 | 3/10 | US-030, US-032, US-043, US-045, US-046, US-048, US-055 |
+| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 3/10 | US-025, US-026, US-038, US-039, US-041, US-050, US-061 |
+| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063 | 0/9 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043 | 0/5 | US-039, US-040, US-041, US-042, US-043 |
 
-## Backlog par épic
+## Backlog complet par partie
+
+_Chaque partie du projet (épic) avec ses tâches et leur(s) responsable(s)._
 
 ### EP-01 — Organisation du projet et dépôt GitHub
 
@@ -55,7 +60,7 @@ Composant : Infra / Docker / CI · 3 éléments · 7 pts
 |---|---|---|---|---:|---|---|---|---|
 | US-001 | Initialiser le dépôt GitHub | Tâche technique | Must have | 2 | S0 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B01 |
 | US-002 | Définir la stratégie de branches et les règles de Pull Request | Tâche technique | Must have | 2 | S0 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B02 |
-| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Tâche technique | Must have | 3 | S1 | Mohamed Triki | 🟣 En revue | B01, B02 |
+| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Tâche technique | Must have | 3 | S1 | Mohamed Triki | 🟢 Terminée | B01, B02 |
 
 ### EP-02 — Architecture et contrats interservices
 
@@ -68,12 +73,12 @@ Composant : Documentation / Livrables · 5 éléments · 13 pts
 | US-005 | Définir le contrat .proto versionné du Maintenance Service | Tâche technique | Must have | 3 | S1 | Mohamed Triki | 🟢 Terminée | B06 |
 | US-006 | Définir le contrat XSD contract-first du Warranty Service | Tâche technique | Must have | 3 | S1 | Ibrahim Ben Abdallah | 🟢 Terminée | B07 |
 | US-007 | Exporter et versionner la spécification OpenAPI | Tâche technique | Must have | 2 | S1 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B05 |
-| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Tâche technique | Must have | 2 | S3 | Ibrahim Ben Abdallah, Mohamed Triki, Yessine Koubaa | 🔵 À faire | B16 |
+| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Tâche technique | Must have | 2 | S3 | Ibrahim Ben Abdallah | 🔵 À faire | B16 |
 
 ### EP-03 — Asset Service — API REST
 
 Gestion des équipements, employés et affectations via une API REST /api/v1 documentée OpenAPI.  
-Composant : Asset Service (REST) · 5 éléments · 19 pts
+Composant : Asset Service (REST) · 8 éléments · 30 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
@@ -81,7 +86,10 @@ Composant : Asset Service (REST) · 5 éléments · 19 pts
 | US-009 | Gérer les employés (CRUD Employee) | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-010 | Affecter et restituer un équipement (Assignment) | User story | Must have | 5 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-011 | Valider les entrées et centraliser la gestion des erreurs | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B05 |
-| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | Yessine Koubaa | ⚪ Backlog |  |
+| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | — | ⚪ Backlog |  |
+| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | User story | Should have | 5 | S4 | Yessine Koubaa | 🔵 À faire |  |
+| US-058 | Compléter la documentation OpenAPI | User story | Must have | 3 | S3 | Yessine Koubaa | 🔵 À faire |  |
+| US-059 | Consulter l'historique des affectations | User story | Should have | 3 | S3 | Yessine Koubaa | 🔵 À faire |  |
 
 ### EP-04 — Maintenance Service — gRPC
 
@@ -98,85 +106,239 @@ Composant : Maintenance Service (gRPC) · 4 éléments · 16 pts
 ### EP-05 — Warranty Service — SOAP
 
 Vérification et consultation des garanties auprès d'un système partenaire simulé (contract-first).  
-Composant : Warranty Service (SOAP) · 3 éléments · 9 pts
+Composant : Warranty Service (SOAP) · 6 éléments · 20 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-017 | Vérifier la couverture d'une garantie (CheckWarranty) | User story | Must have | 3 | S2 | Ibrahim Ben Abdallah | 🟢 Terminée | B10 |
 | US-018 | Consulter les détails d'une garantie (GetWarrantyDetails) | User story | Must have | 3 | S2 | Ibrahim Ben Abdallah | 🟢 Terminée | B10 |
 | US-019 | Renvoyer des SOAP Faults métier | User story | Must have | 3 | S2 | Ibrahim Ben Abdallah | 🟢 Terminée | B10 |
+| US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | User story | Should have | 5 | S3 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | User story | Should have | 3 | S3 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-054 | Valider et journaliser les messages SOAP (intercepteurs) | User story | Should have | 3 | S3 | Ibrahim Ben Abdallah | 🔵 À faire |  |
 
 ### EP-06 — Communications interservices
 
 Appels réels Asset → Warranty (SOAP) et Asset → Maintenance (gRPC) avec gestion des erreurs.  
-Composant : Asset Service (REST) · 3 éléments · 15 pts
+Composant : Asset Service (REST) · 5 éléments · 23 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | User story | Must have | 5 | S2 | Yessine Koubaa, Ibrahim Ben Abdallah, Mohamed Triki | 🟢 Terminée | B11 |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B11 |
 | US-022 | Déclarer une panne de bout en bout | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée | B11 |
+| US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | User story | Should have | 5 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire |  |
 
 ### EP-07 — API Gateway
 
 Point d'entrée unique, routage vers les services, CORS.  
-Composant : API Gateway · 2 éléments · 6 pts
+Composant : API Gateway · 5 éléments · 16 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-023 | Initialiser Spring Cloud Gateway et les premières routes | Tâche technique | Must have | 3 | S1 | Omar Ezzeddine | 🟢 Terminée | B08 |
-| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine, Mohamed Triki | 🟡 En cours | B12 |
+| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine | 🟡 En cours | B12 |
+| US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | User story | Must have | 5 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-047 | Réponses d'erreur homogènes de la Gateway | User story | Should have | 3 | S3 | Omar Ezzeddine | 🔵 À faire |  |
+| US-048 | Journaliser les requêtes traversant la Gateway | User story | Should have | 2 | S3 | Omar Ezzeddine | 🔵 À faire |  |
 
 ### EP-08 — Qualité et tests
 
 Tests unitaires, tests d'intégration par style de service, collection Postman / scripts.  
-Composant : Infra / Docker / CI · 4 éléments · 15 pts
+Composant : Infra / Docker / CI · 6 éléments · 21 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-025 | Écrire les tests unitaires de chaque service | Tâche technique | Must have | 5 | S3 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B13 |
-| US-026 | Écrire au moins un test d'intégration par style de service | Tâche technique | Must have | 5 | S3 | Mohamed Triki, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B13 |
-| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Tâche technique | Must have | 2 | S3 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B13, B16 |
+| US-026 | Écrire au moins un test d'intégration par style de service | Tâche technique | Must have | 5 | S3 | Omar Ezzeddine | 🟡 En cours | B13 |
+| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Tâche technique | Must have | 2 | S3 | Omar Ezzeddine | 🟡 En cours | B13, B16 |
 | US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine | 🔵 À faire | B13 |
+| US-050 | Exécuter automatiquement la collection Postman (Newman) | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | User story | Should have | 3 | S3 | Yessine Koubaa | 🔵 À faire |  |
 
 ### EP-09 — Conteneurisation et résilience
 
 Docker multi-stage, Compose, configuration externalisée, supervision et résilience.  
-Composant : Infra / Docker / CI · 7 éléments · 25 pts
+Composant : Infra / Docker / CI · 11 éléments · 40 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-028 | Créer un Dockerfile multi-stage par service | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B14 |
 | US-029 | Orchestrer les services avec Docker Compose | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟣 En revue | B14 |
 | US-030 | Configuration externalisée, services sans état et Actuator | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B15 |
-| US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | User story | Must have | 8 | S4 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🔵 À faire | B15 |
-| US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 2 | S4 | Yessine Koubaa | 🔵 À faire | B15 |
+| US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | User story | Must have | 8 | S4 | Mohamed Triki | 🟢 Terminée | B15 |
+| US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
+| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟢 Terminée |  |
 
 ### EP-10 — Documentation et livraison
 
 README, rapport, démonstration et soutenance.  
-Composant : Documentation / Livrables · 3 éléments · 14 pts
+Composant : Documentation / Livrables · 6 éléments · 20 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-033 | Compléter le README | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire | B16 |
 | US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire | B16 |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🔵 À faire |  |
+| US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-063 | Guide d'utilisation de l'API REST pour le front-end | User story | Should have | 2 | S5 | Yessine Koubaa | 🔵 À faire |  |
 
-### EP-11 — Fonctionnalités bonus
+### EP-11 — Innovation et créativité (en plus du travail minimum)
 
-Bonus valorisés jusqu'à +2 points, à condition d'être démontrés.  
+Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés.  
 Composant : Infra / Docker / CI · 5 éléments · 26 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
-| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🔵 À faire |  |
-| US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | Omar Ezzeddine | ⚪ Backlog |  |
-| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | Ibrahim Ben Abdallah, Yessine Koubaa | ⚪ Backlog |  |
-| US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki, Yessine Koubaa | ⚪ Backlog |  |
-| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | Yessine Koubaa, Omar Ezzeddine | ⚪ Backlog |  |
+| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog |  |
+| US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
+| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
+| US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | — | ⚪ Backlog |  |
+| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
+
+## Tâches de chaque membre
+
+### Mohamed Triki — Maintenance Service (gRPC)
+
+24 éléments (9 individuels, 15 partagés) · 95 pts · 18 terminés
+
+| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
+|---|---|---|---|---:|---|---|
+| US-001 | Initialiser le dépôt GitHub | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | Organisation du projet et dépôt GitHub | S1 | 3 | — | 🟢 Terminée |
+| US-005 | Définir le contrat .proto versionné du Maintenance Service | Architecture et contrats interservices | S1 | 3 | — | 🟢 Terminée |
+| US-004 | Définir l'architecture et les flux interservices | Architecture et contrats interservices | S1 | 3 | toute l’équipe | 🟢 Terminée |
+| US-007 | Exporter et versionner la spécification OpenAPI | Architecture et contrats interservices | S1 | 2 | Yessine Koubaa | 🟢 Terminée |
+| US-013 | Créer une demande de maintenance (RPC unaire) | Maintenance Service — gRPC | S2 | 3 | — | 🟢 Terminée |
+| US-014 | Planifier une intervention et gérer son cycle de vie | Maintenance Service — gRPC | S2 | 5 | — | 🟢 Terminée |
+| US-015 | Suivre les changements de statut en streaming | Maintenance Service — gRPC | S2 | 5 | — | 🟢 Terminée |
+| US-016 | Gérer les codes de statut gRPC et les deadlines | Maintenance Service — gRPC | S2 | 3 | — | 🟢 Terminée |
+| US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
+| US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | Communications interservices | S2 | 5 | Yessine Koubaa | 🟢 Terminée |
+| US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
+| US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
+| US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
+| US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
+| US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🟢 Terminée |
+| BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Ibrahim Ben Abdallah | 🟢 Terminée |
+| US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
+| US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
+| US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+
+### Omar Ezzeddine — API Gateway
+
+21 éléments (11 individuels, 10 partagés) · 69 pts · 5 terminés
+
+| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
+|---|---|---|---|---:|---|---|
+| US-001 | Initialiser le dépôt GitHub | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-023 | Initialiser Spring Cloud Gateway et les premières routes | API Gateway | S1 | 3 | — | 🟢 Terminée |
+| US-004 | Définir l'architecture et les flux interservices | Architecture et contrats interservices | S1 | 3 | toute l’équipe | 🟢 Terminée |
+| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | API Gateway | S3 | 3 | — | 🟡 En cours |
+| US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | — | 🟡 En cours |
+| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Qualité et tests | S3 | 2 | — | 🟡 En cours |
+| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | — | 🔵 À faire |
+| US-047 | Réponses d'erreur homogènes de la Gateway | API Gateway | S3 | 3 | — | 🔵 À faire |
+| US-048 | Journaliser les requêtes traversant la Gateway | API Gateway | S3 | 2 | — | 🔵 À faire |
+| US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
+| US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | API Gateway | S4 | 5 | — | 🔵 À faire |
+| US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
+| US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
+| US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+
+### Ibrahim Ben Abdallah — Warranty Service (SOAP)
+
+26 éléments (12 individuels, 14 partagés) · 85 pts · 11 terminés
+
+| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
+|---|---|---|---|---:|---|---|
+| US-001 | Initialiser le dépôt GitHub | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-006 | Définir le contrat XSD contract-first du Warranty Service | Architecture et contrats interservices | S1 | 3 | — | 🟢 Terminée |
+| US-004 | Définir l'architecture et les flux interservices | Architecture et contrats interservices | S1 | 3 | toute l’équipe | 🟢 Terminée |
+| US-017 | Vérifier la couverture d'une garantie (CheckWarranty) | Warranty Service — SOAP | S2 | 3 | — | 🟢 Terminée |
+| US-018 | Consulter les détails d'une garantie (GetWarrantyDetails) | Warranty Service — SOAP | S2 | 3 | — | 🟢 Terminée |
+| US-019 | Renvoyer des SOAP Faults métier | Warranty Service — SOAP | S2 | 3 | — | 🟢 Terminée |
+| US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée |
+| US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée |
+| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Architecture et contrats interservices | S3 | 2 | — | 🔵 À faire |
+| US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | Warranty Service — SOAP | S3 | 5 | — | 🔵 À faire |
+| US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | Warranty Service — SOAP | S3 | 3 | — | 🔵 À faire |
+| US-054 | Valider et journaliser les messages SOAP (intercepteurs) | Warranty Service — SOAP | S3 | 3 | — | 🔵 À faire |
+| US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
+| US-045 | Script de démonstration de la panne du Warranty Service | Conteneurisation et résilience | S4 | 1 | — | 🔵 À faire |
+| US-050 | Exécuter automatiquement la collection Postman (Newman) | Qualité et tests | S4 | 3 | — | 🔵 À faire |
+| US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | Communications interservices | S4 | 5 | — | 🔵 À faire |
+| BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Mohamed Triki | 🟢 Terminée |
+| US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
+| US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
+| US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🔵 À faire |
+| US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+
+### Yessine Koubaa — Asset Service (REST)
+
+24 éléments (9 individuels, 15 partagés) · 87 pts · 12 terminés
+
+| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
+|---|---|---|---|---:|---|---|
+| US-001 | Initialiser le dépôt GitHub | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | Organisation du projet et dépôt GitHub | S0 | 2 | toute l’équipe | 🟢 Terminée |
+| US-008 | Gérer les équipements (CRUD Equipment) | Asset Service — API REST | S1 | 5 | — | 🟢 Terminée |
+| US-009 | Gérer les employés (CRUD Employee) | Asset Service — API REST | S1 | 3 | — | 🟢 Terminée |
+| US-010 | Affecter et restituer un équipement (Assignment) | Asset Service — API REST | S1 | 5 | — | 🟢 Terminée |
+| US-011 | Valider les entrées et centraliser la gestion des erreurs | Asset Service — API REST | S1 | 3 | — | 🟢 Terminée |
+| US-004 | Définir l'architecture et les flux interservices | Architecture et contrats interservices | S1 | 3 | toute l’équipe | 🟢 Terminée |
+| US-007 | Exporter et versionner la spécification OpenAPI | Architecture et contrats interservices | S1 | 2 | Mohamed Triki | 🟢 Terminée |
+| US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Ibrahim Ben Abdallah, Mohamed Triki | 🟢 Terminée |
+| US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | Communications interservices | S2 | 5 | Mohamed Triki | 🟢 Terminée |
+| US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |
+| US-058 | Compléter la documentation OpenAPI | Asset Service — API REST | S3 | 3 | — | 🔵 À faire |
+| US-059 | Consulter l'historique des affectations | Asset Service — API REST | S3 | 3 | — | 🔵 À faire |
+| US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | Qualité et tests | S3 | 3 | — | 🔵 À faire |
+| US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
+| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | Asset Service — API REST | S4 | 5 | — | 🔵 À faire |
+| US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
+| US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
+| US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🔵 À faire |
+| US-063 | Guide d'utilisation de l'API REST pour le front-end | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+
+### Innovation et créativité — à prendre librement
+
+| ID | Tâche | Sprint | Pts |
+|---|---|---|---:|
+| US-012 | Paginer et filtrer les listes d'équipements | S3 | 3 |
+| US-032 | Ajouter un identifiant de corrélation dans les logs | S4 | 3 |
+| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | S4 | 3 |
+| US-040 | Sécuriser la Gateway avec JWT | S5 | 5 |
+| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | S5 | 5 |
+| US-042 | Publier un événement « intervention terminée » via RabbitMQ | S5 | 8 |
+| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | S5 | 5 |
 
 ## Détail des éléments
 
@@ -219,10 +381,10 @@ _En tant qu'équipe, nous voulons un backlog versionné et synchronisé avec Git
 
 **Critères d’acceptation**
 
-- [ ] Backlog maintenu dans docs/backlog/backlog.json
-- [ ] Issues, labels et milestones (sprints) générés automatiquement
-- [ ] Tableau GitHub Projects avec les colonnes Backlog / À faire / En cours / En revue / Terminée / Bloquée
-- [ ] Modèles d'Issues (story, tâche, bug) disponibles
+- [x] Backlog maintenu dans docs/backlog/backlog.json
+- [x] Issues, labels et milestones (sprints) générés automatiquement
+- [x] Tableau GitHub Projects avec les colonnes Backlog / À faire / En cours / En revue / Terminée / Bloquée
+- [x] Modèles d'Issues (story, tâche, bug) disponibles
 
 **Réalisation :** branche `docs/product-backlog`
 
@@ -351,13 +513,14 @@ _En tant que client de l'API, je veux des erreurs homogènes et explicites afin 
 
 _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements par statut ou type afin de retrouver rapidement un matériel._
 
-**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Yessine Koubaa · **Grille :** C2
+**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** — · **Grille :** C2
 
 **Critères d’acceptation**
 
 - [ ] Paramètres page, size, sort
 - [ ] Filtres status et type
 - [ ] Réponse paginée documentée dans OpenAPI
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -539,7 +702,7 @@ _En tant que client, je veux un point d'entrée unique afin de ne pas connaître
 
 _En tant que front-end, je veux accéder à toutes les API et à leur documentation via la Gateway afin de simplifier l'intégration._
 
-**Épic :** EP-07 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine, Mohamed Triki · **Grille :** C1
+**Épic :** EP-07 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C1
 
 **Critères d’acceptation**
 
@@ -564,6 +727,7 @@ _En tant qu'équipe, nous voulons des tests unitaires sur la logique métier afi
 
 - [ ] Tests des services / règles métier de chaque microservice
 - [ ] mvn test passe pour chaque module
+- [ ] Répartition : chacun teste la logique métier de son service — Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset
 
 </details>
 
@@ -571,7 +735,7 @@ _En tant qu'équipe, nous voulons des tests unitaires sur la logique métier afi
 
 _En tant qu'équipe, nous voulons valider chaque protocole de bout en bout afin de garantir le respect des contrats._
 
-**Épic :** EP-08 · **Sprint :** S3 · **Points :** 5 · **Responsable(s) :** Mohamed Triki, Ibrahim Ben Abdallah, Yessine Koubaa · **Grille :** C7
+**Épic :** EP-08 · **Sprint :** S3 · **Points :** 5 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C7
 
 **Critères d’acceptation**
 
@@ -588,7 +752,7 @@ _En tant qu'équipe, nous voulons valider chaque protocole de bout en bout afin 
 
 _En tant qu'évaluateur, je veux une collection de tests prête à l'emploi afin de rejouer les scénarios rapidement._
 
-**Épic :** EP-08 · **Sprint :** S3 · **Points :** 2 · **Responsable(s) :** Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa · **Grille :** C8
+**Épic :** EP-08 · **Sprint :** S3 · **Points :** 2 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C8
 
 **Critères d’acceptation**
 
@@ -648,6 +812,7 @@ _En tant qu'opérateur, je veux configurer les services par variables d'environn
 - [ ] Services sans état (aucune session en mémoire, état uniquement en base)
 - [ ] Logs sur la sortie standard (pas de fichier de log)
 - [ ] /actuator/health exposé sur chaque service et utilisé par les healthchecks
+- [ ] Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)
 
 **Réalisation :** branche `feature/database-postgresql` · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
 
@@ -657,18 +822,20 @@ _En tant qu'opérateur, je veux configurer les services par variables d'environn
 
 _En tant qu'utilisateur, je veux que la plateforme reste utilisable quand un service tombe afin de ne pas bloquer la déclaration de pannes._
 
-**Épic :** EP-09 · **Sprint :** S4 · **Points :** 8 · **Responsable(s) :** Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah · **Grille :** C6
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** C6
 
 **Critères d’acceptation**
 
-- [ ] Dépendance resilience4j-spring-boot3 dans le Asset Service
-- [ ] Timeout explicite sur tous les appels réseau (SOAP via WebServiceTemplate, gRPC via deadline, Gateway)
-- [ ] @Retry avec backoff exponentiel et @CircuitBreaker sur les appels Warranty (SOAP) et Maintenance (gRPC)
-- [ ] Méthode de repli (fallbackMethod) qui renvoie une réponse dégradée cohérente
-- [ ] État du circuit breaker visible via /actuator/health ou /actuator/circuitbreakers
-- [ ] Panne simulée démontrée : docker compose stop warranty-service → la déclaration de panne fonctionne en mode dégradé
+- [x] Dépendance resilience4j-spring-boot3 dans le Asset Service
+- [x] Timeout explicite sur tous les appels réseau (SOAP via WebServiceTemplate, gRPC via deadline, Gateway)
+- [x] @Retry avec backoff exponentiel et @CircuitBreaker sur les appels Warranty (SOAP) et Maintenance (gRPC)
+- [x] Méthode de repli (fallbackMethod) qui renvoie une réponse dégradée cohérente
+- [x] État du circuit breaker visible via /actuator/health ou /actuator/circuitbreakers
+- [x] Panne simulée démontrée : docker compose stop warranty-service → la déclaration de panne fonctionne en mode dégradé
 
 **Dépend de :** US-020, US-021
+
+**Réalisation :** branche `feature/resilience4j` · [`ab299ae`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ab299ae), [`1acc6b8`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/1acc6b8), [`5ec991d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5ec991d), [`d145cfb`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d145cfb)
 
 </details>
 
@@ -676,12 +843,14 @@ _En tant qu'utilisateur, je veux que la plateforme reste utilisable quand un ser
 
 _En tant que développeur, je veux suivre une requête à travers les services afin de diagnostiquer plus vite._
 
-**Épic :** EP-09 · **Sprint :** S4 · **Points :** 2 · **Responsable(s) :** Yessine Koubaa · **Grille :** C6
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** — · **Grille :** C6
 
 **Critères d’acceptation**
 
 - [ ] En-tête de corrélation propagé par la Gateway et les clients SOAP / gRPC
 - [ ] Identifiant présent dans les logs (MDC)
+- [ ] L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -697,6 +866,7 @@ _En tant qu'évaluateur, je veux un README complet afin de comprendre, lancer et
 - [ ] Commandes de lancement et de test
 - [ ] Ports, URLs et exemples d'appels
 - [ ] Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)
+- [ ] Répartition : chacun rédige la section de son service ; relecture croisée avant la remise
 
 </details>
 
@@ -712,6 +882,9 @@ _En tant qu'équipe, nous voulons un rapport PDF clair afin de justifier nos cho
 - [ ] Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)
 - [ ] Difficultés rencontrées, limites et pistes d'amélioration
 - [ ] 8 à 12 pages, export PDF
+- [ ] Travail d’équipe : plan, introduction, architecture, difficultés, limites et pistes d’amélioration rédigés ensemble
+- [ ] Chaque membre rédige la section de son service et de ses tâches (~2,5 pages)
+- [ ] Relecture croisée : chaque section est relue par un autre membre ; mise en forme et export PDF faits ensemble
 
 </details>
 
@@ -726,6 +899,9 @@ _En tant qu'équipe, nous voulons un scénario de démonstration répété afin 
 - [ ] Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)
 - [ ] Démarrage via « docker compose up » et panne simulée en direct (résilience)
 - [ ] Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)
+- [ ] Travail d’équipe : scénario de démo construit ensemble et répété au moins deux fois en conditions réelles
+- [ ] Chaque membre présente sa partie et doit pouvoir expliquer les trois protocoles, la résilience et Docker
+- [ ] Préparation commune aux questions individuelles (questions types et réponses partagées)
 
 </details>
 
@@ -764,7 +940,7 @@ _Dans docker-compose, warranty-service utilise H2 en mémoire avec ddl-auto=crea
 
 _En tant qu'évaluatrice, je veux trouver tous les contrats au même endroit afin de les vérifier sans lancer les services._
 
-**Épic :** EP-02 · **Sprint :** S3 · **Points :** 2 · **Responsable(s) :** Ibrahim Ben Abdallah, Mohamed Triki, Yessine Koubaa · **Grille :** C1, C8
+**Épic :** EP-02 · **Sprint :** S3 · **Points :** 2 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C1, C8
 
 **Critères d’acceptation**
 
@@ -791,13 +967,14 @@ _En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de gar
 
 _En tant qu'équipe, nous voulons une CI qui construit et teste chaque service à chaque PR afin de détecter les régressions avant la fusion._
 
-**Épic :** EP-11 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C7
+**Épic :** EP-11 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** — · **Grille :** BONUS, C7
 
 **Critères d’acceptation**
 
 - [ ] Workflow par service (matrix) : mvn -B verify
 - [ ] Build des images Docker
 - [ ] Badge de statut dans le README
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -805,13 +982,14 @@ _En tant qu'équipe, nous voulons une CI qui construit et teste chaque service �
 
 _En tant qu'administrateur, je veux que seules les requêtes authentifiées passent la Gateway afin de protéger les API._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Omar Ezzeddine · **Grille :** BONUS
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** — · **Grille :** BONUS
 
 **Critères d’acceptation**
 
 - [ ] Validation d'un JWT (Spring Security resource server)
 - [ ] Clé / issuer injectés par variable d'environnement
 - [ ] Démontré avec Postman (401 sans jeton, 200 avec)
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -819,12 +997,13 @@ _En tant qu'administrateur, je veux que seules les requêtes authentifiées pass
 
 _En tant qu'équipe, nous voulons tester la persistance contre une vraie base PostgreSQL afin d'éviter les écarts H2 / production._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Ibrahim Ben Abdallah, Yessine Koubaa · **Grille :** BONUS, C7
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** — · **Grille :** BONUS, C7
 
 **Critères d’acceptation**
 
 - [ ] @Testcontainers + PostgreSQLContainer sur au moins un service
 - [ ] Exécuté par la CI
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 **Dépend de :** US-036
 
@@ -834,13 +1013,14 @@ _En tant qu'équipe, nous voulons tester la persistance contre une vraie base Po
 
 _En tant que Asset Service, je veux être notifié de façon asynchrone de la fin d'une intervention afin de mettre à jour le statut de l'équipement sans appel synchrone._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki, Yessine Koubaa · **Grille :** BONUS
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** — · **Grille :** BONUS
 
 **Critères d’acceptation**
 
 - [ ] Conteneur RabbitMQ dans docker-compose
 - [ ] Événement publié par Maintenance et consommé par Asset
 - [ ] Démontré en soutenance
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -848,15 +1028,308 @@ _En tant que Asset Service, je veux être notifié de façon asynchrone de la fi
 
 _En tant que développeur, je veux visualiser une requête à travers la Gateway et les services afin de diagnostiquer les lenteurs._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Yessine Koubaa, Omar Ezzeddine · **Grille :** BONUS, C6
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** — · **Grille :** BONUS, C6
 
 **Critères d’acceptation**
 
 - [ ] Micrometer Tracing + exporteur OTLP
 - [ ] Conteneur Jaeger / Zipkin dans docker-compose
 - [ ] Trace complète Gateway → Asset → Warranty / Maintenance démontrée
+- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 **Dépend de :** US-032
+
+</details>
+
+<details><summary><b>US-044</b> — Alléger les images Docker des services</summary>
+
+_En tant qu'équipe, je veux des images Docker légères afin d'accélérer le déploiement et de réduire la surface d'attaque._
+
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C5
+
+**Critères d’acceptation**
+
+- [ ] Image d'exécution JRE minimale (Alpine ou distroless) pour chaque service
+- [ ] Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code
+- [ ] Taille des images mesurée avant/après et reportée dans le rapport
+- [ ] docker compose up --build fonctionne toujours, healthchecks UP
+
+</details>
+
+<details><summary><b>US-045</b> — Script de démonstration de la panne du Warranty Service</summary>
+
+_En tant qu'équipe, je veux un script qui simule la panne du Warranty Service afin de démontrer la résilience sans hésitation pendant la soutenance._
+
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 1 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C6
+
+**Critères d’acceptation**
+
+- [ ] scripts/demo-resilience.sh et .ps1 : arrêt du Warranty Service, déclarations de panne en mode dégradé (UNKNOWN)
+- [ ] Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)
+- [ ] Redémarrage du Warranty Service et retour à la normale vérifié
+
+**Dépend de :** US-031
+
+</details>
+
+<details><summary><b>US-046</b> — Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli)</summary>
+
+_En tant que client de l'API, je veux une réponse rapide et explicite quand un service est en panne afin de ne pas attendre indéfiniment._
+
+**Épic :** EP-07 · **Sprint :** S4 · **Points :** 5 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C6
+
+**Critères d’acceptation**
+
+- [ ] Timeouts de connexion et de lecture sur chaque route
+- [ ] Circuit breaker par route (Asset, Warranty) avec route de repli
+- [ ] Repli : réponse Problem Details 503 indiquant le service indisponible
+- [ ] Démontré en arrêtant asset-service ou warranty-service
+
+</details>
+
+<details><summary><b>US-047</b> — Réponses d'erreur homogènes de la Gateway</summary>
+
+_En tant que développeur front-end, je veux que les erreurs de la Gateway aient le même format que celles des services afin de les traiter de façon uniforme._
+
+**Épic :** EP-07 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C2
+
+**Critères d’acceptation**
+
+- [ ] Route inconnue → 404, service injoignable → 502/503, délai dépassé → 504
+- [ ] Corps au format Problem Details (RFC 7807), comme l'Asset Service
+- [ ] Cas couverts par des tests
+
+</details>
+
+<details><summary><b>US-048</b> — Journaliser les requêtes traversant la Gateway</summary>
+
+_En tant qu'exploitant, je veux voir chaque requête dans les logs de la Gateway afin de diagnostiquer rapidement une panne._
+
+**Épic :** EP-07 · **Sprint :** S3 · **Points :** 2 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C6
+
+**Critères d’acceptation**
+
+- [ ] Une ligne par requête sur stdout : méthode, chemin, route, statut, durée
+- [ ] Aucune donnée sensible journalisée (en-tête Authorization masqué)
+
+</details>
+
+<details><summary><b>US-049</b> — Durcir le docker-compose.yml</summary>
+
+_En tant qu'équipe, je veux un Compose proche de la production afin de montrer une orchestration maîtrisée._
+
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C5
+
+**Critères d’acceptation**
+
+- [ ] Limites de mémoire et de CPU pour chaque conteneur
+- [ ] Ports des bases de données publiés seulement dans un profil ou un fichier dev
+- [ ] Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement
+
+</details>
+
+<details><summary><b>US-050</b> — Exécuter automatiquement la collection Postman (Newman)</summary>
+
+_En tant qu'équipe, je veux lancer tous les scénarios Postman en une commande afin de vérifier l'application avant chaque démo._
+
+**Épic :** EP-08 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C7, C8
+
+**Critères d’acceptation**
+
+- [ ] scripts/run-api-tests.sh et .ps1 lancent la collection avec Newman (ou npx newman)
+- [ ] Rapport lisible en sortie ; code de retour non nul en cas d'échec
+- [ ] Commande documentée dans le README
+
+</details>
+
+<details><summary><b>US-051</b> — Tester le lancement sur une machine neuve et écrire le guide de dépannage</summary>
+
+_En tant qu'enseignante, je veux lancer le projet sans aide sur ma machine afin de l'évaluer._
+
+**Épic :** EP-10 · **Sprint :** S5 · **Points :** 2 · **Responsable(s) :** Omar Ezzeddine · **Grille :** C5, C8
+
+**Critères d’acceptation**
+
+- [ ] git clone + docker compose up --build testé sur une machine sans cache Docker
+- [ ] Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser
+
+</details>
+
+<details><summary><b>US-052</b> — Enregistrer une garantie (opération SOAP RegisterWarranty)</summary>
+
+_En tant que gestionnaire de parc, je veux enregistrer la garantie d'un nouvel équipement afin qu'elle soit vérifiée lors des pannes._
+
+**Épic :** EP-05 · **Sprint :** S3 · **Points :** 5 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C4
+
+**Critères d’acceptation**
+
+- [ ] Contract-first : RegisterWarrantyRequest/Response ajoutés au XSD avant le code
+- [ ] WSDL régénéré et valide ; copie du XSD dans l'Asset Service synchronisée
+- [ ] SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES
+- [ ] Tests de l'endpoint (succès et faults)
+
+</details>
+
+<details><summary><b>US-053</b> — Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties)</summary>
+
+_En tant que gestionnaire de parc, je veux connaître les garanties qui expirent dans les prochains jours afin d'anticiper leur renouvellement._
+
+**Épic :** EP-05 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C4
+
+**Critères d’acceptation**
+
+- [ ] Contract-first : opération ajoutée au XSD avec le paramètre days
+- [ ] SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0
+- [ ] Tests de l'endpoint
+
+</details>
+
+<details><summary><b>US-054</b> — Valider et journaliser les messages SOAP (intercepteurs)</summary>
+
+_En tant qu'exploitant, je veux que tout message SOAP non conforme au XSD soit rejeté et que chaque échange soit tracé afin de diagnostiquer les erreurs d'un partenaire._
+
+**Épic :** EP-05 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C4
+
+**Critères d’acceptation**
+
+- [ ] PayloadValidatingInterceptor : requêtes et réponses validées contre le XSD
+- [ ] Message invalide → SOAP Fault client explicite
+- [ ] Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout
+
+</details>
+
+<details><summary><b>US-055</b> — Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty)</summary>
+
+_En tant que gestionnaire de parc, je veux saisir la garantie en même temps que l'équipement afin de ne pas l'oublier._
+
+**Épic :** EP-06 · **Sprint :** S4 · **Points :** 5 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C1, C6
+
+**Critères d’acceptation**
+
+- [ ] Champs de garantie optionnels dans la création d'un équipement (REST)
+- [ ] Appel SOAP RegisterWarranty via WebServiceTemplate, avec timeout
+- [ ] Retry et circuit breaker « warranty » réutilisés ; repli : équipement créé, garantie marquée à enregistrer
+- [ ] Test d'intégration avec MockWebServiceServer
+
+**Dépend de :** US-052
+
+</details>
+
+<details><summary><b>US-056</b> — Schéma d'architecture final</summary>
+
+_En tant que lecteur du rapport, je veux un schéma exact de l'architecture afin de comprendre les services, leurs bases et leurs flux._
+
+**Épic :** EP-10 · **Sprint :** S5 · **Points :** 2 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** C1, C8
+
+**Critères d’acceptation**
+
+- [ ] Diagramme : services, bases, Gateway, protocoles et sens des appels
+- [ ] Source versionnée (Mermaid ou draw.io) et image exportée
+- [ ] Intégré au README et au rapport
+
+</details>
+
+<details><summary><b>US-057</b> — Gérer les modifications concurrentes (verrouillage optimiste et ETag)</summary>
+
+_En tant que gestionnaire de parc, je veux être averti si quelqu'un a modifié un équipement en même temps que moi afin de ne pas écraser ses changements._
+
+**Épic :** EP-03 · **Sprint :** S4 · **Points :** 5 · **Responsable(s) :** Yessine Koubaa · **Grille :** C2
+
+**Critères d’acceptation**
+
+- [ ] Champ @Version sur Equipment, Employee et Assignment (migration Flyway)
+- [ ] En-tête ETag sur GET ; If-Match accepté sur PUT
+- [ ] Version obsolète → 412 Precondition Failed (ou 409) en Problem Details
+- [ ] Tests des cas concurrents
+
+</details>
+
+<details><summary><b>US-058</b> — Compléter la documentation OpenAPI</summary>
+
+_En tant que développeur front-end, je veux une spécification OpenAPI complète afin d'intégrer l'API sans lire le code._
+
+**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Yessine Koubaa · **Grille :** C2
+
+**Critères d’acceptation**
+
+- [ ] @ApiResponse pour chaque code renvoyé (200, 201, 204, 400, 404, 409, 503)
+- [ ] Exemples de requêtes et schéma ProblemDetail documenté
+- [ ] docs/openapi/openapi.json et .yaml régénérés et à jour
+
+</details>
+
+<details><summary><b>US-059</b> — Consulter l'historique des affectations</summary>
+
+_En tant que gestionnaire de parc, je veux voir l'historique des affectations d'un employé ou d'un équipement afin de savoir qui l'a utilisé._
+
+**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Yessine Koubaa · **Grille :** C2
+
+**Critères d’acceptation**
+
+- [ ] GET /api/v1/employees/{id}/assignments et GET /api/v1/equipments/{id}/assignments
+- [ ] Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas
+- [ ] Tests et documentation OpenAPI
+
+</details>
+
+<details><summary><b>US-060</b> — Exposer en REST les garanties qui expirent bientôt</summary>
+
+_En tant que gestionnaire de parc, je veux la liste des équipements dont la garantie expire bientôt afin de planifier leur renouvellement._
+
+**Épic :** EP-06 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Ibrahim Ben Abdallah, Yessine Koubaa · **Grille :** C2
+
+**Critères d’acceptation**
+
+- [ ] GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)
+- [ ] Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements
+- [ ] 503 explicite si le Warranty Service est indisponible ; test d'intégration
+- [ ] Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests
+
+**Dépend de :** US-053
+
+</details>
+
+<details><summary><b>US-061</b> — Tester la couche web de l'Asset Service (@WebMvcTest)</summary>
+
+_En tant qu'équipe, je veux des tests rapides des contrôleurs afin de garantir les codes HTTP et le format des erreurs._
+
+**Épic :** EP-08 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Yessine Koubaa · **Grille :** C7
+
+**Critères d’acceptation**
+
+- [ ] @WebMvcTest pour chaque contrôleur, services simulés
+- [ ] Codes HTTP, validation des entrées et Problem Details vérifiés
+
+</details>
+
+<details><summary><b>US-062</b> — Supervision des services avec Prometheus et Grafana</summary>
+
+_En tant qu'exploitant, je veux suivre l'état et les métriques de tous les services sur un tableau de bord afin de repérer une panne en un coup d'œil._
+
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 7 · **Responsable(s) :** Mohamed Triki · **Grille :** C6
+
+**Critères d’acceptation**
+
+- [x] Endpoint /actuator/prometheus exposé par les 4 services (Micrometer)
+- [x] Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)
+- [x] Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers
+- [x] Démontré pendant la panne simulée (circuit OPEN visible)
+
+**Réalisation :** [`ca8e1b0`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ca8e1b0)
+
+</details>
+
+<details><summary><b>US-063</b> — Guide d'utilisation de l'API REST pour le front-end</summary>
+
+_En tant que développeur front-end, je veux un guide de l'API afin de l'intégrer sans lire le code._
+
+**Épic :** EP-10 · **Sprint :** S5 · **Points :** 2 · **Responsable(s) :** Yessine Koubaa · **Grille :** C2, C8
+
+**Critères d’acceptation**
+
+- [ ] Conventions : URI, verbes, codes HTTP, format Problem Details, versionnement /api/v1
+- [ ] Exemples curl des scénarios principaux (via la Gateway)
+- [ ] Intégré au README et relu par un autre membre
 
 </details>
 

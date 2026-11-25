@@ -32,6 +32,9 @@
 
         <!-- Client SOAP : génération JAXB depuis le XSD du Warranty Service -->
         <jaxb-maven-plugin.version>4.0.8</jaxb-maven-plugin.version>
+
+        <!-- Résilience des appels inter-services (circuit breaker, retry avec backoff) -->
+        <resilience4j.version>2.2.0</resilience4j.version>
     </properties>
 
     <dependencyManagement>
@@ -109,6 +112,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Export des métriques au format Prometheus (/actuator/prometheus) -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
 
         <!-- Client gRPC vers le Maintenance Service -->
         <dependency>
@@ -133,6 +141,17 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+
+        <!-- Résilience : circuit breaker et retry avec backoff (annotations appliquées par AOP) -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
         <!-- Tests unitaires et tests d'intégration -->

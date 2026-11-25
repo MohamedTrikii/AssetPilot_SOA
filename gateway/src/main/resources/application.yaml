@@ -39,8 +39,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway
+        include: health,info,gateway,prometheus
   endpoint:
     health:
       probes:
         enabled: true
+  # Histogrammes de latence (quantiles p95/p99 calculés dans Prometheus)
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
