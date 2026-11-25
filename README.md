@@ -215,6 +215,24 @@ Les erreurs suivent le format Problem Details (RFC 7807) :
 
 Erreurs de validation (400) : champ `errors` = `{ "<champ>": "<message>" }`. Statuts gRPC traduits en HTTP : NOT_FOUND→404, INVALID_ARGUMENT→400, FAILED_PRECONDITION→409, UNAVAILABLE→503, DEADLINE_EXCEEDED→504.
 
+**Modifications concurrentes (verrouillage optimiste)** : `GET`, `POST` et `PUT` sur un équipement renvoient un en-tête `ETag` (exemple `"equipment-42-v3"`, lisible par le navigateur via la Gateway). `PUT` et `DELETE /equipments/{id}` exigent de le renvoyer dans `If-Match` :
+
+| Cas | Réponse |
+|---|---|
+| `If-Match` absent | `428 Precondition Required` |
+| `If-Match` mal formé | `400` |
+| ETag périmé (quelqu'un a modifié l'équipement entre-temps) | `412 Precondition Failed` : relire l'équipement puis réessayer |
+| Écriture simultanée sur un employé ou une affectation | `409 Conflit de concurrence` |
+
+```js
+const res = await fetch(`${api}/equipments/${id}`);
+const etag = res.headers.get('ETag');
+await fetch(`${api}/equipments/${id}`, {
+  method: 'PUT', body: JSON.stringify(equipment),
+  headers: { 'Content-Type': 'application/json', 'If-Match': etag },
+});
+```
+
 Suivi temps réel côté navigateur :
 
 ```js
