@@ -1,10 +1,13 @@
 package com.assetpilot.asset_service.web;
 
 import com.assetpilot.asset_service.exception.BusinessRuleException;
+import com.assetpilot.asset_service.exception.EquipmentPreconditionException;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
 import com.assetpilot.asset_service.exception.ResourceNotFoundException;
+import jakarta.persistence.OptimisticLockException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -47,6 +50,26 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleIntegrity(DataIntegrityViolationException e) {
         return problem(HttpStatus.CONFLICT, "Contrainte d'intégrité violée", "La donnée existe déjà ou est référencée");
+    }
+
+    @ExceptionHandler(EquipmentPreconditionException.class)
+    public ResponseEntity<ProblemDetail> handleEquipmentPrecondition(EquipmentPreconditionException e) {
+        HttpStatus status = switch (e.getReason()) {
+            case REQUIRED -> HttpStatus.PRECONDITION_REQUIRED;
+            case INVALID -> HttpStatus.BAD_REQUEST;
+            case FAILED -> HttpStatus.PRECONDITION_FAILED;
+        };
+        String title = switch (e.getReason()) {
+            case REQUIRED -> "Précondition requise";
+            case INVALID -> "If-Match invalide";
+            case FAILED -> "Précondition non satisfaite";
+        };
+        return ResponseEntity.status(status).body(problem(status, title, e.getMessage()));
+    }
+
+    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class})
+    public ProblemDetail handleOptimisticLock(RuntimeException e) {
+        return optimisticConflict();
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -103,8 +126,25 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception e) {
+        if (hasOptimisticLockCause(e)) {
+            return optimisticConflict();
+        }
         log.error("Erreur inattendue", e);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Erreur interne", "Une erreur inattendue est survenue");
+    }
+
+    private ProblemDetail optimisticConflict() {
+        return problem(HttpStatus.CONFLICT, "Conflit de concurrence",
+                "L'équipement a été modifié par une autre opération");
+    }
+
+    private static boolean hasOptimisticLockCause(Throwable exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof OptimisticLockingFailureException || cause instanceof OptimisticLockException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ProblemDetail problem(HttpStatusCode status, String title, String detail) {

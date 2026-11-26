@@ -1,0 +1,28 @@
+# Prometheus — collecte des métriques Micrometer des 4 services AssetPilot (US-062)
+# Chaque service expose /actuator/prometheus ; le libellé « application » sert de filtre dans Grafana.
+
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: assetpilot
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["gateway:8083"]
+        labels:
+          application: api-gateway
+      - targets: ["asset-service:8081"]
+        labels:
+          application: asset-service
+      - targets: ["warranty-service:8082"]
+        labels:
+          application: warranty-service
+      # Le Maintenance Service sert le gRPC sur 9090 et l'Actuator sur son port HTTP d'administration
+      - targets: ["maintenance-service:8084"]
+        labels:
+          application: maintenance-service
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

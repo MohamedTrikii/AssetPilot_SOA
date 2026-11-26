@@ -5,6 +5,10 @@
 #   Warranty Service    http://localhost:8082   (SOAP / WSDL)
 #   Maintenance Service localhost:9090 (gRPC)  + http://localhost:8084/actuator/health
 #
+# Supervision (métriques de chaque service sur /actuator/prometheus) :
+#   Prometheus          http://localhost:9091
+#   Grafana             http://localhost:3001   (admin / admin par défaut, tableau « AssetPilot »)
+#
 # Bases de données : une instance PostgreSQL par service (database per service).
 #   asset-db        localhost:5433  (assetdb)
 #   warranty-db     localhost:5434  (warrantydb)
@@ -138,6 +142,7 @@ services:
       WARRANTY_SERVICE_URL: http://warranty-service:8082/ws
       MAINTENANCE_GRPC_ADDRESS: static://maintenance-service:9090
       GATEWAY_PUBLIC_URL: http://localhost:8083
+      ASSET_SERVICE_PUBLIC_URL: http://localhost:8081
     ports:
       - "8081:8081"
     networks: [assetpilot-net]
@@ -174,8 +179,57 @@ services:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8083 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
     restart: unless-stopped
 
+  # ------------------------------------------------------------ supervision (US-062)
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: assetpilot-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "9091:9090"   # 9090 est déjà pris par le gRPC du Maintenance Service
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    # Réseau des services pour la collecte, réseau de supervision pour Grafana
+    networks: [assetpilot-net, monitoring-net]
+    healthcheck:
+      <<: *healthcheck
+      start_period: 10s
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: assetpilot-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/assetpilot-overview.json
+    ports:
+      - "3001:3000"   # 3000 est réservé au front-end en développement
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [monitoring-net]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      start_period: 20s
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+    restart: unless-stopped
+
 networks:
   assetpilot-net:
+    driver: bridge
+  # Réseau dédié à la supervision : Grafana n'a pas accès aux services ni aux bases
+  monitoring-net:
     driver: bridge
 
 # Volumes PostgreSQL (nouveaux noms : les anciens volumes H2 asset-data / maintenance-data
@@ -184,3 +238,5 @@ volumes:
   asset-db-data:
   warranty-db-data:
   maintenance-db-data:
+  prometheus-data:
+  grafana-data:

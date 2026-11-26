@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "employees")
@@ -30,8 +31,17 @@ public class Employee {
     @Column(length = 80)
     private String jobTitle;
 
+    /** Verrouillage optimiste : une écriture concurrente fait échouer la seconde (409). */
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     public Long getId() {
         return id;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public String getFirstName() {
