@@ -113,9 +113,9 @@ Composant : Warranty Service (SOAP) · 6 éléments · 20 pts
 | US-017 | Vérifier la couverture d'une garantie (CheckWarranty) | User story | Must have | 3 | S2 | Ibrahim Ben Abdallah | 🟢 Terminée | B10 |
 | US-018 | Consulter les détails d'une garantie (GetWarrantyDetails) | User story | Must have | 3 | S2 | Ibrahim Ben Abdallah | 🟢 Terminée | B10 |
 | US-019 | Renvoyer des SOAP Faults métier | User story | Must have | 3 | S2 | Ibrahim Ben Abdallah | 🟢 Terminée | B10 |
-| US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | User story | Should have | 5 | S3 | Ibrahim Ben Abdallah | 🔵 À faire |  |
-| US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | User story | Should have | 3 | S3 | Ibrahim Ben Abdallah | 🔵 À faire |  |
-| US-054 | Valider et journaliser les messages SOAP (intercepteurs) | User story | Should have | 3 | S3 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | User story | Should have | 5 | S3 | Ibrahim Ben Abdallah | 🟡 En cours |  |
+| US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | User story | Should have | 3 | S3 | Ibrahim Ben Abdallah | 🟡 En cours |  |
+| US-054 | Valider et journaliser les messages SOAP (intercepteurs) | User story | Should have | 3 | S3 | Ibrahim Ben Abdallah | 🟡 En cours |  |
 
 ### EP-06 — Communications interservices
 
@@ -127,7 +127,7 @@ Composant : Asset Service (REST) · 5 éléments · 23 pts
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | User story | Must have | 5 | S2 | Yessine Koubaa, Ibrahim Ben Abdallah, Mohamed Triki | 🟢 Terminée | B11 |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B11 |
 | US-022 | Déclarer une panne de bout en bout | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée | B11 |
-| US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | User story | Should have | 5 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | User story | Should have | 5 | S4 | Ibrahim Ben Abdallah | 🟡 En cours |  |
 | US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire |  |
 
 ### EP-07 — API Gateway
@@ -154,7 +154,7 @@ Composant : Infra / Docker / CI · 6 éléments · 21 pts
 | US-026 | Écrire au moins un test d'intégration par style de service | Tâche technique | Must have | 5 | S3 | Omar Ezzeddine | 🟡 En cours | B13 |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Tâche technique | Must have | 2 | S3 | Omar Ezzeddine | 🟡 En cours | B13, B16 |
 | US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine | 🔵 À faire | B13 |
-| US-050 | Exécuter automatiquement la collection Postman (Newman) | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-050 | Exécuter automatiquement la collection Postman (Newman) | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah | 🟡 En cours |  |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | User story | Should have | 3 | S3 | Yessine Koubaa | 🔵 À faire |  |
 
 ### EP-09 — Conteneurisation et résilience
@@ -172,7 +172,7 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
-| US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🟡 En cours |  |
 | US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
 | US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟢 Terminée |  |
 
@@ -280,13 +280,13 @@ Composant : Infra / Docker / CI · 5 éléments · 26 pts
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée |
 | US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée |
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Architecture et contrats interservices | S3 | 2 | — | 🔵 À faire |
-| US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | Warranty Service — SOAP | S3 | 5 | — | 🔵 À faire |
-| US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | Warranty Service — SOAP | S3 | 3 | — | 🔵 À faire |
-| US-054 | Valider et journaliser les messages SOAP (intercepteurs) | Warranty Service — SOAP | S3 | 3 | — | 🔵 À faire |
+| US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | Warranty Service — SOAP | S3 | 5 | — | 🟡 En cours |
+| US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | Warranty Service — SOAP | S3 | 3 | — | 🟡 En cours |
+| US-054 | Valider et journaliser les messages SOAP (intercepteurs) | Warranty Service — SOAP | S3 | 3 | — | 🟡 En cours |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
-| US-045 | Script de démonstration de la panne du Warranty Service | Conteneurisation et résilience | S4 | 1 | — | 🔵 À faire |
-| US-050 | Exécuter automatiquement la collection Postman (Newman) | Qualité et tests | S4 | 3 | — | 🔵 À faire |
-| US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | Communications interservices | S4 | 5 | — | 🔵 À faire |
+| US-045 | Script de démonstration de la panne du Warranty Service | Conteneurisation et résilience | S4 | 1 | — | 🟡 En cours |
+| US-050 | Exécuter automatiquement la collection Postman (Newman) | Qualité et tests | S4 | 3 | — | 🟡 En cours |
+| US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | Communications interservices | S4 | 5 | — | 🟡 En cours |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Mohamed Triki | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |

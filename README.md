@@ -70,6 +70,12 @@ Les appels de l'Asset Service vers les deux autres services sont protégés en c
 
 **Démonstration d'une panne simulée** (après `docker compose up --build`) :
 
+Un script automatisé est fourni pour rejouer l'ensemble du scénario de panne et de rétablissement :
+- Linux / macOS / Git Bash : `./scripts/demo-resilience.sh`
+- Windows PowerShell : `.\scripts\demo-resilience.ps1`
+
+Ou manuellement :
+
 ```bash
 docker compose stop warranty-service                       # panne du service SOAP
 
@@ -102,6 +108,23 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
 ## Lancement
+
+### Tests API automatisés (Newman)
+
+Pour exécuter les collections Postman automatiquement en intégration continue ou en local :
+
+- **Linux / macOS / Git Bash** :
+  ```bash
+  ./scripts/run-api-tests.sh
+  ./scripts/run-api-tests.sh --base-url http://localhost:8083 --export
+  ```
+- **Windows PowerShell** :
+  ```powershell
+  .\scripts\run-api-tests.ps1
+  .\scripts\run-api-tests.ps1 -BaseUrl http://localhost:8083 -Export
+  ```
+
+L'option `--export` / `-Export` génère un rapport JUnit XML dans `target/newman/results.xml`.
 
 ### Scripts de lancement (le plus simple)
 

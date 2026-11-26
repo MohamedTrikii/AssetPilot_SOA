@@ -9,6 +9,10 @@ import com.assetpilot.warranty.soap.v1.CheckWarrantyResponse;
 import com.assetpilot.warranty.soap.v1.CoverageType;
 import com.assetpilot.warranty.soap.v1.GetWarrantyDetailsRequest;
 import com.assetpilot.warranty.soap.v1.GetWarrantyDetailsResponse;
+import com.assetpilot.warranty.soap.v1.ListExpiringWarrantiesRequest;
+import com.assetpilot.warranty.soap.v1.ListExpiringWarrantiesResponse;
+import com.assetpilot.warranty.soap.v1.RegisterWarrantyRequest;
+import com.assetpilot.warranty.soap.v1.RegisterWarrantyResponse;
 import com.assetpilot.warranty.soap.v1.WarrantyDetails;
 import com.assetpilot.warranty.soap.v1.WarrantyStatus;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
@@ -21,11 +25,14 @@ import javax.xml.datatype.DatatypeConstants;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Endpoint SOAP exposant les opérations de gestion de garanties :
- * 1. CheckWarranty : vérifie la couverture et la validité de la garantie d'un équipement.
- * 2. GetWarrantyDetails : fournit le détail complet du contrat de garantie.
+ * 1. CheckWarranty              : vérifie la couverture et la validité.
+ * 2. GetWarrantyDetails         : détail complet du contrat.
+ * 3. RegisterWarranty  (US-052) : enregistre une nouvelle garantie.
+ * 4. ListExpiringWarranties (US-053) : liste les garanties expirant bientôt.
  */
 @Endpoint
 public class WarrantyEndpoint {
@@ -35,6 +42,10 @@ public class WarrantyEndpoint {
     public WarrantyEndpoint(WarrantyService warrantyService) {
         this.warrantyService = warrantyService;
     }
+
+    // -------------------------------------------------------------------------
+    // CheckWarranty
+    // -------------------------------------------------------------------------
 
     @PayloadRoot(namespace = WebServiceConfig.NAMESPACE_URI, localPart = "CheckWarrantyRequest")
     @ResponsePayload
@@ -54,15 +65,18 @@ public class WarrantyEndpoint {
         response.setExpiryDate(toXmlDate(entity.getEndDate()));
 
         if (isCovered) {
-            response.setMessage("Équipement sous garantie valide jusqu'au " + entity.getEndDate() 
+            response.setMessage("Équipement sous garantie valide jusqu'au " + entity.getEndDate()
                     + " (" + entity.getProvider() + " - " + entity.getSlaLevel() + ")");
         } else {
-            response.setMessage("Équipement non couvert par une garantie active (statut: " 
+            response.setMessage("Équipement non couvert par une garantie active (statut: "
                     + entity.getStatus() + ", expiration: " + entity.getEndDate() + ")");
         }
-
         return response;
     }
+
+    // -------------------------------------------------------------------------
+    // GetWarrantyDetails
+    // -------------------------------------------------------------------------
 
     @PayloadRoot(namespace = WebServiceConfig.NAMESPACE_URI, localPart = "GetWarrantyDetailsRequest")
     @ResponsePayload
@@ -70,9 +84,74 @@ public class WarrantyEndpoint {
         if (request == null || request.getAssetId() == null || request.getAssetId().trim().isEmpty()) {
             throw new InvalidContractException("La requête GetWarrantyDetailsRequest doit contenir un 'assetId' valide.");
         }
-
         WarrantyEntity entity = warrantyService.getWarrantyByAssetId(request.getAssetId());
+        GetWarrantyDetailsResponse response = new GetWarrantyDetailsResponse();
+        response.setWarranty(toWarrantyDetails(entity));
+        return response;
+    }
 
+    // -------------------------------------------------------------------------
+    // RegisterWarranty — US-052
+    // -------------------------------------------------------------------------
+
+    @PayloadRoot(namespace = WebServiceConfig.NAMESPACE_URI, localPart = "RegisterWarrantyRequest")
+    @ResponsePayload
+    public RegisterWarrantyResponse registerWarranty(@RequestPayload RegisterWarrantyRequest request) {
+        if (request == null) {
+            throw new InvalidContractException("La requête RegisterWarrantyRequest ne peut pas être nulle.");
+        }
+
+        LocalDate startDate = request.getStartDate() != null
+                ? LocalDate.of(request.getStartDate().getYear(),
+                               request.getStartDate().getMonth(),
+                               request.getStartDate().getDay())
+                : null;
+        LocalDate endDate = request.getEndDate() != null
+                ? LocalDate.of(request.getEndDate().getYear(),
+                               request.getEndDate().getMonth(),
+                               request.getEndDate().getDay())
+                : null;
+        WarrantyEntity.CoverageType coverageType = request.getCoverageType() != null
+                ? WarrantyEntity.CoverageType.valueOf(request.getCoverageType().value())
+                : null;
+
+        WarrantyEntity saved = warrantyService.registerWarranty(
+                request.getAssetId(), request.getContractNumber(), request.getProvider(),
+                startDate, endDate, coverageType, request.getSlaLevel(),
+                request.getTerms(), request.getSupportContact());
+
+        RegisterWarrantyResponse response = new RegisterWarrantyResponse();
+        response.setWarranty(toWarrantyDetails(saved));
+        return response;
+    }
+
+    // -------------------------------------------------------------------------
+    // ListExpiringWarranties — US-053
+    // -------------------------------------------------------------------------
+
+    @PayloadRoot(namespace = WebServiceConfig.NAMESPACE_URI, localPart = "ListExpiringWarrantiesRequest")
+    @ResponsePayload
+    public ListExpiringWarrantiesResponse listExpiringWarranties(
+            @RequestPayload ListExpiringWarrantiesRequest request) {
+
+        if (request == null) {
+            throw new InvalidContractException("La requête ListExpiringWarrantiesRequest ne peut pas être nulle.");
+        }
+
+        List<WarrantyEntity> entities = warrantyService.findExpiringWarranties(request.getDays());
+
+        ListExpiringWarrantiesResponse response = new ListExpiringWarrantiesResponse();
+        entities.stream()
+                .map(this::toWarrantyDetails)
+                .forEach(response.getWarranties()::add);
+        return response;
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private WarrantyDetails toWarrantyDetails(WarrantyEntity entity) {
         WarrantyDetails details = new WarrantyDetails();
         details.setId(entity.getId());
         details.setAssetId(entity.getAssetId());
@@ -85,25 +164,17 @@ public class WarrantyEndpoint {
         details.setSlaLevel(entity.getSlaLevel());
         details.setTerms(entity.getTerms());
         details.setSupportContact(entity.getSupportContact());
-
-        GetWarrantyDetailsResponse response = new GetWarrantyDetailsResponse();
-        response.setWarranty(details);
-        return response;
+        return details;
     }
 
     private XMLGregorianCalendar toXmlDate(LocalDate date) {
-        if (date == null) {
-            return null;
-        }
+        if (date == null) return null;
         try {
             return DatatypeFactory.newInstance().newXMLGregorianCalendarDate(
-                    date.getYear(),
-                    date.getMonthValue(),
-                    date.getDayOfMonth(),
-                    DatatypeConstants.FIELD_UNDEFINED
-            );
+                    date.getYear(), date.getMonthValue(), date.getDayOfMonth(),
+                    DatatypeConstants.FIELD_UNDEFINED);
         } catch (DatatypeConfigurationException e) {
-            throw new IllegalStateException("Impossible de convertir la date en XMLGregorianCalendar : " + date, e);
+            throw new IllegalStateException("Impossible de convertir la date : " + date, e);
         }
     }
 }
