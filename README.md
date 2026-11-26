@@ -111,7 +111,7 @@ Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'
 | Windows (ligne de commande) | `start.bat docker` ou `start.bat local` | `stop.bat` |
 | Linux / macOS / Git Bash | `./scripts/start.sh docker` ou `./scripts/start.sh local` | `./scripts/start.sh stop` |
 
-Le script vérifie les prérequis et les ports, démarre les services dans le bon ordre en attendant les healthchecks, puis ouvre Swagger UI. En mode local sous Windows, chaque service s'ouvre dans sa propre fenêtre où l'on voit ses logs.
+Le script vérifie les prérequis et les ports, démarre le backend dans le bon ordre en attendant les healthchecks, lance le frontend Vite, puis ouvre l'application sur http://localhost:5173. Node.js, npm et les dépendances du frontend (`cd frontend && npm ci`) sont nécessaires dans les deux modes. En mode Docker, le backend et les bases démarrent avec Docker Compose ; le frontend tourne localement. En mode local sous Windows, chaque service s'ouvre dans sa propre fenêtre où l'on voit ses logs.
 
 ### Option 1 — Docker Compose (recommandé)
 
@@ -121,7 +121,7 @@ docker compose up --build
 
 L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL → Warranty + Maintenance → Asset → Gateway). Les données des trois services sont conservées dans les volumes `asset-db-data`, `warranty-db-data` et `maintenance-db-data` (`docker compose down -v` pour repartir de zéro). Les identifiants des bases se changent dans un fichier `.env` (modèle : [`.env.example`](.env.example)).
 
-### Option 2 — En local avec Maven (4 terminaux, Java 17+)
+### Option 2 — En local avec Maven (Java 17+ et Node.js)
 
 ```bash
 cd warranty-service    && mvn spring-boot:run
@@ -129,6 +129,8 @@ cd maintenance-service && mvn spring-boot:run
 cd asset-service       && mvn spring-boot:run
 cd gateway             && mvn spring-boot:run
 ```
+
+Le frontend peut être lancé séparément avec `cd frontend && npm ci && npm run dev` ; l'application est disponible sur http://localhost:5173.
 
 ### Tests
 

@@ -6,7 +6,8 @@
 param([switch]$Reset)
 
 $Root = Split-Path -Parent $PSScriptRoot
-$Ports = @(8081, 8082, 8083, 8084, 9090)
+$Ports = @(8081, 8082, 8083, 8084, 5173, 9090)
+$FrontendDir = Join-Path $Root 'frontend'
 
 Write-Host "`n==> Arret des conteneurs Docker" -ForegroundColor Cyan
 if (Get-Command docker -ErrorAction SilentlyContinue) {
@@ -29,13 +30,23 @@ Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'"
         Write-Host "    [OK] fenetre de lancement (PID $($_.ProcessId)) fermee" -ForegroundColor Green
     }
 
-# 2. Applications Java a l'ecoute sur les ports, et leur processus Maven parent
+# 2. Fenetre Vite ouverte par start.ps1
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like '*AssetPilot - frontend*' -and $_.ProcessId -ne $PID } |
+    ForEach-Object {
+        Stop-Process -Id $_.ProcessId -Force -Confirm:$false -ErrorAction SilentlyContinue
+        Write-Host "    [OK] fenetre du frontend (PID $($_.ProcessId)) fermee" -ForegroundColor Green
+    }
+
+# 3. Applications Java / frontend a l'ecoute sur les ports
 $pids = Get-NetTCPConnection -State Listen -LocalPort $Ports -ErrorAction SilentlyContinue |
         Select-Object -ExpandProperty OwningProcess -Unique
+$frontendPids = @(Get-NetTCPConnection -State Listen -LocalPort 5173 -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty OwningProcess -Unique)
 $stopped = 0
 foreach ($p in $pids) {
     $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$p" -ErrorAction SilentlyContinue
-    # On n'arrete que les processus Java (pas Docker Desktop ni un autre programme)
+    # On n'arrete que les applications de ce projet (pas Docker Desktop ni un autre programme)
     if ($proc -and $proc.Name -eq 'java.exe') {
         $parent = Get-CimInstance Win32_Process -Filter "ProcessId=$($proc.ParentProcessId)" -ErrorAction SilentlyContinue
         if ($parent -and $parent.Name -eq 'java.exe' -and $parent.CommandLine -like '*plexus-classworlds*') {
@@ -44,8 +55,14 @@ foreach ($p in $pids) {
         Stop-Process -Id $p -Force -Confirm:$false -ErrorAction SilentlyContinue
         Write-Host "    [OK] java (PID $p) arrete" -ForegroundColor Green
         $stopped++
+    } elseif ($proc -and $proc.Name -eq 'node.exe' -and $p -in $frontendPids) {
+        if ($proc.CommandLine -like "*$FrontendDir*" -and $proc.CommandLine -like '*vite*') {
+            Stop-Process -Id $p -Force -Confirm:$false -ErrorAction SilentlyContinue
+            Write-Host "    [OK] frontend (PID $p) arrete" -ForegroundColor Green
+            $stopped++
+        }
     }
 }
-if ($stopped -eq 0) { Write-Host '    Aucun service Java local en cours' }
+if ($stopped -eq 0) { Write-Host '    Aucun service local en cours' }
 
 Write-Host "`nAssetPilot est arrete." -ForegroundColor Green
