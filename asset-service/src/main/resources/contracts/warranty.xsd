@@ -48,6 +48,52 @@
     </xs:element>
 
     <!-- =================================================================== -->
+    <!-- Operations: RegisterWarranty                                        -->
+    <!-- =================================================================== -->
+    <xs:element name="RegisterWarrantyRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId"       type="xs:string"/>
+                <xs:element name="contractNumber" type="xs:string"/>
+                <xs:element name="provider"       type="xs:string"/>
+                <xs:element name="startDate"      type="xs:date"/>
+                <xs:element name="endDate"        type="xs:date"/>
+                <xs:element name="coverageType"   type="tns:CoverageType"/>
+                <xs:element name="slaLevel"       type="xs:string"/>
+                <xs:element name="terms"          type="xs:string" minOccurs="0"/>
+                <xs:element name="supportContact" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="RegisterWarrantyResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranty" type="tns:WarrantyDetails"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Operations: ListExpiringWarranties                                 -->
+    <!-- =================================================================== -->
+    <xs:element name="ListExpiringWarrantiesRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="days" type="xs:int"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ListExpiringWarrantiesResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranties" type="tns:WarrantyDetails" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
     <!-- SOAP Fault Detail (Payload for custom SOAP Faults)                  -->
     <!-- =================================================================== -->
     <xs:element name="ServiceFault">
