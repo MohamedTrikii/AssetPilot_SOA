@@ -1554,7 +1554,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [
         "US-031"
@@ -1681,7 +1681,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1732,7 +1732,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1758,7 +1758,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1783,7 +1783,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1808,7 +1808,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [
         "US-052"

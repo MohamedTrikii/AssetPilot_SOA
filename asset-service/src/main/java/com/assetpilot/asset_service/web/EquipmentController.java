@@ -94,6 +94,14 @@ public class EquipmentController {
     }
 
     @PostMapping
+    @Operation(summary = "Créer un équipement (avec enregistrement optionnel de garantie)")
+    public ResponseEntity<EquipmentResponse> create(@Valid @RequestBody EquipmentRequest request) {
+        var equipment = equipmentService.create(request);
+        WarrantyCoverage warranty = null;
+        if (request.warranty() != null) {
+            warranty = orchestrationService.registerWarranty(equipment.getAssetTag(), request.warranty());
+        }
+        EquipmentResponse created = EquipmentResponse.from(equipment, warranty);
     @Operation(summary = "Créer un équipement")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Équipement créé",
