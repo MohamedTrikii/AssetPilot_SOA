@@ -52,30 +52,48 @@ public final class EquipmentDtos {
     }
 
     @Schema(name = "EquipmentRequest", description = "Création ou mise à jour d'un équipement")
+    @Schema(name = "EquipmentRequestStatus", description = "Statuts que les requêtes peuvent positionner manuellement")
+    public enum EquipmentRequestStatus {
+        AVAILABLE,
+        RETIRED
+    }
+
+    @Schema(name = "EquipmentRequest", description = "Création ou mise à jour d'un équipement",
+            example = """
+                    {"assetTag":"AST-010","name":"Laptop Dell Latitude 5440","type":"LAPTOP",
+                     "brand":"Dell","model":"Latitude 5440","serialNumber":"SN-DL-5440-010",
+                     "purchaseDate":"2025-01-15","status":"AVAILABLE"}
+                    """)
     public record EquipmentRequest(
-            @Schema(example = "AST-010", description = "Identifiant d'inventaire partagé avec Maintenance et Warranty")
+            @Schema(example = "AST-010", description = "Obligatoire; lettres, chiffres, tiret et souligné",
+                    minLength = 1, maxLength = 64, pattern = "^[A-Za-z0-9-_]+$",
+                    requiredMode = Schema.RequiredMode.REQUIRED)
             @NotBlank @Size(max = 64) @Pattern(regexp = "^[A-Za-z0-9-_]+$", message = "caractères autorisés : lettres, chiffres, - et _")
             String assetTag,
 
-            @Schema(example = "Laptop Dell Latitude 5440")
+            @Schema(example = "Laptop Dell Latitude 5440", minLength = 1, maxLength = 120,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
             @NotBlank @Size(max = 120)
             String name,
 
-            @Schema(example = "LAPTOP")
+            @Schema(example = "LAPTOP", requiredMode = Schema.RequiredMode.REQUIRED)
             @NotNull
             EquipmentType type,
 
-            @Schema(example = "Dell") @Size(max = 60)
+            @Schema(example = "Dell", maxLength = 60)
+            @Size(max = 60)
             String brand,
 
-            @Schema(example = "Latitude 5440") @Size(max = 60)
+            @Schema(example = "Latitude 5440", maxLength = 60)
+            @Size(max = 60)
             String model,
 
-            @Schema(example = "SN-DL-5440-010")
+            @Schema(example = "SN-DL-5440-010", minLength = 1, maxLength = 80,
+                    requiredMode = Schema.RequiredMode.REQUIRED)
             @NotBlank @Size(max = 80)
             String serialNumber,
 
-            @Schema(example = "2025-01-15")
+            @Schema(example = "2025-01-15", format = "date", description = "Optionnel; aujourd'hui ou une date passée")
             @PastOrPresent
             LocalDate purchaseDate,
 
@@ -92,7 +110,12 @@ public final class EquipmentDtos {
         }
     }
 
-    @Schema(name = "EquipmentResponse")
+    @Schema(name = "EquipmentResponse",
+            example = """
+                    {"id":42,"assetTag":"AST-010","name":"Laptop Dell Latitude 5440","type":"LAPTOP",
+                     "brand":"Dell","model":"Latitude 5440","serialNumber":"SN-DL-5440-010",
+                     "purchaseDate":"2025-01-15","status":"AVAILABLE"}
+                    """)
     public record EquipmentResponse(
             Long id,
             String assetTag,

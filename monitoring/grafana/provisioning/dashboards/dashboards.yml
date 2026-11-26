@@ -1,0 +1,12 @@
+# Tableaux de bord chargés depuis /var/lib/grafana/dashboards (dossier monitoring/grafana/dashboards)
+apiVersion: 1
+
+providers:
+  - name: assetpilot
+    folder: AssetPilot
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

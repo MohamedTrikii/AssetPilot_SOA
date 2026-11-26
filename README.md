@@ -94,6 +94,19 @@ docker compose start warranty-service                      # rétablissement
 curl -s localhost:8083/api/v1/equipments/1/warranty
 ```
 
+### Supervision (Prometheus et Grafana)
+
+Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prometheus les collecte toutes les 5 s ([`monitoring/prometheus/prometheus.yml`](monitoring/prometheus/prometheus.yml)). Grafana démarre avec sa source de données et le tableau de bord **AssetPilot — Vue d'ensemble des services** déjà provisionnés ([`monitoring/grafana`](monitoring/grafana)).
+
+| Panneau | Ce qu'il montre |
+|---|---|
+| État des services | `UP` / `DOWN` de chacun des 4 services (dernière collecte) |
+| Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
+| Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
+| Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
+
+Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
+
 ## Lancement
 
 ### Tests API automatisés (Newman)
@@ -165,6 +178,9 @@ mvn verify   # dans chaque dossier de service
 | Warranty Service direct | http://localhost:8082/ws |
 | Maintenance Service gRPC | localhost:9090 (réflexion activée) |
 | Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084 |
+| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084 |
+| Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
+| Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
 
 ## Tester
 
@@ -221,6 +237,24 @@ Les erreurs suivent le format Problem Details (RFC 7807) :
 ```
 
 Erreurs de validation (400) : champ `errors` = `{ "<champ>": "<message>" }`. Statuts gRPC traduits en HTTP : NOT_FOUND→404, INVALID_ARGUMENT→400, FAILED_PRECONDITION→409, UNAVAILABLE→503, DEADLINE_EXCEEDED→504.
+
+**Modifications concurrentes (verrouillage optimiste)** : `GET`, `POST` et `PUT` sur un équipement renvoient un en-tête `ETag` (exemple `"equipment-42-v3"`, lisible par le navigateur via la Gateway). `PUT` et `DELETE /equipments/{id}` exigent de le renvoyer dans `If-Match` :
+
+| Cas | Réponse |
+|---|---|
+| `If-Match` absent | `428 Precondition Required` |
+| `If-Match` mal formé | `400` |
+| ETag périmé (quelqu'un a modifié l'équipement entre-temps) | `412 Precondition Failed` : relire l'équipement puis réessayer |
+| Écriture simultanée sur un employé ou une affectation | `409 Conflit de concurrence` |
+
+```js
+const res = await fetch(`${api}/equipments/${id}`);
+const etag = res.headers.get('ETag');
+await fetch(`${api}/equipments/${id}`, {
+  method: 'PUT', body: JSON.stringify(equipment),
+  headers: { 'Content-Type': 'application/json', 'If-Match': etag },
+});
+```
 
 Suivi temps réel côté navigateur :
 

@@ -8,6 +8,7 @@
     { "key": "baseUrl", "value": "http://localhost:8083" },
     { "key": "assetUrl", "value": "http://localhost:8081" },
     { "key": "equipmentId", "value": "" },
+    { "key": "equipmentEtag", "value": "" },
     { "key": "employeeId", "value": "" },
     { "key": "assignmentId", "value": "" },
     { "key": "maintenanceRequestId", "value": "" },
@@ -83,18 +84,52 @@
         },
         {
           "name": "Consulter l'équipement créé",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}" }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 + ETag', () => { pm.response.to.have.status(200); pm.response.to.have.header('ETag'); });",
+            "pm.collectionVariables.set('equipmentEtag', pm.response.headers.get('ETag'));"
+          ] } }]
         },
         {
           "name": "Mettre à jour l'équipement",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "If-Match", "value": "{{equipmentEtag}}", "description": "ETag reçu au GET précédent (verrouillage optimiste)" }
+            ],
             "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}",
             "body": { "mode": "raw", "raw": "{\n  \"assetTag\": \"AST-UPD-{{equipmentId}}\",\n  \"name\": \"Écran Dell 27 pouces (salle B)\",\n  \"type\": \"MONITOR\",\n  \"brand\": \"Dell\",\n  \"model\": \"P2723D\",\n  \"serialNumber\": \"SN-UPD-{{equipmentId}}\",\n  \"purchaseDate\": \"2025-09-01\"\n}" }
           },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('200', () => pm.response.to.have.status(200));"
+            "pm.test('200 + nouvel ETag', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('ETag')).to.not.eql(pm.collectionVariables.get('equipmentEtag')); });"
+          ] } }]
+        },
+        {
+          "name": "Erreur 412 — version obsolète (If-Match périmé)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "If-Match", "value": "{{equipmentEtag}}", "description": "Même ETag qu'avant la mise à jour : il est désormais périmé" }
+            ],
+            "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"assetTag\": \"AST-UPD-{{equipmentId}}\",\n  \"name\": \"Modification concurrente\",\n  \"type\": \"MONITOR\",\n  \"brand\": \"Dell\",\n  \"model\": \"P2723D\",\n  \"serialNumber\": \"SN-UPD-{{equipmentId}}\",\n  \"purchaseDate\": \"2025-09-01\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('412 Precondition Failed', () => pm.response.to.have.status(412));"
+          ] } }]
+        },
+        {
+          "name": "Erreur 428 — If-Match manquant",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"assetTag\": \"AST-UPD-{{equipmentId}}\",\n  \"name\": \"Sans If-Match\",\n  \"type\": \"MONITOR\",\n  \"brand\": \"Dell\",\n  \"model\": \"P2723D\",\n  \"serialNumber\": \"SN-UPD-{{equipmentId}}\",\n  \"purchaseDate\": \"2025-09-01\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('428 Precondition Required', () => pm.response.to.have.status(428));"
           ] } }]
         },
         {
