@@ -96,6 +96,23 @@ curl -s localhost:8083/api/v1/equipments/1/warranty
 
 ## Lancement
 
+### Tests API automatisés (Newman)
+
+Pour exécuter les collections Postman automatiquement en intégration continue ou en local :
+
+- **Linux / macOS / Git Bash** :
+  ```bash
+  ./scripts/run-api-tests.sh
+  ./scripts/run-api-tests.sh --base-url http://localhost:8083 --export
+  ```
+- **Windows PowerShell** :
+  ```powershell
+  .\scripts\run-api-tests.ps1
+  .\scripts\run-api-tests.ps1 -BaseUrl http://localhost:8083 -Export
+  ```
+
+L'option `--export` / `-Export` génère un rapport JUnit XML dans `target/newman/results.xml`.
+
 ### Scripts de lancement (le plus simple)
 
 | Système | Démarrer | Arrêter |
