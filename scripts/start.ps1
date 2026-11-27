@@ -4,7 +4,7 @@
 #  Usage :
 #    .\scripts\start.ps1                 -> menu interactif
 #    .\scripts\start.ps1 -Mode docker    -> docker compose up --build
-#    .\scripts\start.ps1 -Mode local     -> 4 services avec Maven (une fenetre chacun)
+#    .\scripts\start.ps1 -Mode local     -> services Maven + frontend (une fenetre chacun)
 #    .\scripts\start.ps1 -Mode local -NoBrowser
 # =====================================================================
 param(
@@ -25,7 +25,7 @@ $Services = @(
     @{ Name = 'asset-service';       Port = 8081; Health = 'http://localhost:8081/actuator/health' },
     @{ Name = 'gateway';             Port = 8083; Health = 'http://localhost:8083/actuator/health' }
 )
-$AllPorts = @(8081, 8082, 8083, 8084, 9090)
+$AllPorts = @(8081, 8082, 8083, 8084, 5173, 9090)
 
 function Write-Step($msg)  { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Write-Ok($msg)    { Write-Host "    [OK] $msg" -ForegroundColor Green }
@@ -76,7 +76,8 @@ function Show-Summary {
     Write-Host '=====================================================================' -ForegroundColor Green
     Write-Host '  AssetPilot est demarre' -ForegroundColor Green
     Write-Host '=====================================================================' -ForegroundColor Green
-    Write-Host '  API Gateway (front-end)  http://localhost:8083'
+    Write-Host '  Frontend                 http://localhost:5173'
+    Write-Host '  API Gateway              http://localhost:8083'
     Write-Host '  Swagger UI               http://localhost:8083/swagger-ui.html'
     Write-Host '  OpenAPI JSON             http://localhost:8083/v3/api-docs'
     Write-Host '  WSDL (SOAP)              http://localhost:8083/ws/warranties.wsdl'
@@ -86,11 +87,42 @@ function Show-Summary {
     Write-Host '  Bases PostgreSQL (Docker) localhost:5433 assetdb / 5434 warrantydb / 5435 maintenancedb'
     Write-Host ''
     Write-Host '  Postman : importer postman\AssetPilot.postman_collection.json'
-    Write-Host '  Arret   : scripts\stop.bat  (ou .\scripts\stop.ps1)'
+    Write-Host '  Arret   : stop.bat  (ou .\scripts\stop.ps1)'
     Write-Host '=====================================================================' -ForegroundColor Green
     if (-not $NoBrowser) {
-        Start-Process 'http://localhost:8083/swagger-ui.html'
+        Start-Process 'http://localhost:5173'
     }
+}
+
+function Start-FrontendWindow {
+    $dir = Join-Path $Root 'frontend'
+    $escapedDir = $dir.Replace("'", "''")
+    $cmd = "`$Host.UI.RawUI.WindowTitle = 'AssetPilot - frontend'; Set-Location '$escapedDir'; npm.cmd run dev"
+    Start-Process powershell -ArgumentList '-NoExit', '-Command', $cmd | Out-Null
+    Write-Ok 'Frontend lance dans une nouvelle fenetre'
+}
+
+function Wait-Frontend($timeoutSec) {
+    $url = 'http://localhost:5173'
+    $deadline = (Get-Date).AddSeconds($timeoutSec)
+    Write-Host "    attente du frontend ($url)" -NoNewline
+    while ((Get-Date) -lt $deadline) {
+        try {
+            $response = Invoke-WebRequest -Uri $url -TimeoutSec 3 -UseBasicParsing
+            if ($response.StatusCode -eq 200) {
+                Write-Host ''
+                Write-Ok 'Frontend est UP'
+                return $true
+            }
+        } catch {
+            # Vite may need a few seconds to start.
+        }
+        Write-Host '.' -NoNewline
+        Start-Sleep -Seconds 2
+    }
+    Write-Host ''
+    Write-Err "Le frontend n'a pas demarre en $timeoutSec s (voir sa fenetre / ses logs)"
+    return $false
 }
 
 # ---------------------------------------------------------------- choix du mode
@@ -102,6 +134,17 @@ if ($Mode -eq '') {
     $choice = Read-Host '  Votre choix (1/2)'
     if ($choice -eq '2') { $Mode = 'local' } else { $Mode = 'docker' }
 }
+
+Write-Step 'Verification du frontend'
+if (-not (Test-Command 'node') -or -not (Test-Command 'npm')) {
+    Write-Err 'Node.js et npm sont requis pour lancer le frontend.'
+    exit 1
+}
+if (-not (Test-Path (Join-Path $Root 'frontend\node_modules\vite\bin\vite.js'))) {
+    Write-Err 'Dependances du frontend absentes. Executez "npm ci" dans le dossier frontend, puis relancez.'
+    exit 1
+}
+Write-Ok 'Node.js, npm et dependances disponibles'
 
 $busy = Get-BusyPorts
 if ($busy.Count -gt 0) {
@@ -141,6 +184,9 @@ if ($Mode -eq 'docker') {
             exit 1
         }
     }
+    Write-Step 'Demarrage du frontend'
+    Start-FrontendWindow
+    if (-not (Wait-Frontend 90)) { exit 1 }
     Show-Summary
     exit 0
 }
@@ -176,5 +222,9 @@ if (-not (Wait-Healthy $Services[2] 300)) { exit 1 }
 Write-Step 'Demarrage de la Gateway'
 Start-ServiceWindow $Services[3]
 if (-not (Wait-Healthy $Services[3] 300)) { exit 1 }
+
+Write-Step 'Demarrage du frontend'
+Start-FrontendWindow
+if (-not (Wait-Frontend 90)) { exit 1 }
 
 Show-Summary
