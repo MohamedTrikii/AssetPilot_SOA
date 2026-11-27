@@ -127,7 +127,8 @@ services:
     healthcheck:
       <<: *db-healthcheck
       start_period: 20s
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      # check_port_connectivity : prêt seulement quand le port AMQP accepte les connexions (ping répond plus tôt)
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
     restart: unless-stopped
 
   # ------------------------------------------------------------ services
