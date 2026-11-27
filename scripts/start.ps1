@@ -18,14 +18,15 @@ param(
 $ErrorActionPreference = 'Continue'
 $Root = Split-Path -Parent $PSScriptRoot
 
-# Services dans l'ordre de demarrage : Warranty + Maintenance -> Asset -> Gateway
+# Services dans l'ordre de demarrage : Warranty + Maintenance + Notification -> Asset -> Gateway
 $Services = @(
     @{ Name = 'warranty-service';    Port = 8082; Health = 'http://localhost:8082/actuator/health' },
     @{ Name = 'maintenance-service'; Port = 8084; Health = 'http://localhost:8084/actuator/health' },
+    @{ Name = 'notification-service'; Port = 8085; Health = 'http://localhost:8085/actuator/health' },
     @{ Name = 'asset-service';       Port = 8081; Health = 'http://localhost:8081/actuator/health' },
     @{ Name = 'gateway';             Port = 8083; Health = 'http://localhost:8083/actuator/health' }
 )
-$AllPorts = @(8081, 8082, 8083, 8084, 5173, 9090)
+$AllPorts = @(8081, 8082, 8083, 8084, 8085, 5173, 9090, 9092)
 
 function Write-Step($msg)  { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Write-Ok($msg)    { Write-Host "    [OK] $msg" -ForegroundColor Green }
@@ -84,6 +85,10 @@ function Show-Summary {
     Write-Host '  Asset Service (direct)   http://localhost:8081'
     Write-Host '  Warranty Service         http://localhost:8082/ws'
     Write-Host '  Maintenance gRPC         localhost:9090   (health : http://localhost:8084/actuator/health)'
+    Write-Host '  Notification gRPC        localhost:9092   (health : http://localhost:8085/actuator/health)'
+    if ($Mode -eq 'docker') {
+        Write-Host '  RabbitMQ (Docker)        http://localhost:15672  (guest / guest par defaut)'
+    }
     Write-Host '  Bases PostgreSQL (Docker) localhost:5433 assetdb / 5434 warrantydb / 5435 maintenancedb'
     Write-Host ''
     Write-Host '  Postman : importer postman\AssetPilot.postman_collection.json'
@@ -209,19 +214,22 @@ function Start-ServiceWindow($service) {
     Write-Ok "$($service.Name) lance dans une nouvelle fenetre"
 }
 
-Write-Step 'Demarrage de Warranty et Maintenance (en parallele)'
+# Sans Docker, pas de RabbitMQ : les evenements sont desactives (EVENTS_ENABLED=false par defaut)
+Write-Step 'Demarrage de Warranty, Maintenance et Notification (en parallele)'
 Start-ServiceWindow $Services[0]
 Start-ServiceWindow $Services[1]
+Start-ServiceWindow $Services[2]
 if (-not (Wait-Healthy $Services[0] 300)) { exit 1 }
 if (-not (Wait-Healthy $Services[1] 300)) { exit 1 }
-
-Write-Step 'Demarrage de Asset Service'
-Start-ServiceWindow $Services[2]
 if (-not (Wait-Healthy $Services[2] 300)) { exit 1 }
 
-Write-Step 'Demarrage de la Gateway'
+Write-Step 'Demarrage de Asset Service'
 Start-ServiceWindow $Services[3]
 if (-not (Wait-Healthy $Services[3] 300)) { exit 1 }
+
+Write-Step 'Demarrage de la Gateway'
+Start-ServiceWindow $Services[4]
+if (-not (Wait-Healthy $Services[4] 300)) { exit 1 }
 
 Write-Step 'Demarrage du frontend'
 Start-FrontendWindow

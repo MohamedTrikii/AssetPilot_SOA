@@ -22,6 +22,18 @@ scrape_configs:
       - targets: ["maintenance-service:8084"]
         labels:
           application: maintenance-service
+      # Même principe : gRPC sur 9092, Actuator sur 8085
+      - targets: ["notification-service:8085"]
+        labels:
+          application: notification-service
+
+  # Broker RabbitMQ (plugin rabbitmq_prometheus) : files, messages en attente, consommateurs
+  - job_name: rabbitmq
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+        labels:
+          application: rabbitmq
 
   - job_name: prometheus
     static_configs:
