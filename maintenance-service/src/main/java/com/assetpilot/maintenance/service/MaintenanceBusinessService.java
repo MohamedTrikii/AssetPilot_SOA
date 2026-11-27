@@ -1,5 +1,8 @@
 package com.assetpilot.maintenance.service;
 
+import com.assetpilot.maintenance.events.DomainEvent;
+import com.assetpilot.maintenance.events.EventPublisher;
+import com.assetpilot.maintenance.events.EventTypes;
 import com.assetpilot.maintenance.model.InterventionEntity;
 import com.assetpilot.maintenance.model.InterventionStatus;
 import com.assetpilot.maintenance.model.MaintenanceRequestEntity;
@@ -16,6 +19,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -32,13 +37,16 @@ public class MaintenanceBusinessService {
     private final MaintenanceRequestRepository requestRepository;
     private final InterventionRepository interventionRepository;
     private final InterventionStatusPublisher publisher;
+    private final EventPublisher eventPublisher;
 
     public MaintenanceBusinessService(MaintenanceRequestRepository requestRepository,
                                       InterventionRepository interventionRepository,
-                                      InterventionStatusPublisher publisher) {
+                                      InterventionStatusPublisher publisher,
+                                      EventPublisher eventPublisher) {
         this.requestRepository = requestRepository;
         this.interventionRepository = interventionRepository;
         this.publisher = publisher;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -53,7 +61,13 @@ public class MaintenanceBusinessService {
                 UUID.randomUUID().toString(), assetId.trim(), description.trim(), Instant.now().truncatedTo(ChronoUnit.MILLIS),
                 MaintenanceRequestStatus.OPEN);
         log.info("Demande de maintenance {} créée pour l'équipement {}", request.getId(), request.getAssetId());
-        return requestRepository.save(request);
+        MaintenanceRequestEntity saved = requestRepository.save(request);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("maintenanceRequestId", saved.getId());
+        data.put("assetId", saved.getAssetId());
+        data.put("description", saved.getDescription());
+        afterCommit(() -> eventPublisher.publish(DomainEvent.of(EventTypes.REQUEST_CREATED, data)));
+        return saved;
     }
 
     @Transactional
@@ -80,7 +94,11 @@ public class MaintenanceBusinessService {
                 InterventionStatus.SCHEDULED);
         request.setStatus(MaintenanceRequestStatus.SCHEDULED);
         log.info("Intervention {} planifiée le {} pour la demande {}", intervention.getId(), scheduledAt, request.getId());
-        return interventionRepository.save(intervention);
+        InterventionEntity saved = interventionRepository.save(intervention);
+        Map<String, Object> data = interventionData(saved);
+        data.put("scheduledAt", saved.getScheduledAt().toString());
+        afterCommit(() -> eventPublisher.publish(DomainEvent.of(EventTypes.INTERVENTION_SCHEDULED, data)));
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -118,21 +136,41 @@ public class MaintenanceBusinessService {
 
         InterventionStatusChange change = new InterventionStatusChange(
                 intervention.getId(), previous, target, Instant.now());
-        publishAfterCommit(change);
+        Map<String, Object> data = interventionData(intervention);
+        data.put("previousStatus", previous.name());
+        data.put("status", target.name());
+        String type = switch (target) {
+            case COMPLETED -> EventTypes.INTERVENTION_COMPLETED;
+            case CANCELLED -> EventTypes.INTERVENTION_CANCELLED;
+            default -> EventTypes.INTERVENTION_STATUS_CHANGED;
+        };
+        afterCommit(() -> {
+            publisher.publish(change);
+            eventPublisher.publish(DomainEvent.of(type, data));
+        });
         log.info("Intervention {} : {} -> {}", interventionId, previous, target);
         return intervention;
     }
 
-    private void publishAfterCommit(InterventionStatusChange change) {
+    private static Map<String, Object> interventionData(InterventionEntity intervention) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("interventionId", intervention.getId());
+        data.put("maintenanceRequestId", intervention.getMaintenanceRequestId());
+        data.put("assetId", intervention.getAssetId());
+        return data;
+    }
+
+    /** Exécute l'action après le commit : abonnés et consommateurs ne voient jamais un état annulé. */
+    private static void afterCommit(Runnable action) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    publisher.publish(change);
+                    action.run();
                 }
             });
         } else {
-            publisher.publish(change);
+            action.run();
         }
     }
 
