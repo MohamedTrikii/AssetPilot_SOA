@@ -51,7 +51,6 @@ public final class EquipmentDtos {
     ) {
     }
 
-    @Schema(name = "EquipmentRequest", description = "Création ou mise à jour d'un équipement")
     @Schema(name = "EquipmentRequestStatus", description = "Statuts que les requêtes peuvent positionner manuellement")
     public enum EquipmentRequestStatus {
         AVAILABLE,
@@ -97,7 +96,9 @@ public final class EquipmentDtos {
             @PastOrPresent
             LocalDate purchaseDate,
 
-            @Schema(description = "Optionnel en mise à jour : seuls AVAILABLE et RETIRED peuvent être positionnés manuellement")
+            @Schema(description = "Optionnel; seuls AVAILABLE et RETIRED sont acceptés en entrée. "
+                    + "Sans valeur, la création utilise AVAILABLE.",
+                    implementation = EquipmentRequestStatus.class, example = "AVAILABLE")
             EquipmentStatus status,
 
             @Schema(description = "Optionnel : informations pour enregistrer la garantie auprès du Warranty Service (US-055)")
