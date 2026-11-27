@@ -1,0 +1,86 @@
+# Événements métier (RabbitMQ)
+
+Les services publient leurs événements métier sur RabbitMQ. Ceux qui en ont besoin les consomment sans appel synchrone : le **Notification Service** prévient les employés et le service IT, et l'**Asset Service** apprend la fin d'une maintenance (US-042).
+
+Les événements sont **activés dans Docker Compose** (`EVENTS_ENABLED=true`) et **désactivés par défaut** en local et dans les tests, où aucun broker n'est nécessaire.
+
+## Topologie
+
+```
+                              exchange topic « assetpilot.events » (durable)
+ maintenance-service ──maintenance.*──┐
+                                      ├──► maintenance.#, asset.#  ──► notification-service.events ──► notification-service
+ asset-service ───────asset.*─────────┘
+                                      └──► maintenance.intervention.completed
+                                           maintenance.intervention.cancelled ──► asset-service.maintenance-events ──► asset-service
+
+ Message rejeté (illisible, incomplet, ou en échec après 3 tentatives) :
+   ──► exchange direct « assetpilot.events.dlx » ──► <file>.dlq   (notification-service.events.dlq, asset-service.maintenance-events.dlq)
+```
+
+- Chaque consommateur déclare **sa** file et ses liaisons au démarrage ; l'exchange est déclaré par tous (déclaration idempotente).
+- Files et messages sont **persistants** : si un consommateur est arrêté, ses messages l'attendent dans sa file et sont livrés à son redémarrage.
+- Un message illisible ou incomplet part directement dans la DLQ. Une erreur technique (base indisponible…) est retentée 3 fois (1 s puis 2 s) avant la DLQ.
+- La publication a lieu **après le commit** : un consommateur ne reçoit jamais un état annulé. Si RabbitMQ est indisponible au moment de publier, l'opération métier reste validée et l'échec est journalisé (`Événement … non publié`).
+
+## Enveloppe commune
+
+Corps JSON (`content-type: application/json`) ; la routing key est égale à `type`.
+
+```json
+{
+  "eventId": "6f1c2a0e-4b7d-4a55-9d1e-2f3b8c9a7e10",
+  "type": "maintenance.intervention.completed",
+  "source": "maintenance-service",
+  "occurredAt": "2026-12-15T10:42:07.512Z",
+  "data": { "...": "..." }
+}
+```
+
+| Champ | Rôle |
+|---|---|
+| `eventId` | UUID unique ; les consommateurs ignorent un `eventId` déjà traité (redélivrance). Repris dans la propriété AMQP `message_id`. |
+| `type` | Type de l'événement, utilisé comme routing key. Repris dans la propriété AMQP `type`. |
+| `source` | Service émetteur. |
+| `occurredAt` | Date UTC (ISO 8601) de l'événement. |
+| `data` | Contenu propre au type (ci-dessous). `assetId` désigne toujours l'**assetTag** de l'équipement. |
+
+Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommateurs ignorent les champs inconnus) ; renommer ou supprimer un champ demande un nouveau type d'événement.
+
+## Catalogue
+
+| Type | Émetteur | `data` | Consommateurs |
+|---|---|---|---|
+| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description` | notification |
+| `maintenance.intervention.scheduled` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `scheduledAt` | notification |
+| `maintenance.intervention.status-changed` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `previousStatus`, `status` (ex. `IN_PROGRESS`) | notification |
+| `maintenance.intervention.completed` | maintenance-service | idem, `status` = `COMPLETED` | notification, **asset** |
+| `maintenance.intervention.cancelled` | maintenance-service | idem, `status` = `CANCELLED` | notification, **asset** |
+| `asset.equipment.assigned` | asset-service | `assignmentId`, `equipmentId`, `assetId`, `equipmentName`, `employeeId`, `employeeName` | notification |
+| `asset.equipment.returned` | asset-service | idem | notification |
+
+## Qui est notifié
+
+| Événement | Service IT (`it-service`) | Employé (`employee:<id>`) |
+|---|---|---|
+| Demande de maintenance créée | ✔ | détenteur de l'équipement |
+| Intervention planifiée | ✔ | détenteur |
+| Intervention en cours / autre statut | — | détenteur |
+| Intervention terminée ou annulée | ✔ | détenteur |
+| Équipement affecté | — | l'employé affecté |
+| Équipement rendu | ✔ | l'employé qui l'a rendu |
+
+Le Notification Service connaît le détenteur de chaque équipement grâce aux événements `asset.equipment.assigned` et `returned` (table `asset_holders`). Il n'interroge donc pas l'Asset Service. Les affectations du jeu de démonstration produisent ces événements au premier démarrage.
+
+## Observer et démontrer
+
+- Console RabbitMQ : http://localhost:15672 (`guest` / `guest`, modifiable dans `.env`) ; onglet *Queues* pour les files, les messages en attente et les DLQ.
+- Métriques du broker dans Prometheus : job `rabbitmq` (port 15692).
+- **Démonstration de résilience** :
+  ```bash
+  docker compose stop notification-service
+  # déclarer une panne, changer le statut d'une intervention… : les messages s'accumulent
+  docker compose exec rabbitmq rabbitmqctl list_queues name messages
+  docker compose start notification-service
+  # la file se vide, les notifications sont créées (aucune n'est perdue ni dupliquée)
+  ```

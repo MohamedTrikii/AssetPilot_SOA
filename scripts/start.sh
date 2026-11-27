@@ -47,7 +47,8 @@ summary() {
   API Gateway   http://localhost:8083
   Swagger UI    http://localhost:8083/swagger-ui.html
   WSDL          http://localhost:8083/ws/warranties.wsdl
-  gRPC          localhost:9090
+  gRPC          localhost:9090 (Maintenance) / localhost:9092 (Notification)
+  RabbitMQ      http://localhost:15672 (mode docker)
   Postman       postman/AssetPilot.postman_collection.json
 =====================================================================
 EOF
@@ -60,6 +61,7 @@ case "$MODE" in
     docker compose up --build -d
     wait_healthy warranty-service    http://localhost:8082/actuator/health
     wait_healthy maintenance-service http://localhost:8084/actuator/health
+    wait_healthy notification-service http://localhost:8085/actuator/health
     wait_healthy asset-service       http://localhost:8081/actuator/health
     wait_healthy gateway             http://localhost:8083/actuator/health
     start_frontend
@@ -72,9 +74,11 @@ case "$MODE" in
       (cd "$ROOT/$1" && nohup mvn -B spring-boot:run > "$LOGS/$1.log" 2>&1 & echo $! > "$LOGS/$1.pid")
       echo "    $1 lance (logs : logs/$1.log)"
     }
-    start warranty-service; start maintenance-service
+    # Sans Docker, pas de RabbitMQ : les evenements sont desactives (EVENTS_ENABLED=false par defaut)
+    start warranty-service; start maintenance-service; start notification-service
     wait_healthy warranty-service    http://localhost:8082/actuator/health
     wait_healthy maintenance-service http://localhost:8084/actuator/health
+    wait_healthy notification-service http://localhost:8085/actuator/health
     start asset-service
     wait_healthy asset-service       http://localhost:8081/actuator/health
     start gateway

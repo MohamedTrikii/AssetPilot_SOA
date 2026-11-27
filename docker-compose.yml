@@ -4,6 +4,10 @@
 #   Asset Service       http://localhost:8081   (REST / Swagger UI)
 #   Warranty Service    http://localhost:8082   (SOAP / WSDL)
 #   Maintenance Service localhost:9090 (gRPC)  + http://localhost:8084/actuator/health
+#   Notification Service localhost:9092 (gRPC) + http://localhost:8085/actuator/health
+#
+# Messagerie (événements métier, exchange « assetpilot.events ») :
+#   RabbitMQ            localhost:5672 (AMQP) + http://localhost:15672 (console, guest / guest par défaut)
 #
 # Supervision (métriques de chaque service sur /actuator/prometheus) :
 #   Prometheus          http://localhost:9091
@@ -13,6 +17,7 @@
 #   asset-db        localhost:5433  (assetdb)
 #   warranty-db     localhost:5434  (warrantydb)
 #   maintenance-db  localhost:5435  (maintenancedb)
+#   notification-db localhost:5436  (notificationdb)
 # Identifiants : variables du fichier .env (voir .env.example), valeurs par défaut sinon.
 # Remise à zéro des données : docker compose down -v
 
@@ -87,6 +92,45 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
 
+  notification-db:
+    image: postgres:16-alpine
+    container_name: assetpilot-notification-db
+    environment:
+      POSTGRES_DB: notificationdb
+      POSTGRES_USER: ${NOTIFICATION_DB_USERNAME:-notification}
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification_pwd}
+    ports:
+      - "5436:5432"
+    volumes:
+      - notification-db-data:/var/lib/postgresql/data
+    networks: [assetpilot-net]
+    healthcheck:
+      <<: *db-healthcheck
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  # ------------------------------------------------------------ messagerie
+
+  # Broker des événements métier ; métriques Prometheus sur le port 15692 (plugin rabbitmq_prometheus)
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: assetpilot-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks: [assetpilot-net]
+    healthcheck:
+      <<: *db-healthcheck
+      start_period: 20s
+      # check_port_connectivity : prêt seulement quand le port AMQP accepte les connexions (ping répond plus tôt)
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+    restart: unless-stopped
+
   # ------------------------------------------------------------ services
 
   warranty-service:
@@ -118,6 +162,10 @@ services:
       MAINTENANCE_DB_URL: jdbc:postgresql://maintenance-db:5432/maintenancedb
       MAINTENANCE_DB_USERNAME: ${MAINTENANCE_DB_USERNAME:-maintenance}
       MAINTENANCE_DB_PASSWORD: ${MAINTENANCE_DB_PASSWORD:-maintenance_pwd}
+      EVENTS_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
     ports:
       - "9090:9090"
       - "8084:8084"
@@ -125,9 +173,40 @@ services:
     depends_on:
       maintenance-db:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8084 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    restart: unless-stopped
+
+  # Consomme les événements (maintenance.#, asset.#) et expose les notifications en gRPC
+  notification-service:
+    build: ./notification-service
+    container_name: assetpilot-notification
+    environment:
+      SERVER_PORT: 8085
+      GRPC_PORT: 9092
+      NOTIFICATION_DB_URL: jdbc:postgresql://notification-db:5432/notificationdb
+      NOTIFICATION_DB_USERNAME: ${NOTIFICATION_DB_USERNAME:-notification}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification_pwd}
+      NOTIFICATION_TIME_ZONE: ${NOTIFICATION_TIME_ZONE:-Africa/Tunis}
+      EVENTS_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "9092:9092"
+      - "8085:8085"
+    networks: [assetpilot-net]
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8085 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
     restart: unless-stopped
 
   asset-service:
@@ -143,11 +222,20 @@ services:
       MAINTENANCE_GRPC_ADDRESS: static://maintenance-service:9090
       GATEWAY_PUBLIC_URL: http://localhost:8083
       ASSET_SERVICE_PUBLIC_URL: http://localhost:8081
+      EVENTS_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
     ports:
       - "8081:8081"
     networks: [assetpilot-net]
     depends_on:
       asset-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      # La file des notifications doit exister avant les premiers événements (données de démo)
+      notification-service:
         condition: service_healthy
       warranty-service:
         condition: service_healthy
@@ -238,5 +326,7 @@ volumes:
   asset-db-data:
   warranty-db-data:
   maintenance-db-data:
+  notification-db-data:
+  rabbitmq-data:
   prometheus-data:
   grafana-data:
