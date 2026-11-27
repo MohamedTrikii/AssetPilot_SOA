@@ -10,7 +10,7 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
 | Membre | Service | Technologie |
 |---|---|---|
 | Yessine Koubaa | Asset Service | REST / OpenAPI |
-| Mohamed Triki | Maintenance Service | gRPC / Protocol Buffers |
+| Mohamed Triki | Maintenance Service, Notification Service | gRPC / Protocol Buffers, RabbitMQ |
 | Ibrahim Ben Abdallah | Warranty Service | SOAP / XSD / WSDL |
 | Omar Ezzeddine | API Gateway | Spring Cloud Gateway |
 
@@ -30,15 +30,28 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
                 │  REST /api/v1 + OpenAPI   │                             │ :8082  SOAP/XSD/WSDL │
                 │  PostgreSQL assetdb       │   gRPC (unaire + stream)    └──────────────────────┘
                 │                           │────────────────────────────▶┌──────────────────────┐
-                └───────────────────────────┘                             │ Maintenance Service  │
-                                                                          │ :9090 gRPC  :8084 HC │
-                                                                          └──────────────────────┘
+                └─────────────┬─────────────┘                             │ Maintenance Service  │
+                              │                                           │ :9090 gRPC  :8084 HC │
+                              │ asset.*                                   └──────────┬───────────┘
+                              ▼                                                      │ maintenance.*
+                ┌───────────────────────────────────────────────────────────────────┴──┐
+                │  RabbitMQ :5672 — exchange topic « assetpilot.events »                │
+                └──────────────┬────────────────────────────────────┬──────────────────┘
+                               │ maintenance.#, asset.#             │ intervention completed / cancelled
+                               ▼                                    ▼
+                ┌───────────────────────────┐              (retour vers l'Asset Service)
+                │  Notification Service     │
+                │  :9092 gRPC  :8085 HC     │  notifications des employés et du service IT
+                └───────────────────────────┘
 ```
 
 - **Asset Service** : équipements, employés, affectations ; orchestre les appels vers Warranty et Maintenance.
 - **Maintenance Service** : demandes de maintenance, planification et suivi des interventions (streaming).
 - **Warranty Service** : vérification et consultation des garanties (système partenaire simulé).
+- **Notification Service** : notifications des employés et du service IT, créées à partir des événements RabbitMQ et exposées en gRPC (consultation et flux temps réel) — voir [notification-service](notification-service/README.md).
 - **API Gateway** : point d'entrée unique, routage, CORS.
+
+Les services publient leurs événements métier sur **RabbitMQ** (affectations, demandes et interventions de maintenance). Contrat, topologie et démonstration : [docs/events/README.md](docs/events/README.md).
 
 Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
 
@@ -50,7 +63,8 @@ Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en 
 
 1. **Asset → Warranty (SOAP `CheckWarranty`)** : vérification de la couverture. SOAP Fault `WARRANTY_NOT_FOUND` → `covered=false, status=NOT_FOUND`. Service injoignable ou trop lent → 3 tentatives (retry), puis repli `status=UNKNOWN, verified=false` (la demande est quand même créée).
 2. **Asset → Maintenance (gRPC `CreateMaintenanceRequest`)**, puis `ScheduleIntervention` si `scheduledAt` est fourni. Deadline de 3 s par appel.
-3. L'équipement passe à `IN_MAINTENANCE` ; il redevient `ASSIGNED`/`AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`.
+3. L'équipement passe à `IN_MAINTENANCE` ; il redevient `ASSIGNED`/`AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`. Cette fin de maintenance arrive aussi par l'événement RabbitMQ `maintenance.intervention.completed` / `cancelled` : elle est donc prise en compte même si l'intervention est clôturée directement sur le Maintenance Service.
+4. Chaque étape publie un événement : le service IT et l'employé qui détient l'équipement sont notifiés (Notification Service).
 
 ### Résilience (Resilience4j)
 
@@ -142,16 +156,19 @@ Le script vérifie les prérequis et les ports, démarre le backend dans le bon 
 docker compose up --build
 ```
 
-L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL → Warranty + Maintenance → Asset → Gateway). Les données des trois services sont conservées dans les volumes `asset-db-data`, `warranty-db-data` et `maintenance-db-data` (`docker compose down -v` pour repartir de zéro). Les identifiants des bases se changent dans un fichier `.env` (modèle : [`.env.example`](.env.example)).
+L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL et RabbitMQ → Warranty + Maintenance + Notification → Asset → Gateway). Les données sont conservées dans les volumes `asset-db-data`, `warranty-db-data`, `maintenance-db-data`, `notification-db-data` et `rabbitmq-data` (`docker compose down -v` pour repartir de zéro). Les identifiants des bases se changent dans un fichier `.env` (modèle : [`.env.example`](.env.example)).
 
 ### Option 2 — En local avec Maven (Java 17+ et Node.js)
 
 ```bash
 cd warranty-service    && mvn spring-boot:run
-cd maintenance-service && mvn spring-boot:run
-cd asset-service       && mvn spring-boot:run
-cd gateway             && mvn spring-boot:run
+cd maintenance-service  && mvn spring-boot:run
+cd notification-service && mvn spring-boot:run
+cd asset-service        && mvn spring-boot:run
+cd gateway              && mvn spring-boot:run
 ```
+
+Sans Docker, il n'y a pas de RabbitMQ : les événements sont désactivés et aucune notification n'est créée. Pour les activer, lancer un broker (`docker compose up -d rabbitmq`) et démarrer les services avec `EVENTS_ENABLED=true`.
 
 Le frontend peut être lancé séparément avec `cd frontend && npm ci && npm run dev` ; l'application est disponible sur http://localhost:5173.
 
@@ -163,8 +180,9 @@ mvn verify   # dans chaque dossier de service
 
 | Service | Tests |
 |---|---|
-| asset-service | REST (CRUD, validation, règles métier, OpenAPI) + flux inter-services (mock SOAP, serveur gRPC in-process) + résilience (retry, ouverture du circuit, repli) |
-| maintenance-service | gRPC unaire, streaming, statuts d'erreur, deadline |
+| asset-service | REST (CRUD, validation, règles métier, OpenAPI) + flux inter-services (mock SOAP, serveur gRPC in-process) + résilience (retry, ouverture du circuit, repli) + événements d'affectation et fin de maintenance reçue |
+| maintenance-service | gRPC unaire, streaming, statuts d'erreur, deadline + événements publiés |
+| notification-service | règles de notification, idempotence, gRPC unaire et streaming, bout en bout avec un vrai RabbitMQ (Testcontainers, ignoré sans Docker) |
 | warranty-service | Endpoint SOAP, validation XSD, SOAP Fault |
 | gateway | Chargement du contexte |
 
@@ -179,8 +197,10 @@ mvn verify   # dans chaque dossier de service
 | Asset Service direct | http://localhost:8081 (Swagger : `/swagger-ui.html` ; console H2 `/h2-console` en mode local uniquement) |
 | Warranty Service direct | http://localhost:8082/ws |
 | Maintenance Service gRPC | localhost:9090 (réflexion activée) |
-| Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084 |
-| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084 |
+| Notification Service gRPC | localhost:9092 (réflexion activée) |
+| RabbitMQ (Docker) | localhost:5672 (AMQP), http://localhost:15672 (console, `guest` / `guest`) |
+| Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084, 8085 |
+| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
 | Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
 | Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
 
@@ -196,6 +216,12 @@ grpcurl -plaintext -d '{"asset_id":"AST-001","description":"Test"}' \
   localhost:9090 assetpilot.maintenance.v1.MaintenanceService/CreateMaintenanceRequest
 grpcurl -plaintext -d '{"intervention_id":"<id>"}' \
   localhost:9090 assetpilot.maintenance.v1.MaintenanceService/TrackInterventionStatus
+
+# Notifications du service IT, puis flux temps réel d'un employé
+grpcurl -plaintext -d '{"recipient":"it-service"}' \
+  localhost:9092 assetpilot.notification.v1.NotificationService/ListNotifications
+grpcurl -plaintext -d '{"recipient":"employee:1"}' \
+  localhost:9092 assetpilot.notification.v1.NotificationService/StreamNotifications
 ```
 
 ### Données de démonstration
