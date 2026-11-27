@@ -21,6 +21,19 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+  # Broker des événements métier (utilisé seulement si assetpilot.events.enabled=true)
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+# Événements métier : désactivés par défaut (mode local et tests), activés dans Docker Compose
+assetpilot:
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    exchange: assetpilot.events
+
 # Port HTTP d'administration (Actuator / healthcheck uniquement)
 server:
   port: ${SERVER_PORT:8084}
@@ -40,6 +53,10 @@ management:
     health:
       probes:
         enabled: true
+  # Une panne de RabbitMQ ne rend pas le service DOWN : les gRPC restent disponibles
+  health:
+    rabbit:
+      enabled: false
   # Histogrammes de latence (quantiles p95/p99 calculés dans Prometheus) pour les appels gRPC
   metrics:
     distribution:
