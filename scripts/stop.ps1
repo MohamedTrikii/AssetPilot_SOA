@@ -6,7 +6,7 @@
 param([switch]$Reset)
 
 $Root = Split-Path -Parent $PSScriptRoot
-$Ports = @(8081, 8082, 8083, 8084, 5173, 9090)
+$Ports = @(8081, 8082, 8083, 8084, 8085, 5173, 9090, 9092)
 $FrontendDir = Join-Path $Root 'frontend'
 
 Write-Host "`n==> Arret des conteneurs Docker" -ForegroundColor Cyan
