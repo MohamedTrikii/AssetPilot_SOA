@@ -1483,7 +1483,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "grading": [
         "BONUS"
       ],
@@ -1493,7 +1493,8 @@
         "Conteneur RabbitMQ dans docker-compose",
         "Événement publié par Maintenance et consommé par Asset",
         "Démontré en soutenance"
-      ]
+      ],
+      "branch": "feature/notification-service"
     },
     {
       "depends_on": [
@@ -2103,7 +2104,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2118,7 +2119,8 @@
         "Base PostgreSQL dédiée, Dockerfile multi-stage, healthcheck et Actuator",
         "Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus",
         "Tests unitaires et d’intégration (Testcontainers)"
-      ]
+      ],
+      "branch": "feature/notification-service"
     },
     {
       "id": "US-067",
@@ -2129,7 +2131,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2143,11 +2145,12 @@
       "title": "Diffuser les événements métier via RabbitMQ (exchange assetpilot.events)",
       "story": "En tant qu'employé ou agent IT, je veux être notifié des événements qui me concernent afin de suivre mes équipements et mes tickets sans actualiser la page.",
       "acceptance": [
-        "Exchange topic assetpilot.events avec les routing keys maintenance.intervention.created, .status-changed, .completed, asset.equipment.assigned et .returned",
+        "Exchange topic assetpilot.events avec les routing keys maintenance.request.created, maintenance.intervention.scheduled, .status-changed, .completed, .cancelled, asset.equipment.assigned et .returned (contrat : docs/events/README.md)",
         "notification-service consomme les événements et crée les notifications des bons destinataires",
         "File d’erreurs (dead-letter queue), messages idempotents (identifiant d’événement) et nouvelles tentatives",
         "Si notification-service est arrêté, les événements restent dans RabbitMQ et sont livrés au redémarrage"
-      ]
+      ],
+      "branch": "feature/notification-service"
     },
     {
       "id": "US-068",

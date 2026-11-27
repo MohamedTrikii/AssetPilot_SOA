@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **74** éléments, **288** points — **28** terminés (106 pts, 37 %)
-- Statuts : ⚪ Backlog (6) · 🔵 À faire (26) · 🟡 En cours (13) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
+- Statuts : ⚪ Backlog (6) · 🔵 À faire (23) · 🟡 En cours (13) · 🟣 En revue (4) · 🔴 Bloquée (0) · 🟢 Terminée (28)
 
 ## Équipe et charge
 
@@ -200,12 +200,12 @@ Composant : Infra / Docker / CI · 15 éléments · 82 pts
 | US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog |  |
 | US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
-| US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-064 | Front-end web React pour la démonstration | User story | Could have | 8 | S5 | Mohamed Triki | 🟡 En cours |  |
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
-| US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
-| US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🟣 En revue |  |
+| US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
@@ -242,11 +242,11 @@ Composant : Infra / Docker / CI · 15 éléments · 82 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
-| US-042 | Publier un événement « intervention terminée » via RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| US-042 | Publier un événement « intervention terminée » via RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟣 En revue |
 | US-064 | Front-end web React pour la démonstration | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟡 En cours |
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
-| US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
-| US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
+| US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟣 En revue |
+| US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟣 En revue |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
@@ -1041,6 +1041,8 @@ _En tant que Asset Service, je veux être notifié de façon asynchrone de la fi
 - [ ] Événement publié par Maintenance et consommé par Asset
 - [ ] Démontré en soutenance
 
+**Réalisation :** branche `feature/notification-service`
+
 </details>
 
 <details><summary><b>US-043</b> — Traçage distribué (Micrometer Tracing + OpenTelemetry)</summary>
@@ -1396,6 +1398,8 @@ _En tant que plateforme AssetPilot, je veux un service dédié aux notifications
 - [ ] Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus
 - [ ] Tests unitaires et d’intégration (Testcontainers)
 
+**Réalisation :** branche `feature/notification-service`
+
 </details>
 
 <details><summary><b>US-067</b> — Diffuser les événements métier via RabbitMQ (exchange assetpilot.events)</summary>
@@ -1406,12 +1410,14 @@ _En tant qu'employé ou agent IT, je veux être notifié des événements qui me
 
 **Critères d’acceptation**
 
-- [ ] Exchange topic assetpilot.events avec les routing keys maintenance.intervention.created, .status-changed, .completed, asset.equipment.assigned et .returned
+- [ ] Exchange topic assetpilot.events avec les routing keys maintenance.request.created, maintenance.intervention.scheduled, .status-changed, .completed, .cancelled, asset.equipment.assigned et .returned (contrat : docs/events/README.md)
 - [ ] notification-service consomme les événements et crée les notifications des bons destinataires
 - [ ] File d’erreurs (dead-letter queue), messages idempotents (identifiant d’événement) et nouvelles tentatives
 - [ ] Si notification-service est arrêté, les événements restent dans RabbitMQ et sont livrés au redémarrage
 
 **Dépend de :** US-042, US-066
+
+**Réalisation :** branche `feature/notification-service`
 
 </details>
 
