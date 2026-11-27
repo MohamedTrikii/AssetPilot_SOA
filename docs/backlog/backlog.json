@@ -123,6 +123,10 @@
       "docs": {
         "label": "Documentation / Livrables",
         "color": "17becf"
+      },
+      "notification": {
+        "label": "Notification Service (gRPC)",
+        "color": "e377c2"
       }
     }
   },
@@ -1476,8 +1480,10 @@
       "points": 8,
       "sprint": "S5",
       "component": "maintenance",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
       "grading": [
         "BONUS"
       ],
@@ -1486,8 +1492,7 @@
       "acceptance": [
         "Conteneur RabbitMQ dans docker-compose",
         "Événement publié par Maintenance et consommé par Asset",
-        "Démontré en soutenance",
-        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+        "Démontré en soutenance"
       ]
     },
     {
@@ -2060,6 +2065,253 @@
         "Les 5 scénarios de démo du prompt sont réalisables depuis l'interface (affectation, conflit 412, panne, suivi SSE, repli de garantie)",
         "ETag / If-Match respecté, erreurs Problem Details affichées clairement",
         "npm run build, npm run lint et npm test passent ; README du front"
+      ]
+    },
+    {
+      "id": "US-065",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "gateway",
+      "points": 8,
+      "depends_on": [],
+      "title": "Comptes employé et service IT : authentification Keycloak avec rôles",
+      "story": "En tant qu'utilisateur, je veux me connecter avec un compte employé ou service IT afin de n'accéder qu'aux fonctions et aux données de mon rôle.",
+      "acceptance": [
+        "Keycloak dans docker-compose avec un realm AssetPilot importé au démarrage",
+        "Rôles EMPLOYEE, IT_AGENT et ADMIN, avec des comptes de démonstration",
+        "La Gateway valide le jeton JWT et transmet l’identité et les rôles aux services",
+        "Le frontend se connecte via OIDC et adapte les menus au rôle",
+        "Sans jeton : 401 ; rôle insuffisant : 403 (Problem Details)"
+      ]
+    },
+    {
+      "id": "US-066",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 8,
+      "depends_on": [],
+      "title": "Nouveau microservice notification-service (gRPC)",
+      "story": "En tant que plateforme AssetPilot, je veux un service dédié aux notifications afin de centraliser leur stockage et leur diffusion en temps réel.",
+      "acceptance": [
+        "Contrat notification.proto : ListNotifications, MarkAsRead, StreamNotifications (streaming serveur)",
+        "Base PostgreSQL dédiée, Dockerfile multi-stage, healthcheck et Actuator",
+        "Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus",
+        "Tests unitaires et d’intégration (Testcontainers)"
+      ]
+    },
+    {
+      "id": "US-067",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 5,
+      "depends_on": [
+        "US-042",
+        "US-066"
+      ],
+      "title": "Diffuser les événements métier via RabbitMQ (exchange assetpilot.events)",
+      "story": "En tant qu'employé ou agent IT, je veux être notifié des événements qui me concernent afin de suivre mes équipements et mes tickets sans actualiser la page.",
+      "acceptance": [
+        "Exchange topic assetpilot.events avec les routing keys maintenance.intervention.created, .status-changed, .completed, asset.equipment.assigned et .returned",
+        "notification-service consomme les événements et crée les notifications des bons destinataires",
+        "File d’erreurs (dead-letter queue), messages idempotents (identifiant d’événement) et nouvelles tentatives",
+        "Si notification-service est arrêté, les événements restent dans RabbitMQ et sont livrés au redémarrage"
+      ]
+    },
+    {
+      "id": "US-068",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 5,
+      "depends_on": [
+        "US-065",
+        "US-067"
+      ],
+      "title": "Notifications en temps réel dans le frontend",
+      "story": "En tant qu'utilisateur connecté, je veux voir mes notifications en temps réel afin de réagir rapidement.",
+      "acceptance": [
+        "Le flux gRPC StreamNotifications est relayé vers le navigateur en SSE via la Gateway",
+        "Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »",
+        "Reconnexion automatique du flux après une coupure"
+      ]
+    },
+    {
+      "id": "US-069",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 8,
+      "depends_on": [
+        "US-065",
+        "US-066"
+      ],
+      "title": "Messagerie employé ↔ service IT attachée aux interventions",
+      "story": "En tant qu'employé, je veux échanger avec le service IT dans le fil de mon intervention afin de suivre et préciser ma demande.",
+      "acceptance": [
+        "RPC SendMessage et ListMessages par intervention dans notification-service",
+        "Seuls le demandeur et les agents IT peuvent lire et écrire dans le fil",
+        "Chaque nouveau message notifie l’autre partie en temps réel",
+        "Fil de discussion visible sur la page détail de l’intervention"
+      ]
+    },
+    {
+      "id": "US-070",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "asset",
+      "points": 5,
+      "depends_on": [
+        "US-065"
+      ],
+      "title": "Portail employé : mes équipements, déclarer une panne, mes tickets",
+      "story": "En tant qu'employé, je veux un espace personnel afin de voir mes équipements, déclarer une panne et suivre mes tickets.",
+      "acceptance": [
+        "Page « Mes équipements » limitée aux affectations de l’employé connecté",
+        "Déclaration de panne depuis un équipement : intervention créée et service IT notifié",
+        "Page « Mes tickets » avec statut et accès au fil de messages"
+      ]
+    },
+    {
+      "id": "US-071",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 3,
+      "depends_on": [
+        "US-067"
+      ],
+      "title": "Escalade automatique des tickets non pris en charge",
+      "story": "En tant que responsable IT, je veux être alerté quand un ticket n'est pas pris en charge à temps afin de respecter les délais de service.",
+      "acceptance": [
+        "Délai configurable ; message différé RabbitMQ (TTL + dead-letter exchange)",
+        "Notification d’escalade envoyée aux agents IT et à l’administrateur",
+        "Aucune escalade si le ticket a changé de statut entre-temps"
+      ]
+    },
+    {
+      "id": "US-072",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "warranty",
+      "points": 3,
+      "depends_on": [
+        "US-067"
+      ],
+      "title": "Alerte d’expiration de garantie et notifications par email",
+      "story": "En tant qu'agent IT, je veux être prévenu avant l'expiration d'une garantie afin de la renouveler à temps.",
+      "acceptance": [
+        "Tâche planifiée qui utilise ListExpiringWarranties et publie warranty.expiring",
+        "Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo",
+        "Préférences de notification par utilisateur (application, email)"
+      ]
+    },
+    {
+      "id": "US-073",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "infra",
+      "points": 3,
+      "depends_on": [
+        "US-067"
+      ],
+      "title": "Supervision de RabbitMQ et démonstration de résilience des notifications",
+      "story": "En tant qu'équipe, je veux superviser la messagerie et démontrer sa résilience afin de la présenter en soutenance.",
+      "acceptance": [
+        "Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files",
+        "Identifiant de corrélation transmis dans les en-têtes des messages",
+        "Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage"
       ]
     }
   ],

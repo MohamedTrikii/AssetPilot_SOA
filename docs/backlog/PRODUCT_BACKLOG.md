@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **65** éléments, **240** points — **28** terminés (106 pts, 44 %)
-- Statuts : ⚪ Backlog (7) · 🔵 À faire (16) · 🟡 En cours (13) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
+- **74** éléments, **288** points — **28** terminés (106 pts, 37 %)
+- Statuts : ⚪ Backlog (6) · 🔵 À faire (26) · 🟡 En cours (13) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 25 | 103 | 18 | 51,8 | 14,3 | **66,1** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 35 | 159 | 18 | 51,8 | 70,3 | **122,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 5 | 5,5 | 37,3 | **42,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 26 | 85 | 11 | 18,3 | 31,8 | **50,1** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 24 | 87 | 13 | 30,3 | 18,8 | **49,1** |
@@ -31,7 +31,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | **Sprint 2 – SOAP, gRPC & appels** | 2026-11-23 → 2026-11-29 | Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels. | 10 | 40 |
 | **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 15 | 48 |
 | **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
-| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 11 | 51 |
+| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 20 | 99 |
 
 ## Couverture de la grille d’évaluation
 
@@ -45,7 +45,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062 | 3/10 | US-030, US-032, US-043, US-045, US-046, US-048, US-055 |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 3/10 | US-025, US-026, US-038, US-039, US-041, US-050, US-061 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 0/10 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043 | 0/5 | US-039, US-040, US-041, US-042, US-043 |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073 | 0/14 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073 |
 
 ## Backlog complet par partie
 
@@ -193,22 +193,31 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 ### EP-11 — Innovation et créativité (en plus du travail minimum)
 
 Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés.  
-Composant : Infra / Docker / CI · 6 éléments · 34 pts
+Composant : Infra / Docker / CI · 15 éléments · 82 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog |  |
 | US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
-| US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | — | ⚪ Backlog |  |
+| US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-064 | Front-end web React pour la démonstration | User story | Could have | 8 | S5 | Mohamed Triki | 🟡 En cours |  |
+| US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
 
 ## Tâches de chaque membre
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-25 éléments (10 individuels, 15 partagés) · 103 pts · 18 terminés
+35 éléments (20 individuels, 15 partagés) · 159 pts · 18 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -233,7 +242,17 @@ Composant : Infra / Docker / CI · 6 éléments · 34 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟣 En revue |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟡 En cours |
+| US-042 | Publier un événement « intervention terminée » via RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-064 | Front-end web React pour la démonstration | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟡 En cours |
+| US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
+| US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
+| US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
+| US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
+| US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
@@ -339,7 +358,6 @@ Composant : Infra / Docker / CI · 6 éléments · 34 pts
 | US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | S4 | 3 |
 | US-040 | Sécuriser la Gateway avec JWT | S5 | 5 |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | S5 | 5 |
-| US-042 | Publier un événement « intervention terminée » via RabbitMQ | S5 | 8 |
 | US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | S5 | 5 |
 
 ## Détail des éléments
@@ -1015,14 +1033,13 @@ _En tant qu'équipe, nous voulons tester la persistance contre une vraie base Po
 
 _En tant que Asset Service, je veux être notifié de façon asynchrone de la fin d'une intervention afin de mettre à jour le statut de l'équipement sans appel synchrone._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** — · **Grille :** BONUS
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
 
 **Critères d’acceptation**
 
 - [ ] Conteneur RabbitMQ dans docker-compose
 - [ ] Événement publié par Maintenance et consommé par Asset
 - [ ] Démontré en soutenance
-- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 </details>
 
@@ -1347,6 +1364,151 @@ _En tant qu'utilisateur du parc, je veux une interface web afin de gérer équip
 - [ ] Les 5 scénarios de démo du prompt sont réalisables depuis l'interface (affectation, conflit 412, panne, suivi SSE, repli de garantie)
 - [ ] ETag / If-Match respecté, erreurs Problem Details affichées clairement
 - [ ] npm run build, npm run lint et npm test passent ; README du front
+
+</details>
+
+<details><summary><b>US-065</b> — Comptes employé et service IT : authentification Keycloak avec rôles</summary>
+
+_En tant qu'utilisateur, je veux me connecter avec un compte employé ou service IT afin de n'accéder qu'aux fonctions et aux données de mon rôle._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Keycloak dans docker-compose avec un realm AssetPilot importé au démarrage
+- [ ] Rôles EMPLOYEE, IT_AGENT et ADMIN, avec des comptes de démonstration
+- [ ] La Gateway valide le jeton JWT et transmet l’identité et les rôles aux services
+- [ ] Le frontend se connecte via OIDC et adapte les menus au rôle
+- [ ] Sans jeton : 401 ; rôle insuffisant : 403 (Problem Details)
+
+</details>
+
+<details><summary><b>US-066</b> — Nouveau microservice notification-service (gRPC)</summary>
+
+_En tant que plateforme AssetPilot, je veux un service dédié aux notifications afin de centraliser leur stockage et leur diffusion en temps réel._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Contrat notification.proto : ListNotifications, MarkAsRead, StreamNotifications (streaming serveur)
+- [ ] Base PostgreSQL dédiée, Dockerfile multi-stage, healthcheck et Actuator
+- [ ] Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus
+- [ ] Tests unitaires et d’intégration (Testcontainers)
+
+</details>
+
+<details><summary><b>US-067</b> — Diffuser les événements métier via RabbitMQ (exchange assetpilot.events)</summary>
+
+_En tant qu'employé ou agent IT, je veux être notifié des événements qui me concernent afin de suivre mes équipements et mes tickets sans actualiser la page._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Exchange topic assetpilot.events avec les routing keys maintenance.intervention.created, .status-changed, .completed, asset.equipment.assigned et .returned
+- [ ] notification-service consomme les événements et crée les notifications des bons destinataires
+- [ ] File d’erreurs (dead-letter queue), messages idempotents (identifiant d’événement) et nouvelles tentatives
+- [ ] Si notification-service est arrêté, les événements restent dans RabbitMQ et sont livrés au redémarrage
+
+**Dépend de :** US-042, US-066
+
+</details>
+
+<details><summary><b>US-068</b> — Notifications en temps réel dans le frontend</summary>
+
+_En tant qu'utilisateur connecté, je veux voir mes notifications en temps réel afin de réagir rapidement._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Le flux gRPC StreamNotifications est relayé vers le navigateur en SSE via la Gateway
+- [ ] Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »
+- [ ] Reconnexion automatique du flux après une coupure
+
+**Dépend de :** US-065, US-067
+
+</details>
+
+<details><summary><b>US-069</b> — Messagerie employé ↔ service IT attachée aux interventions</summary>
+
+_En tant qu'employé, je veux échanger avec le service IT dans le fil de mon intervention afin de suivre et préciser ma demande._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] RPC SendMessage et ListMessages par intervention dans notification-service
+- [ ] Seuls le demandeur et les agents IT peuvent lire et écrire dans le fil
+- [ ] Chaque nouveau message notifie l’autre partie en temps réel
+- [ ] Fil de discussion visible sur la page détail de l’intervention
+
+**Dépend de :** US-065, US-066
+
+</details>
+
+<details><summary><b>US-070</b> — Portail employé : mes équipements, déclarer une panne, mes tickets</summary>
+
+_En tant qu'employé, je veux un espace personnel afin de voir mes équipements, déclarer une panne et suivre mes tickets._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Page « Mes équipements » limitée aux affectations de l’employé connecté
+- [ ] Déclaration de panne depuis un équipement : intervention créée et service IT notifié
+- [ ] Page « Mes tickets » avec statut et accès au fil de messages
+
+**Dépend de :** US-065
+
+</details>
+
+<details><summary><b>US-071</b> — Escalade automatique des tickets non pris en charge</summary>
+
+_En tant que responsable IT, je veux être alerté quand un ticket n'est pas pris en charge à temps afin de respecter les délais de service._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Délai configurable ; message différé RabbitMQ (TTL + dead-letter exchange)
+- [ ] Notification d’escalade envoyée aux agents IT et à l’administrateur
+- [ ] Aucune escalade si le ticket a changé de statut entre-temps
+
+**Dépend de :** US-067
+
+</details>
+
+<details><summary><b>US-072</b> — Alerte d’expiration de garantie et notifications par email</summary>
+
+_En tant qu'agent IT, je veux être prévenu avant l'expiration d'une garantie afin de la renouveler à temps._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Tâche planifiée qui utilise ListExpiringWarranties et publie warranty.expiring
+- [ ] Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo
+- [ ] Préférences de notification par utilisateur (application, email)
+
+**Dépend de :** US-067
+
+</details>
+
+<details><summary><b>US-073</b> — Supervision de RabbitMQ et démonstration de résilience des notifications</summary>
+
+_En tant qu'équipe, je veux superviser la messagerie et démontrer sa résilience afin de la présenter en soutenance._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
+
+**Critères d’acceptation**
+
+- [ ] Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files
+- [ ] Identifiant de corrélation transmis dans les en-têtes des messages
+- [ ] Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage
+
+**Dépend de :** US-067
 
 </details>
 
