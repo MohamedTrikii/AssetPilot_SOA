@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **65** éléments, **240** points — **28** terminés (106 pts, 44 %)
-- Statuts : ⚪ Backlog (7) · 🔵 À faire (22) · 🟡 En cours (7) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
+- Statuts : ⚪ Backlog (7) · 🔵 À faire (16) · 🟡 En cours (13) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (28)
 
 ## Équipe et charge
 
