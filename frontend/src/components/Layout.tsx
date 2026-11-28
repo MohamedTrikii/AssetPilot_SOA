@@ -21,6 +21,8 @@ import { Suspense, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { logout, type AuthUser } from '../lib/auth'
 import { mainRoleLabel, useCurrentUser } from '../lib/useAuth'
+import { NotificationBell } from '../features/notifications/NotificationBell'
+import { useNotificationStream } from '../features/notifications/useNotificationStream'
 import { visibleNavigation } from './navigation'
 
 const DRAWER_WIDTH = 240
@@ -52,13 +54,16 @@ export function Layout() {
   const desktop = useMediaQuery(theme.breakpoints.up('md'))
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  // Un seul flux temps réel pour toute l'application
+  useNotificationStream()
 
   const drawer = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Toolbar>
-        <Typography variant="h6" component="div" sx={{ fontWeight: 800, color: 'primary.main' }}>
+        <Typography variant="h6" component="div" sx={{ fontWeight: 800, color: 'primary.main', flexGrow: 1 }}>
           AssetPilot
         </Typography>
+        {desktop && <NotificationBell />}
       </Toolbar>
       <Divider />
       <List component="nav" aria-label="Navigation principale" sx={{ px: 1 }}>
@@ -108,9 +113,10 @@ export function Layout() {
             <IconButton edge="start" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu" sx={{ mr: 1 }}>
               <MenuIcon />
             </IconButton>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main', flexGrow: 1 }}>
               AssetPilot
             </Typography>
+            <NotificationBell />
           </Toolbar>
         </AppBar>
       )}

@@ -65,6 +65,7 @@ Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en 
 2. **Asset → Maintenance (gRPC `CreateMaintenanceRequest`)**, puis `ScheduleIntervention` si `scheduledAt` est fourni. Deadline de 3 s par appel.
 3. L'équipement passe à `IN_MAINTENANCE` ; il redevient `ASSIGNED`/`AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`. Cette fin de maintenance arrive aussi par l'événement RabbitMQ `maintenance.intervention.completed` / `cancelled` : elle est donc prise en compte même si l'intervention est clôturée directement sur le Maintenance Service.
 4. Chaque étape publie un événement : le service IT et l'employé qui détient l'équipement sont notifiés (Notification Service).
+5. Dans le front-end, la cloche affiche les notifications de l'utilisateur connecté, en temps réel. L'Asset Service les relaie depuis le Notification Service : `GET /api/v1/notifications`, `GET /api/v1/notifications/unread-count`, `PATCH /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all`, et le flux SSE `GET /api/v1/notifications/stream`. La boîte est déduite du compte : service IT pour `IT_AGENT` / `ADMIN`, `employee:<id>` pour un employé. Sans sécurité, c'est celle du service IT.
 
 ### Résilience (Resilience4j)
 
@@ -131,6 +132,9 @@ Les comptes employé et service IT sont gérés par **Keycloak** (realm `assetpi
 | `sarra.bensalah` | `sarra` | `EMPLOYEE` | employée n° 2 |
 | `it.agent` | `it` | `IT_AGENT` | service IT |
 | `admin` | `admin` | `ADMIN`, `IT_AGENT` | console Keycloak : http://localhost:8180 (`admin` / `admin`) |
+| `mohamed.triki`, `omar.ezzeddine`, `ibrahim.benabdallah`, `yessine.koubaa` | prénom en minuscules (ex. `mohamed`) | `ADMIN`, `IT_AGENT` | comptes de l'équipe |
+
+Ces mots de passe sont des valeurs de développement : à changer (console Keycloak) avant toute démonstration publique.
 
 Droits appliqués par la Gateway (seul point d'entrée) :
 
