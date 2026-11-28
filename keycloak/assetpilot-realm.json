@@ -10,13 +10,25 @@
   "accessTokenLifespan": 900,
   "ssoSessionIdleTimeout": 3600,
   "internationalizationEnabled": true,
-  "supportedLocales": ["fr", "en"],
+  "supportedLocales": [
+    "fr",
+    "en"
+  ],
   "defaultLocale": "fr",
   "roles": {
     "realm": [
-      { "name": "EMPLOYEE", "description": "Employé : consulte le parc et déclare des pannes" },
-      { "name": "IT_AGENT", "description": "Agent du service IT : gère équipements, affectations et interventions" },
-      { "name": "ADMIN", "description": "Administrateur : tous les droits, dont les suppressions" }
+      {
+        "name": "EMPLOYEE",
+        "description": "Employé : consulte le parc et déclare des pannes"
+      },
+      {
+        "name": "IT_AGENT",
+        "description": "Agent du service IT : gère équipements, affectations et interventions"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrateur : tous les droits, dont les suppressions"
+      }
     ]
   },
   "clients": [
@@ -30,8 +42,16 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["http://localhost:5173/*", "http://localhost:3000/*", "http://localhost:4200/*"],
-      "webOrigins": ["http://localhost:5173", "http://localhost:3000", "http://localhost:4200"],
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*",
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://localhost:4200"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:5173/*##http://localhost:3000/*##http://localhost:4200/*"
@@ -63,9 +83,21 @@
       "lastName": "Gharbi",
       "enabled": true,
       "emailVerified": true,
-      "attributes": { "employee_id": ["1"] },
-      "credentials": [{ "type": "password", "value": "amine", "temporary": false }],
-      "realmRoles": ["EMPLOYEE"]
+      "attributes": {
+        "employee_id": [
+          "1"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "amine",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "EMPLOYEE"
+      ]
     },
     {
       "username": "sarra.bensalah",
@@ -74,9 +106,21 @@
       "lastName": "Ben Salah",
       "enabled": true,
       "emailVerified": true,
-      "attributes": { "employee_id": ["2"] },
-      "credentials": [{ "type": "password", "value": "sarra", "temporary": false }],
-      "realmRoles": ["EMPLOYEE"]
+      "attributes": {
+        "employee_id": [
+          "2"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "sarra",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "EMPLOYEE"
+      ]
     },
     {
       "username": "it.agent",
@@ -85,8 +129,16 @@
       "lastName": "IT",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "it", "temporary": false }],
-      "realmRoles": ["IT_AGENT"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "it",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "IT_AGENT"
+      ]
     },
     {
       "username": "admin",
@@ -95,8 +147,93 @@
       "lastName": "AssetPilot",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
-      "realmRoles": ["ADMIN", "IT_AGENT"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "mohamed.triki",
+      "email": "mohamed.triki@assetpilot.tn",
+      "firstName": "Mohamed",
+      "lastName": "Triki",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "mohamed",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "omar.ezzeddine",
+      "email": "omar.ezzeddine@assetpilot.tn",
+      "firstName": "Omar",
+      "lastName": "Ezzeddine",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "omar",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "ibrahim.benabdallah",
+      "email": "ibrahim.benabdallah@assetpilot.tn",
+      "firstName": "Ibrahim",
+      "lastName": "Ben Abdallah",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ibrahim",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "yessine.koubaa",
+      "email": "yessine.koubaa@assetpilot.tn",
+      "firstName": "Yessine",
+      "lastName": "Koubaa",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "yessine",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
     }
   ],
   "components": {
