@@ -1170,7 +1170,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [
         "B15"
       ],
@@ -1414,7 +1414,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "grading": [
         "BONUS",
         "C7"
@@ -1523,7 +1523,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "grading": [
         "BONUS",
         "C6"
@@ -2383,7 +2383,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "depends_on": [
         "US-066"
@@ -2398,7 +2398,8 @@
         "Table outbox (Flyway) écrite dans la transaction métier (Asset et Maintenance)",
         "Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ",
         "Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu"
-      ]
+      ],
+      "branch": "feature/transactional-outbox"
     }
   ],
   "grading": [
