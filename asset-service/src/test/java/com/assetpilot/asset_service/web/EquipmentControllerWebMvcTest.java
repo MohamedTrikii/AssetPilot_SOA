@@ -3,10 +3,16 @@ package com.assetpilot.asset_service.web;
 import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.domain.EquipmentType;
+import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.Recommendation;
+import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.Reason;
+import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.ReasonCode;
+import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.RecommendationsResponse;
+import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.RecommendedEquipment;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
 import com.assetpilot.asset_service.exception.EquipmentPreconditionException;
 import com.assetpilot.asset_service.exception.ResourceNotFoundException;
+import com.assetpilot.asset_service.service.EquipmentRecommendationService;
 import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
@@ -18,11 +24,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -64,6 +72,9 @@ class EquipmentControllerWebMvcTest {
     @MockBean
     private MaintenanceOrchestrationService orchestrationService;
 
+    @MockBean
+    private EquipmentRecommendationService recommendationService;
+
     @Test
     void listReturnsJsonWithoutCollectionEtagAndGetReturnsEquipmentEtag() throws Exception {
         Equipment listed = equipment(EQUIPMENT_ID, VERSION);
@@ -84,6 +95,66 @@ class EquipmentControllerWebMvcTest {
                 .andExpect(jsonPath("$.id").value(EQUIPMENT_ID))
                 .andExpect(jsonPath("$.name").value("Laptop Dell"))
                 .andExpect(header().string(HttpHeaders.ETAG, ETAG));
+    }
+
+    @Test
+    void recommendationReturnsRankReasonsAndRequestedLimit() throws Exception {
+        RecommendationsResponse response = new RecommendationsResponse(EquipmentType.LAPTOP, 5, List.of(
+                new Recommendation(1,
+                        new RecommendedEquipment(EQUIPMENT_ID, "AST-042", "Laptop Dell", EquipmentType.LAPTOP,
+                                "Dell", "Latitude", LocalDate.of(2022, 8, 15), EquipmentStatus.AVAILABLE),
+                        List.of(new Reason(ReasonCode.TYPE_MATCH, "Type correspondant."),
+                                new Reason(ReasonCode.AVAILABLE, "Disponible lors de la consultation."),
+                                new Reason(ReasonCode.PURCHASE_DATE_KNOWN, "Date connue.")))));
+        when(recommendationService.recommend(EquipmentType.LAPTOP, 5)).thenReturn(response);
+
+        mvc.perform(get("/api/v1/equipments/recommendations").param("type", "LAPTOP").param("limit", "5"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.requestedType").value("LAPTOP"))
+                .andExpect(jsonPath("$.limit").value(5))
+                .andExpect(jsonPath("$.recommendations[0].rank").value(1))
+                .andExpect(jsonPath("$.recommendations[0].equipment.purchaseDate").value("2022-08-15"))
+                .andExpect(jsonPath("$.recommendations[0].reasons[0].code").value("TYPE_MATCH"));
+
+        verify(recommendationService).recommend(EquipmentType.LAPTOP, 5);
+        verify(equipmentService, never()).findById(any(Long.class));
+    }
+
+    @Test
+    void recommendationReturnsAnEmptyListWhenThereAreNoCandidates() throws Exception {
+        when(recommendationService.recommend(EquipmentType.LAPTOP, 10))
+                .thenReturn(new RecommendationsResponse(EquipmentType.LAPTOP, 10, List.of()));
+
+        mvc.perform(get("/api/v1/equipments/recommendations").param("type", "LAPTOP"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.limit").value(10))
+                .andExpect(jsonPath("$.recommendations").isEmpty());
+
+        verify(recommendationService).recommend(EquipmentType.LAPTOP, 10);
+    }
+
+    @Test
+    void recommendationRejectsMissingOrInvalidParameters() throws Exception {
+        mvc.perform(get("/api/v1/equipments/recommendations"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        mvc.perform(get("/api/v1/equipments/recommendations").param("type", "UNKNOWN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Paramètre invalide"));
+
+        mvc.perform(get("/api/v1/equipments/recommendations").param("type", "LAPTOP").param("limit", "many"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Paramètre invalide"));
+
+        mvc.perform(get("/api/v1/equipments/recommendations").param("type", "LAPTOP").param("limit", "0"))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/api/v1/equipments/recommendations").param("type", "LAPTOP").param("limit", "51"))
+                .andExpect(status().isBadRequest());
+
+        verify(recommendationService, never()).recommend(any(), anyInt());
     }
 
     @Test
