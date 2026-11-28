@@ -11,7 +11,10 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { login } from '../lib/auth'
 
-/** Comptes du realm de démonstration (keycloak/assetpilot-realm.json) */
+/**
+ * Comptes de démonstration par rôle du realm (keycloak/assetpilot-realm.json). Les comptes de
+ * l'équipe (prenom.nom, administrateurs) n'y figurent pas : voir le README.
+ */
 const DEMO_ACCOUNTS = [
   { username: 'amine.gharbi', password: 'amine', role: 'Employé (employé n° 1)' },
   { username: 'sarra.bensalah', password: 'sarra', role: 'Employée (employée n° 2)' },
