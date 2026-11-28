@@ -63,12 +63,22 @@ class AssetRestApiTest {
             """;
 
     private long createEquipment(String tag, String serial) throws Exception {
+        return createEquipment(tag, serial, "LAPTOP", "2025-01-10", null);
+    }
+
+    private long createEquipment(String tag, String serial, String type, String purchaseDate, String status)
+            throws Exception {
+        String purchaseDateField = purchaseDate == null ? "" : ",\"purchaseDate\":\"" + purchaseDate + "\"";
+        String statusField = status == null ? "" : ",\"status\":\"" + status + "\"";
+        String request = """
+                {"assetTag":"%s","name":"Equipment test","type":"%s","brand":"Test","model":"Model",
+                 "serialNumber":"%s"%s%s}
+                """.formatted(tag, type, serial, purchaseDateField, statusField);
         MvcResult created = mvc.perform(post("/api/v1/equipments").contentType(MediaType.APPLICATION_JSON)
-                        .content(LAPTOP.formatted(tag, serial)))
+                        .content(request))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(header().exists(HttpHeaders.ETAG))
-                .andExpect(jsonPath("$.status").value("AVAILABLE"))
                 .andReturn();
         String body = created.getResponse().getContentAsString();
         long id = Long.parseLong(body.replaceAll(".*\"id\":(\\d+).*", "$1"));
@@ -147,6 +157,58 @@ class AssetRestApiTest {
         mvc.perform(get("/api/v1/equipments/{id}", id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    @DisplayName("Recommandations : filtre et classement bornés en base, dates inconnues en dernier, sans écriture")
+    void equipmentRecommendationsAreOrderedAndReadOnly() throws Exception {
+        long assignedOldest = createEquipment("REC-ASSIGNED", "SN-REC-ASSIGNED", "NETWORK", "2020-01-01", null);
+        long oldest = createEquipment("REC-OLD", "SN-REC-OLD", "NETWORK", "2021-01-01", null);
+        long tieFirstById = createEquipment("REC-TIE-Z", "SN-REC-TIE-Z", "NETWORK", "2022-01-01", null);
+        long tieSecondById = createEquipment("REC-TIE-A", "SN-REC-TIE-A", "NETWORK", "2022-01-01", null);
+        long newest = createEquipment("REC-NEW", "SN-REC-NEW", "NETWORK", "2023-01-01", null);
+        long unknownDate = createEquipment("REC-UNKNOWN", "SN-REC-UNKNOWN", "NETWORK", null, null);
+        createEquipment("REC-DESKTOP", "SN-REC-DESKTOP", "DESKTOP", "2019-01-01", null);
+        createEquipment("REC-RETIRED", "SN-REC-RETIRED", "NETWORK", "2018-01-01", "RETIRED");
+        long employeeId = createEmployee("recommendations@example.test");
+        createAssignment(assignedOldest, employeeId, "2026-11-20", "Already assigned");
+        String oldestEtag = mvc.perform(get("/api/v1/equipments/{id}", oldest))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+        int assignmentCountBefore = objectMapper.readTree(mvc.perform(get("/api/v1/assignments"))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsByteArray())
+                .size();
+
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        mvc.perform(get("/api/v1/equipments/recommendations")
+                        .param("type", "NETWORK")
+                        .param("limit", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.requestedType").value("NETWORK"))
+                .andExpect(jsonPath("$.limit").value(5))
+                .andExpect(jsonPath("$.recommendations", hasSize(5)))
+                .andExpect(jsonPath("$.recommendations[0].rank").value(1))
+                .andExpect(jsonPath("$.recommendations[0].equipment.id").value(oldest))
+                .andExpect(jsonPath("$.recommendations[1].equipment.id").value(tieFirstById))
+                .andExpect(jsonPath("$.recommendations[2].equipment.id").value(tieSecondById))
+                .andExpect(jsonPath("$.recommendations[3].equipment.id").value(newest))
+                .andExpect(jsonPath("$.recommendations[4].equipment.id").value(unknownDate))
+                .andExpect(jsonPath("$.recommendations[4].equipment.purchaseDate").value(nullValue()))
+                .andExpect(jsonPath("$.recommendations[4].reasons[2].code").value("PURCHASE_DATE_UNKNOWN"));
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
+
+        mvc.perform(get("/api/v1/equipments/{id}", oldest))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("AVAILABLE"))
+                .andExpect(header().string(HttpHeaders.ETAG, oldestEtag));
+        mvc.perform(get("/api/v1/equipments/{id}", assignedOldest))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ASSIGNED"));
+        mvc.perform(get("/api/v1/assignments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(assignmentCountBefore)));
     }
 
     @Test
@@ -386,6 +448,28 @@ class AssetRestApiTest {
         assertThat(emptyHistoryExample.size()).isZero();
         assertThat(operation(document, "/api/v1/assignments/{id}", "delete")
                 .path("description").asText()).contains("plus consultable");
+
+        JsonNode recommendationOperation = operation(document, "/api/v1/equipments/recommendations", "get");
+        assertThat(recommendationOperation.path("description").asText())
+                .contains("AVAILABLE", "rotation", "dates absentes", "ne mesure");
+        assertJsonResponse(document, "/api/v1/equipments/recommendations", "get", "200",
+                "EquipmentRecommendationsResponse");
+        assertProblemResponse(document, "/api/v1/equipments/recommendations", "get", "400");
+        JsonNode recommendationParameters = recommendationOperation.path("parameters");
+        JsonNode typeParameter = null;
+        JsonNode limitParameter = null;
+        for (JsonNode parameter : recommendationParameters) {
+            if ("type".equals(parameter.path("name").asText())) {
+                typeParameter = parameter;
+            } else if ("limit".equals(parameter.path("name").asText())) {
+                limitParameter = parameter;
+            }
+        }
+        assertThat(typeParameter).isNotNull();
+        assertThat(typeParameter.path("required").asBoolean()).isTrue();
+        assertThat(limitParameter).isNotNull();
+        assertThat(limitParameter.path("schema").path("minimum").asInt()).isEqualTo(1);
+        assertThat(limitParameter.path("schema").path("maximum").asInt()).isEqualTo(50);
 
         assertJsonResponse(document, "/api/v1/equipments", "post", "201", "EquipmentResponse");
         assertHeader(document, "/api/v1/equipments", "post", "201", "Location");
