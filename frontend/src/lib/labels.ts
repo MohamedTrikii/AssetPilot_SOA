@@ -21,10 +21,10 @@ export const EQUIPMENT_TYPE_LABELS: Record<EquipmentType, string> = {
   DESKTOP: 'Ordinateur fixe',
   MONITOR: 'Écran',
   PRINTER: 'Imprimante',
-  SERVER: 'Serveur',
+  SERVER: 'Serveur physique',
   PHONE: 'Téléphone',
   TABLET: 'Tablette',
-  NETWORK: 'Réseau',
+  NETWORK: 'Materiel réseau',
   OTHER: 'Autre',
 }
 

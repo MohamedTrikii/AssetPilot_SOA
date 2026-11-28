@@ -47,6 +47,40 @@ export interface EquipmentResponse {
   status: EquipmentStatus
 }
 
+export type EquipmentRecommendationReasonCode =
+  | 'TYPE_MATCH'
+  | 'AVAILABLE'
+  | 'PURCHASE_DATE_KNOWN'
+  | 'PURCHASE_DATE_UNKNOWN'
+
+export interface EquipmentRecommendationReason {
+  code: EquipmentRecommendationReasonCode
+  detail: string
+}
+
+export interface RecommendedEquipment {
+  id: number
+  assetTag: string
+  name: string
+  type: EquipmentType
+  brand: string | null
+  model: string | null
+  purchaseDate: string | null
+  status: EquipmentStatus
+}
+
+export interface EquipmentRecommendation {
+  rank: number
+  equipment: RecommendedEquipment
+  reasons: EquipmentRecommendationReason[]
+}
+
+export interface EquipmentRecommendationsResponse {
+  requestedType: EquipmentType
+  limit: number
+  recommendations: EquipmentRecommendation[]
+}
+
 /** Un équipement et l'ETag de la version lue : nécessaire pour PUT / DELETE (If-Match). */
 export interface Versioned<T> {
   data: T
