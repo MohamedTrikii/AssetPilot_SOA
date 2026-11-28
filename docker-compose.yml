@@ -223,6 +223,7 @@ services:
       H2_CONSOLE_ENABLED: "false"
       WARRANTY_SERVICE_URL: http://warranty-service:8082/ws
       MAINTENANCE_GRPC_ADDRESS: static://maintenance-service:9090
+      NOTIFICATION_GRPC_ADDRESS: static://notification-service:9092
       GATEWAY_PUBLIC_URL: http://localhost:8083
       ASSET_SERVICE_PUBLIC_URL: http://localhost:8081
       EVENTS_ENABLED: "true"
