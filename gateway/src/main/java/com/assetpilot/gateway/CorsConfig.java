@@ -28,7 +28,7 @@ public class CorsConfig {
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         // ETag lisible par le front-end : il le renvoie dans If-Match sur PUT / DELETE d'un équipement
-        config.setExposedHeaders(List.of("Location", "ETag"));
+        config.setExposedHeaders(List.of("Location", "ETag", TraceIdResponseFilter.HEADER));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 

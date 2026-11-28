@@ -27,6 +27,9 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # Traçage (US-043) : le contexte de trace suit aussi les messages RabbitMQ
+    template:
+      observation-enabled: true
 
 # Événements métier : désactivés par défaut (mode local et tests), activés dans Docker Compose
 assetpilot:
@@ -45,6 +48,10 @@ grpc:
     reflection-service-enabled: true
 
 management:
+  # Traçage distribué (US-043) : export OTLP actif seulement si MANAGEMENT_OTLP_TRACING_ENDPOINT est défini
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}
   endpoints:
     web:
       exposure:
