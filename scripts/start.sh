@@ -49,6 +49,7 @@ summary() {
   WSDL          http://localhost:8083/ws/warranties.wsdl
   gRPC          localhost:9090 (Maintenance) / localhost:9092 (Notification)
   RabbitMQ      http://localhost:15672 (mode docker)
+  Keycloak      http://localhost:8180 (mode docker ; SECURITY_ENABLED=true pour exiger la connexion)
   Postman       postman/AssetPilot.postman_collection.json
 =====================================================================
 EOF
