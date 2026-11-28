@@ -50,6 +50,35 @@ export interface ApiResponse<T> {
   etag: string | null
 }
 
+/** Fournit le jeton d'accès courant (null si la sécurité est désactivée ou l'utilisateur déconnecté). */
+type AccessTokenProvider = () => string | null
+
+let accessTokenProvider: AccessTokenProvider | null = null
+let unauthorizedHandler: (() => void) | null = null
+
+/** Branché par lib/auth quand la sécurité de la Gateway est activée. */
+export function setAccessTokenProvider(provider: AccessTokenProvider | null): void {
+  accessTokenProvider = provider
+}
+
+/** Appelé sur une réponse 401 (session expirée) : relance la connexion. */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler
+}
+
+function accessToken(): string | null {
+  return accessTokenProvider ? accessTokenProvider() : null
+}
+
+/**
+ * URL d'un flux SSE. L'EventSource du navigateur ne peut pas envoyer d'en-tête Authorization :
+ * le jeton passe dans le paramètre access_token, que la Gateway n'accepte que sur les flux.
+ */
+export function buildStreamUrl(path: string): string {
+  const token = accessToken()
+  return buildUrl(path, token ? { access_token: token } : undefined)
+}
+
 export function buildUrl(path: string, query?: RequestOptions['query']): string {
   const url = new URL(API_URL + path)
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -75,6 +104,8 @@ export async function requestWithMeta<T>(path: string, options: RequestOptions =
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   if (options.ifMatch !== undefined) headers['If-Match'] = options.ifMatch
+  const token = accessToken()
+  if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response
   try {
@@ -93,6 +124,7 @@ export async function requestWithMeta<T>(path: string, options: RequestOptions =
     })
   }
 
+  if (response.status === 401) unauthorizedHandler?.()
   if (!response.ok) throw new ApiError(await readProblem(response))
 
   const etag = response.headers.get('ETag')

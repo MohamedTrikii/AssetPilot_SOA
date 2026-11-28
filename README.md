@@ -121,6 +121,40 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
+### Authentification (Keycloak)
+
+Les comptes employé et service IT sont gérés par **Keycloak** (realm `assetpilot`, importé au démarrage depuis [`keycloak/assetpilot-realm.json`](keycloak/assetpilot-realm.json)). La sécurité est **désactivée par défaut** : Postman, Newman et les scripts de démonstration fonctionnent sans jeton. Pour l'activer, mettre `SECURITY_ENABLED=true` dans `.env`, puis `docker compose up -d gateway`. Le front-end lit `GET /auth/config` sur la Gateway et affiche alors l'écran de connexion (OIDC, *authorization code* + PKCE).
+
+| Compte | Mot de passe | Rôle | Remarque |
+|---|---|---|---|
+| `amine.gharbi` | `amine` | `EMPLOYEE` | employé n° 1 de l'Asset Service (claim `employee_id`) |
+| `sarra.bensalah` | `sarra` | `EMPLOYEE` | employée n° 2 |
+| `it.agent` | `it` | `IT_AGENT` | service IT |
+| `admin` | `admin` | `ADMIN`, `IT_AGENT` | console Keycloak : http://localhost:8180 (`admin` / `admin`) |
+
+Droits appliqués par la Gateway (seul point d'entrée) :
+
+| Requête | Accès |
+|---|---|
+| `/actuator/health`, `/actuator/prometheus`, documentation OpenAPI, `/auth/config` | public |
+| `GET /api/v1/**`, déclarer une panne (`POST /api/v1/equipments/{id}/maintenance-requests`) | tout compte connecté |
+| autres écritures `/api/v1/**`, SOAP `/ws/**` | `IT_AGENT`, `ADMIN` |
+| `DELETE /api/v1/**`, autres endpoints Actuator | `ADMIN` |
+
+- Sans jeton (ou jeton expiré, mal signé, d'un autre émetteur ou d'un autre client) : `401` ; rôle insuffisant : `403`. Les deux sont au format Problem Details.
+- La Gateway transmet l'identité aux services dans `X-User-Id`, `X-User-Name`, `X-User-Roles` et `X-Employee-Id`. Ces en-têtes sont toujours **retirés de la requête du client**, sécurité activée ou non : un client ne peut pas se faire passer pour un autre.
+- Flux SSE : l'`EventSource` du navigateur ne peut pas envoyer d'en-tête, le jeton y passe donc en paramètre `access_token`. La Gateway ne l'accepte que sur les URL `…-stream`.
+- Menu du front-end : un employé ne voit ni la liste des employés ni les affectations.
+
+Obtenir un jeton en ligne de commande (tests, Postman) :
+
+```bash
+curl -s -d grant_type=password -d client_id=assetpilot-frontend \
+  -d username=it.agent -d password=it \
+  http://localhost:8180/realms/assetpilot/protocol/openid-connect/token
+# puis : curl -H "Authorization: Bearer <access_token>" http://localhost:8083/api/v1/equipments
+```
+
 ## Lancement
 
 ### Tests API automatisés (Newman)
@@ -199,6 +233,7 @@ mvn verify   # dans chaque dossier de service
 | Maintenance Service gRPC | localhost:9090 (réflexion activée) |
 | Notification Service gRPC | localhost:9092 (réflexion activée) |
 | RabbitMQ (Docker) | localhost:5672 (AMQP), http://localhost:15672 (console, `guest` / `guest`) |
+| Keycloak (Docker) | http://localhost:8180 (console `admin` / `admin`, realm `assetpilot`) |
 | Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084, 8085 |
 | Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
 | Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |

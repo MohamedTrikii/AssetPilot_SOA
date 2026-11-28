@@ -30,10 +30,18 @@ spring:
               predicates:
                 - Path=/ws/**
 
-# Origines autorisées pour le front-end (séparées par des virgules)
 assetpilot:
+  # Origines autorisées pour le front-end (séparées par des virgules)
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200,http://localhost:5173}
+  # Authentification Keycloak (US-065) : désactivée par défaut, SECURITY_ENABLED=true pour l'activer
+  security:
+    enabled: ${SECURITY_ENABLED:false}
+    # Émetteur attendu (claim iss) : URL publique du realm, telle que la voit le navigateur
+    issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/assetpilot}
+    # Clés de signature lues par la Gateway (en Docker : http://keycloak:8180/...)
+    jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/assetpilot/protocol/openid-connect/certs}
+    client-id: ${KEYCLOAK_CLIENT_ID:assetpilot-frontend}
 
 management:
   endpoints:
