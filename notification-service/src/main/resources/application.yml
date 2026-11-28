@@ -25,8 +25,12 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # Traçage (US-043) : le contexte de trace suit aussi les messages RabbitMQ
+    template:
+      observation-enabled: true
     listener:
       simple:
+        observation-enabled: true
         # 3 tentatives (1 s puis 2 s), puis rejet sans remise en file : le message part dans la DLQ
         retry:
           enabled: true
@@ -59,6 +63,10 @@ grpc:
     reflection-service-enabled: true
 
 management:
+  # Traçage distribué (US-043) : export OTLP actif seulement si MANAGEMENT_OTLP_TRACING_ENDPOINT est défini
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}
   endpoints:
     web:
       exposure:
