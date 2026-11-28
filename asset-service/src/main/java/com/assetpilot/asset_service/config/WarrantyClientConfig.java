@@ -1,9 +1,14 @@
 package com.assetpilot.asset_service.config;
 
+import com.assetpilot.asset_service.client.TracingSoapClientInterceptor;
+import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.propagation.Propagator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.ws.client.core.WebServiceTemplate;
+import org.springframework.ws.client.support.interceptor.ClientInterceptor;
 import org.springframework.ws.transport.http.HttpUrlConnectionMessageSender;
 
 /**
@@ -24,9 +29,17 @@ public class WarrantyClientConfig {
 
     @Bean
     public WebServiceTemplate warrantyWebServiceTemplate(Jaxb2Marshaller warrantyMarshaller,
-                                                         WarrantyClientProperties properties) {
+                                                         WarrantyClientProperties properties,
+                                                         ObjectProvider<Tracer> tracer,
+                                                         ObjectProvider<Propagator> propagator) {
         WebServiceTemplate template = new WebServiceTemplate(warrantyMarshaller);
         template.setDefaultUri(properties.url());
+        // Traçage distribué (US-043), seulement si Micrometer Tracing est configuré
+        Tracer t = tracer.getIfAvailable();
+        Propagator p = propagator.getIfAvailable();
+        if (t != null && p != null) {
+            template.setInterceptors(new ClientInterceptor[] {new TracingSoapClientInterceptor(t, p)});
+        }
 
         HttpUrlConnectionMessageSender sender = new HttpUrlConnectionMessageSender();
         sender.setConnectionTimeout(properties.connectTimeout());

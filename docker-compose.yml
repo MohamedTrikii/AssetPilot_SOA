@@ -140,6 +140,8 @@ services:
     build: ./warranty-service
     container_name: assetpilot-warranty
     environment:
+      # Traçage distribué (US-043) : spans envoyés à Jaeger en OTLP
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
       SERVER_PORT: 8082
       WARRANTY_DB_URL: jdbc:postgresql://warranty-db:5432/warrantydb
       WARRANTY_DB_USERNAME: ${WARRANTY_DB_USERNAME:-warranty}
@@ -160,6 +162,8 @@ services:
     build: ./maintenance-service
     container_name: assetpilot-maintenance
     environment:
+      # Traçage distribué (US-043) : spans envoyés à Jaeger en OTLP
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
       SERVER_PORT: 8084
       GRPC_PORT: 9090
       MAINTENANCE_DB_URL: jdbc:postgresql://maintenance-db:5432/maintenancedb
@@ -188,6 +192,8 @@ services:
     build: ./notification-service
     container_name: assetpilot-notification
     environment:
+      # Traçage distribué (US-043) : spans envoyés à Jaeger en OTLP
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
       SERVER_PORT: 8085
       GRPC_PORT: 9092
       NOTIFICATION_DB_URL: jdbc:postgresql://notification-db:5432/notificationdb
@@ -216,6 +222,8 @@ services:
     build: ./asset-service
     container_name: assetpilot-asset
     environment:
+      # Traçage distribué (US-043) : spans envoyés à Jaeger en OTLP
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
       SERVER_PORT: 8081
       ASSET_DB_URL: jdbc:postgresql://asset-db:5432/assetdb
       ASSET_DB_USERNAME: ${ASSET_DB_USERNAME:-asset}
@@ -254,6 +262,9 @@ services:
     build: ./gateway
     container_name: assetpilot-gateway
     environment:
+      # Traçage distribué (US-043) : spans envoyés à Jaeger en OTLP
+      TRACING_EXPORT_ENABLED: "true"
+      OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
       SERVER_PORT: 8083
       ASSET_SERVICE_URL: http://asset-service:8081
       WARRANTY_SERVICE_URL: http://warranty-service:8082
@@ -320,6 +331,18 @@ services:
       <<: *healthcheck
       start_period: 10s
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+    restart: unless-stopped
+
+  # Traçage distribué (US-043) : réception OTLP et interface de recherche des traces
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: assetpilot-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # interface Jaeger
+      - "4318:4318"     # OTLP HTTP (services lancés hors Docker)
+    networks: [assetpilot-net, monitoring-net]
     restart: unless-stopped
 
   grafana:

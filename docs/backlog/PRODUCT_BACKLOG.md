@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **76** éléments, **296** points — **49** terminés (193 pts, 65 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (18) · 🟡 En cours (5) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (49)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (16) · 🟡 En cours (5) · 🟣 En revue (4) · 🔴 Bloquée (0) · 🟢 Terminée (49)
 
 ## Équipe et charge
 
@@ -168,7 +168,7 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-029 | Orchestrer les services avec Docker Compose | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B14 |
 | US-030 | Configuration externalisée, services sans état et Actuator | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B15 |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | User story | Must have | 8 | S4 | Mohamed Triki | 🟢 Terminée | B15 |
-| US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🔵 À faire | B15 |
+| US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🟣 En revue | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
@@ -201,7 +201,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-064 | Front-end web React pour la démonstration | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
@@ -240,7 +240,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
 | US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Omar Ezzeddine | 🟡 En cours |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
-| US-032 | Ajouter un identifiant de corrélation dans les logs | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-032 | Ajouter un identifiant de corrélation dans les logs | Conteneurisation et résilience | S4 | 3 | — | 🟣 En revue |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
 | US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Innovation et créativité (en plus du travail minimum) | S4 | 3 | — | 🟣 En revue |
 | US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🟢 Terminée |
@@ -250,7 +250,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-040 | Sécuriser la Gateway avec JWT | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
-| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
+| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟣 En revue |
 | US-064 | Front-end web React pour la démonstration | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
@@ -879,6 +879,8 @@ _En tant que développeur, je veux suivre une requête à travers les services a
 - [ ] L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC
 - [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
+**Réalisation :** branche `feature/distributed-tracing`
+
 </details>
 
 <details><summary><b>US-033</b> — Compléter le README</summary>
@@ -1070,6 +1072,8 @@ _En tant que développeur, je veux visualiser une requête à travers la Gateway
 - [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 **Dépend de :** US-032
+
+**Réalisation :** branche `feature/distributed-tracing`
 
 </details>
 

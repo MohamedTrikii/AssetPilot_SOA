@@ -1170,7 +1170,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [
         "B15"
       ],
@@ -1184,7 +1184,8 @@
       ],
       "grading": [
         "C6"
-      ]
+      ],
+      "branch": "feature/distributed-tracing"
     },
     {
       "id": "US-033",
@@ -1522,7 +1523,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "grading": [
         "BONUS",
         "C6"
@@ -1534,7 +1535,8 @@
         "Conteneur Jaeger / Zipkin dans docker-compose",
         "Trace complète Gateway → Asset → Warranty / Maintenance démontrée",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
-      ]
+      ],
+      "branch": "feature/distributed-tracing"
     },
     {
       "id": "US-044",
