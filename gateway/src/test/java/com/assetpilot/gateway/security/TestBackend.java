@@ -48,7 +48,7 @@ final class TestBackend {
             throw new IllegalStateException(e);
         }
         server.createContext("/certs", exchange ->
-                respond(exchange, new JWKSet(key.toPublicJWK()).toString()));
+                respond(exchange, 200, new JWKSet(key.toPublicJWK()).toString()));
         server.createContext("/", this::echo);
         server.start();
     }
@@ -62,21 +62,39 @@ final class TestBackend {
     }
 
     private void echo(HttpExchange exchange) throws IOException {
-        StringBuilder json = new StringBuilder("{\"method\":\"").append(exchange.getRequestMethod())
-                .append("\",\"path\":\"").append(exchange.getRequestURI().getPath()).append('"');
-        for (String header : ECHOED) {
-            String value = exchange.getRequestHeaders().getFirst(header);
-            if (value != null) {
-                json.append(",\"").append(header).append("\":\"").append(value.replace("\"", "")).append('"');
-            }
-        }
-        respond(exchange, json.append('}').toString());
+    String path = exchange.getRequestURI().getPath();
+
+    if (path.endsWith("/test-downstream-404")) {
+        respond(exchange, 404, "{\"error\":\"Equipment not found\"}");
+        return;
     }
 
-    private static void respond(HttpExchange exchange, String body) throws IOException {
+   if (path.endsWith("/test-downstream-503")) {
+        respond(exchange, 503, "{\"error\":\"Maintenance service unavailable\"}");
+        return;
+    }
+
+    StringBuilder json = new StringBuilder("{\"method\":\"")
+            .append(exchange.getRequestMethod())
+            .append("\",\"path\":\"")
+            .append(path)
+            .append('"');
+
+    for (String header : ECHOED) {
+        String value = exchange.getRequestHeaders().getFirst(header);
+        if (value != null) {
+            json.append(",\"").append(header).append("\":\"")
+                    .append(value.replace("\"", "")).append('"');
+        }
+    }
+
+    respond(exchange, 200, json.append('}').toString());
+}
+
+    private static void respond(HttpExchange exchange, int statusCode, String body) throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
-        exchange.sendResponseHeaders(200, bytes.length);
+        exchange.sendResponseHeaders(statusCode, bytes.length);
         exchange.getResponseBody().write(bytes);
         exchange.close();
     }
