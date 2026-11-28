@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **75** éléments, **291** points — **49** terminés (193 pts, 66 %)
-- Statuts : ⚪ Backlog (5) · 🔵 À faire (15) · 🟡 En cours (5) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (49)
+- **76** éléments, **296** points — **49** terminés (193 pts, 65 %)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (19) · 🟡 En cours (5) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (49)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 38 | 170 | 27 | 96,8 | 33,3 | **130,1** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 42 | 186 | 27 | 96,8 | 49,3 | **146,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 9 | 9,5 | 29,3 | **38,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 27 | 87 | 20 | 40,8 | 10,3 | **51,1** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 25 | 90 | 20 | 45,8 | 6,3 | **52,1** |
@@ -31,7 +31,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | **Sprint 2 – SOAP, gRPC & appels** | 2026-11-23 → 2026-11-29 | Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels. | 10 | 40 |
 | **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 15 | 48 |
 | **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
-| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 21 | 102 |
+| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 22 | 107 |
 
 ## Couverture de la grille d’évaluation
 
@@ -42,10 +42,10 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
-| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062 | 6/10 | US-032, US-043, US-046, US-048 |
+| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 6/11 | US-032, US-043, US-046, US-048, US-075 |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 5/10 | US-025, US-026, US-038, US-039, US-041 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073 | 5/14 | US-039, US-041, US-043, US-068, US-069, US-070, US-071, US-072, US-073 |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 5/15 | US-039, US-041, US-043, US-068, US-069, US-070, US-071, US-072, US-073, US-075 |
 
 ## Backlog complet par partie
 
@@ -168,7 +168,7 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-029 | Orchestrer les services avec Docker Compose | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B14 |
 | US-030 | Configuration externalisée, services sans état et Actuator | Tâche technique | Must have | 3 | S4 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B15 |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | User story | Must have | 8 | S4 | Mohamed Triki | 🟢 Terminée | B15 |
-| US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog | B15 |
+| US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🔵 À faire | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
@@ -193,15 +193,15 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 ### EP-11 — Innovation et créativité (en plus du travail minimum)
 
 Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés.  
-Composant : Infra / Docker / CI · 16 éléments · 85 pts
+Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
-| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | — | ⚪ Backlog |  |
+| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🔵 À faire |  |
 | US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
+| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-064 | Front-end web React pour la démonstration | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
@@ -213,12 +213,13 @@ Composant : Infra / Docker / CI · 16 éléments · 85 pts
 | US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | User story | Could have | 3 | S5 | Yessine Koubaa | 🟢 Terminée |  |
+| US-075 | Outbox transactionnelle pour les événements RabbitMQ | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 
 ## Tâches de chaque membre
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-38 éléments (21 individuels, 17 partagés) · 170 pts · 27 terminés
+42 éléments (25 individuels, 17 partagés) · 186 pts · 27 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -239,7 +240,9 @@ Composant : Infra / Docker / CI · 16 éléments · 85 pts
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟡 En cours |
 | US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Omar Ezzeddine | 🟡 En cours |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
+| US-032 | Ajouter un identifiant de corrélation dans les logs | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
+| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Innovation et créativité (en plus du travail minimum) | S4 | 3 | — | 🔵 À faire |
 | US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🟢 Terminée |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
@@ -247,6 +250,7 @@ Composant : Infra / Docker / CI · 16 éléments · 85 pts
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-040 | Sécuriser la Gateway avec JWT | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
+| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-064 | Front-end web React pour la démonstration | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
@@ -257,6 +261,7 @@ Composant : Infra / Docker / CI · 16 éléments · 85 pts
 | US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
 | US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
+| US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
@@ -360,10 +365,7 @@ Composant : Infra / Docker / CI · 16 éléments · 85 pts
 | ID | Tâche | Sprint | Pts |
 |---|---|---|---:|
 | US-012 | Paginer et filtrer les listes d'équipements | S3 | 3 |
-| US-032 | Ajouter un identifiant de corrélation dans les logs | S4 | 3 |
-| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | S4 | 3 |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | S5 | 5 |
-| US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | S5 | 5 |
 
 ## Détail des éléments
 
@@ -868,7 +870,7 @@ _En tant qu'utilisateur, je veux que la plateforme reste utilisable quand un ser
 
 _En tant que développeur, je veux suivre une requête à travers les services afin de diagnostiquer plus vite._
 
-**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** — · **Grille :** C6
+**Épic :** EP-09 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** C6
 
 **Critères d’acceptation**
 
@@ -992,7 +994,7 @@ _En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de gar
 
 _En tant qu'équipe, nous voulons une CI qui construit et teste chaque service à chaque PR afin de détecter les régressions avant la fusion._
 
-**Épic :** EP-11 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** — · **Grille :** BONUS, C7
+**Épic :** EP-11 · **Sprint :** S4 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C7
 
 **Critères d’acceptation**
 
@@ -1056,7 +1058,7 @@ _En tant que Asset Service, je veux être notifié de façon asynchrone de la fi
 
 _En tant que développeur, je veux visualiser une requête à travers la Gateway et les services afin de diagnostiquer les lenteurs._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** — · **Grille :** BONUS, C6
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C6
 
 **Critères d’acceptation**
 
@@ -1564,6 +1566,22 @@ _En tant qu'agent IT, je veux des suggestions d'équipements disponibles du bon 
 - [x] Tests unitaires et WebMvc
 
 **Réalisation :** branche `feature/asset-service` · [`683388e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/683388e)
+
+</details>
+
+<details><summary><b>US-075</b> — Outbox transactionnelle pour les événements RabbitMQ</summary>
+
+_En tant qu'équipe, nous voulons enregistrer chaque événement dans la même transaction que la donnée afin de ne perdre aucun événement quand RabbitMQ est indisponible._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C6
+
+**Critères d’acceptation**
+
+- [ ] Table outbox (Flyway) écrite dans la transaction métier (Asset et Maintenance)
+- [ ] Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ
+- [ ] Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu
+
+**Dépend de :** US-066
 
 </details>
 

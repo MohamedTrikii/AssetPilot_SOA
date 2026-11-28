@@ -1167,8 +1167,10 @@
       "points": 3,
       "sprint": "S4",
       "component": "infra",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
       "refs": [
         "B15"
       ],
@@ -1408,8 +1410,10 @@
       "points": 3,
       "sprint": "S4",
       "component": "infra",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
       "grading": [
         "BONUS",
         "C7"
@@ -1514,8 +1518,10 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
       "grading": [
         "BONUS",
         "C6"
@@ -2361,6 +2367,34 @@
       "branch": "feature/asset-service",
       "commits": [
         "683388e"
+      ]
+    },
+    {
+      "id": "US-075",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 5,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-066"
+      ],
+      "grading": [
+        "BONUS",
+        "C6"
+      ],
+      "title": "Outbox transactionnelle pour les événements RabbitMQ",
+      "story": "En tant qu'équipe, nous voulons enregistrer chaque événement dans la même transaction que la donnée afin de ne perdre aucun événement quand RabbitMQ est indisponible.",
+      "acceptance": [
+        "Table outbox (Flyway) écrite dans la transaction métier (Asset et Maintenance)",
+        "Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ",
+        "Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu"
       ]
     }
   ],
