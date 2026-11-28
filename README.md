@@ -1,5 +1,7 @@
 # AssetPilot
 
+[![CI](https://github.com/MohamedTrikii/AssetPilot_SOA/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/MohamedTrikii/AssetPilot_SOA/actions/workflows/ci.yml)
+
 Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et Services Web.
 
 **Encadrante :** Dr. Ing. Ghada Feki

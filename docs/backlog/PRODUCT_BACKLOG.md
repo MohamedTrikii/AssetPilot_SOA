@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **76** éléments, **296** points — **49** terminés (193 pts, 65 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (19) · 🟡 En cours (5) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (49)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (18) · 🟡 En cours (5) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (49)
 
 ## Équipe et charge
 
@@ -197,7 +197,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
-| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🔵 À faire |  |
+| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🟣 En revue |  |
 | US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
@@ -242,7 +242,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
-| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Innovation et créativité (en plus du travail minimum) | S4 | 3 | — | 🔵 À faire |
+| US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Innovation et créativité (en plus du travail minimum) | S4 | 3 | — | 🟣 En revue |
 | US-062 | Supervision des services avec Prometheus et Grafana | Conteneurisation et résilience | S4 | 7 | — | 🟢 Terminée |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Conteneurisation et résilience | S4 | 1 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
@@ -1002,6 +1002,8 @@ _En tant qu'équipe, nous voulons une CI qui construit et teste chaque service �
 - [ ] Build des images Docker
 - [ ] Badge de statut dans le README
 - [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
+
+**Réalisation :** branche `feature/ci-pipeline`
 
 </details>
 
