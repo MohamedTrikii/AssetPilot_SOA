@@ -35,12 +35,15 @@ Les chemins ci-dessous sont relatifs à `/api/v1`. Les exemples de réponse indi
 | Méthode et chemin | Paramètres | Corps | Réponse |
 |---|---|---|---|
 | `GET /equipments` | Facultatifs : `status`, `type` | Aucun | `200`, tableau d'équipements |
+| `GET /equipments/recommendations` | `type` obligatoire ; `limit` facultatif (défaut 10, de 1 à 50) | Aucun | `200`, recommandations classées, éventuellement vides |
 | `GET /equipments/{id}` | `id` dans le chemin | Aucun | `200`, équipement et en-tête `ETag` fort |
 | `POST /equipments` | Aucun | `EquipmentRequest` | `201`, équipement, `Location` et `ETag` |
 | `PUT /equipments/{id}` | `id`; en-tête `If-Match` obligatoire | `EquipmentRequest` | `200`, équipement et nouvel `ETag` |
 | `DELETE /equipments/{id}` | `id`; en-tête `If-Match` obligatoire | Aucun | `204`, aucun corps |
 
 `EquipmentRequest` : `assetTag`, `name`, `type`, `serialNumber` sont obligatoires. `brand`, `model`, `purchaseDate`, `status` sont facultatifs. La réponse contient ces champs ainsi que `id`.
+
+La recommandation ne renvoie que le type demandé au statut `AVAILABLE`. Elle classe les dates d'achat connues de la plus ancienne à la plus récente, puis les dates absentes, et départage les égalités par identifiant croissant. Ce choix favorise la rotation des équipements anciens ; il ne mesure ni qualité, ni état, ni usure. Chaque suggestion contient `rank`, les informations utiles de l'équipement et des motifs (`TYPE_MATCH`, `AVAILABLE`, `PURCHASE_DATE_KNOWN` ou `PURCHASE_DATE_UNKNOWN`). Une date absente est explicitement signalée. La consultation est en lecture seule : elle ne réserve rien, et le POST d'affectation revérifie la disponibilité.
 
 ### Employés
 
@@ -127,6 +130,20 @@ const equipments = await readResponse(
 );
 console.log(equipments); // tableau, éventuellement vide
 ```
+
+### Recommander des équipements disponibles
+
+`type` est obligatoire et doit être une valeur `EquipmentType`. `limit` est facultatif (10 par défaut, minimum 1, maximum 50). Une absence de candidat renvoie `200` avec `recommendations: []`. Les suggestions sont un instantané consultatif : un équipement peut être affecté entre la lecture et une action ultérieure.
+
+```js
+const recommendationQuery = new URLSearchParams({ type: "LAPTOP", limit: "5" });
+const result = await readResponse(
+  await fetch(`${api}/equipments/recommendations?${recommendationQuery}`)
+);
+console.log(result.recommendations);
+```
+
+Le classement donne priorité aux dates d'achat connues les plus anciennes ; les dates absentes viennent ensuite et les égalités sont départagées par l'identifiant. Cela favorise la rotation des équipements anciens, sans prétendre évaluer leur qualité ou leur usure. Une recommandation ne crée ni réservation ni affectation : l'endpoint de création d'affectation reste responsable du contrôle de disponibilité.
 
 ### Créer un équipement
 
@@ -252,7 +269,7 @@ Ne faites pas `response.json()` après un `204 No Content` : cette réponse n'a 
 
 | HTTP | Signification dans l'API |
 |---|---|
-| `400 Bad Request` | JSON illisible, champ invalide, enum ou filtre inconnu, date invalide, ou `If-Match` mal formé. `errors` peut préciser les champs rejetés. |
+| `400 Bad Request` | JSON illisible, champ invalide, enum ou filtre inconnu, date invalide, type absent/invalide ou limite de recommandation invalide, ou `If-Match` mal formé. `errors` peut préciser les champs rejetés. |
 | `404 Not Found` | Ressource demandée absente (par exemple équipement ou employé), intervention/demande distante absente, ou contrat absent pour `/warranty/details`. Une liste filtrée sans résultat reste `200 []`. |
 | `409 Conflict` | Règle métier ou unicité violée (équipement non disponible, email/tag/numéro de série déjà utilisé, suppression interdite, restitution incohérente), ou conflit de verrouillage optimiste non conditionnel. |
 | `412 Precondition Failed` | `If-Match` ne correspond plus à la version de l'équipement. Rechargez et comparez les données ; ne remplacez pas silencieusement les modifications d'un autre utilisateur et ne réessayez pas automatiquement. |
@@ -283,7 +300,8 @@ Particularité : l'absence de garantie lors de `GET /equipments/{id}/warranty` e
 - **Statut équipement** : une création sans `status` démarre en `AVAILABLE`. Seuls `AVAILABLE` et `RETIRED` sont positionnables manuellement ; `ASSIGNED` et `IN_MAINTENANCE` sont gérés par les flux d'affectation et de maintenance. Tenter de les positionner manuellement est une règle métier (`409`).
 - **Champs obligatoires et limites principales** : `assetTag` (1–64 caractères, motif `^[A-Za-z0-9-_]+$` : lettres, chiffres, tiret et souligné), `name` (1–120), `type`, `serialNumber` (1–80) ; `firstName` et `lastName` (1–60), `email` valide (max. 120) ; `description` de panne (1–1000). Les notes d'affectation et les champs optionnels ont également des longueurs maximales : voir Swagger/OpenAPI. `assetTag`, numéro de série et email doivent être uniques.
 - **Filtres** : équipements : `status`, `type` ; affectations : `employeeId`, `equipmentId`, `status`. Les filtres d'affectation se combinent. Les employés n'ont pas de filtre de liste.
-- **Pagination** : les endpoints de liste exposés ici renvoient des tableaux sans paramètres de pagination.
+- **Recommandations** : `GET /equipments/recommendations` requiert `type` et limite la réponse à 50 éléments au plus. Les équipements indisponibles sont exclus ; cette lecture ne réserve pas un équipement.
+- **Pagination** : les endpoints de liste exposés ici renvoient des tableaux sans paramètres de pagination. La recommandation utilise une limite (`limit`) et non une pagination.
 
 ## 7. Streaming SSE
 
