@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, request, requestWithMeta } from '../../lib/api'
 import type {
   EquipmentRequest,
+  EquipmentRecommendationsResponse,
   EquipmentResponse,
   EquipmentStatus,
   EquipmentType,
@@ -41,6 +42,13 @@ export function useEquipments(filters: EquipmentFilters = {}) {
   return useQuery({
     queryKey: equipmentKeys.list(filters),
     queryFn: ({ signal }) => request<EquipmentResponse[]>('/equipments', { query: { ...filters }, signal }),
+  })
+}
+
+export function fetchEquipmentRecommendations(type: EquipmentType, signal?: AbortSignal) {
+  return request<EquipmentRecommendationsResponse>('/equipments/recommendations', {
+    query: { type, limit: 5 },
+    signal,
   })
 }
 

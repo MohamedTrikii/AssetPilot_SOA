@@ -3,27 +3,32 @@ package com.assetpilot.asset_service.web;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentType;
+import com.assetpilot.asset_service.dto.ApiProblemResponse;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentResponse;
-import com.assetpilot.asset_service.dto.ApiProblemResponse;
+import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.RecommendationsResponse;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceTicket;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
+import com.assetpilot.asset_service.service.EquipmentRecommendationService;
 import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.headers.Header;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
@@ -45,14 +51,18 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/equipments")
 @Tag(name = "Equipments", description = "Gestion des équipements du parc informatique")
+@Validated
 public class EquipmentController {
 
     private final EquipmentService equipmentService;
     private final MaintenanceOrchestrationService orchestrationService;
+    private final EquipmentRecommendationService recommendationService;
 
-    public EquipmentController(EquipmentService equipmentService, MaintenanceOrchestrationService orchestrationService) {
+    public EquipmentController(EquipmentService equipmentService, MaintenanceOrchestrationService orchestrationService,
+                               EquipmentRecommendationService recommendationService) {
         this.equipmentService = equipmentService;
         this.orchestrationService = orchestrationService;
+        this.recommendationService = recommendationService;
     }
 
     @GetMapping
@@ -71,6 +81,35 @@ public class EquipmentController {
     public List<EquipmentResponse> list(@RequestParam(required = false) EquipmentStatus status,
                                         @RequestParam(required = false) EquipmentType type) {
         return equipmentService.findAll(status, type).stream().map(EquipmentResponse::from).toList();
+    }
+
+    @GetMapping("/recommendations")
+    @Operation(summary = "Recommander des équipements disponibles",
+            description = "Lecture seule : filtre les équipements AVAILABLE du type demandé et les classe "
+                    + "par date d'achat connue croissante, dates absentes en dernier, puis id croissant. "
+                    + "Ce classement favorise la rotation des équipements les plus anciens; il ne mesure "
+                    + "ni leur qualité ni leur usure. Une recommandation ne réserve pas l'équipement; "
+                    + "l'affectation vérifie à nouveau sa disponibilité. Aucun candidat renvoie une liste vide.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Recommandations classées, éventuellement vides",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = RecommendationsResponse.class),
+                            examples = @ExampleObject(name = "Aucun candidat",
+                                    value = "{\"requestedType\":\"LAPTOP\",\"limit\":5,\"recommendations\":[]}"))),
+            @ApiResponse(responseCode = "400", description = "Type absent ou invalide, limite invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
+    public RecommendationsResponse recommend(
+            @Parameter(name = "type", description = "Type d'équipement obligatoire", required = true, example = "LAPTOP")
+            @RequestParam EquipmentType type,
+            @Parameter(name = "limit", description = "Nombre maximal de recommandations (défaut 10, de 1 à 50)",
+                    example = "5")
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int limit) {
+        return recommendationService.recommend(type, limit);
     }
 
     @GetMapping("/{id}")
