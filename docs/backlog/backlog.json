@@ -2077,7 +2077,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2093,7 +2093,8 @@
         "La Gateway valide le jeton JWT et transmet l’identité et les rôles aux services",
         "Le frontend se connecte via OIDC et adapte les menus au rôle",
         "Sans jeton : 401 ; rôle insuffisant : 403 (Problem Details)"
-      ]
+      ],
+      "branch": "feature/keycloak-auth"
     },
     {
       "id": "US-066",

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { buildUrl } from '../../lib/api'
+import { buildStreamUrl } from '../../lib/api'
 import { isFinalInterventionStatus } from '../../lib/labels'
 import type { InterventionInfo, InterventionStatusEvent, StreamErrorEvent } from '../../types/api'
 import { interventionKeys } from './api'
@@ -37,7 +37,7 @@ export function useInterventionStream(interventionId: string, enabled = true): I
   useEffect(() => {
     if (!enabled || !interventionId) return
 
-    const source = new EventSource(buildUrl(`/interventions/${encodeURIComponent(interventionId)}/status-stream`))
+    const source = new EventSource(buildStreamUrl(`/interventions/${encodeURIComponent(interventionId)}/status-stream`))
     let finished = false
 
     // Toute mise à jour part d'une connexion neuve si l'intervention suivie a changé

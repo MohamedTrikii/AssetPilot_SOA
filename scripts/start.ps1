@@ -26,7 +26,7 @@ $Services = @(
     @{ Name = 'asset-service';       Port = 8081; Health = 'http://localhost:8081/actuator/health' },
     @{ Name = 'gateway';             Port = 8083; Health = 'http://localhost:8083/actuator/health' }
 )
-$AllPorts = @(8081, 8082, 8083, 8084, 8085, 5173, 9090, 9092)
+$AllPorts = @(8081, 8082, 8083, 8084, 8085, 8180, 5173, 9090, 9092)
 
 function Write-Step($msg)  { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Write-Ok($msg)    { Write-Host "    [OK] $msg" -ForegroundColor Green }
@@ -88,6 +88,7 @@ function Show-Summary {
     Write-Host '  Notification gRPC        localhost:9092   (health : http://localhost:8085/actuator/health)'
     if ($Mode -eq 'docker') {
         Write-Host '  RabbitMQ (Docker)        http://localhost:15672  (guest / guest par defaut)'
+        Write-Host '  Keycloak (Docker)        http://localhost:8180   (SECURITY_ENABLED=true dans .env pour exiger la connexion)'
     }
     Write-Host '  Bases PostgreSQL (Docker) localhost:5433 assetdb / 5434 warrantydb / 5435 maintenancedb'
     Write-Host ''
