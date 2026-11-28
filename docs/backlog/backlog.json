@@ -1413,7 +1413,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "grading": [
         "BONUS",
         "C7"
@@ -1425,7 +1425,8 @@
         "Build des images Docker",
         "Badge de statut dans le README",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
-      ]
+      ],
+      "branch": "feature/ci-pipeline"
     },
     {
       "depends_on": [],
