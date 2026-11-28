@@ -896,9 +896,10 @@
       "sprint": "S3",
       "component": "gateway",
       "assignees": [
-        "omar"
+        "omar",
+        "mohamed"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B12"
       ],
@@ -989,9 +990,10 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "omar"
+        "omar",
+        "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B13",
         "B16"
@@ -1056,7 +1058,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [
         "B14"
       ],
@@ -1095,7 +1097,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B15"
       ],
@@ -1382,9 +1384,10 @@
       "sprint": "S3",
       "component": "gateway",
       "assignees": [
-        "omar"
+        "omar",
+        "mohamed"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "grading": [
         "C7"
       ],
@@ -1430,8 +1433,10 @@
       "points": 5,
       "sprint": "S5",
       "component": "gateway",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
       "grading": [
         "BONUS"
       ],
@@ -1442,7 +1447,8 @@
         "Clé / issuer injectés par variable d'environnement",
         "Démontré avec Postman (401 sans jeton, 200 avec)",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
-      ]
+      ],
+      "branch": "feature/keycloak-auth"
     },
     {
       "depends_on": [
@@ -1560,7 +1566,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-031"
@@ -1574,7 +1580,8 @@
         "scripts/demo-resilience.sh et .ps1 : arrêt du Warranty Service, déclarations de panne en mode dégradé (UNKNOWN)",
         "Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)",
         "Redémarrage du Warranty Service et retour à la normale vérifié"
-      ]
+      ],
+      "branch": "feature/demo-resilience"
     },
     {
       "id": "US-046",
@@ -1587,7 +1594,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1687,7 +1694,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1700,7 +1707,8 @@
         "scripts/run-api-tests.sh et .ps1 lancent la collection avec Newman (ou npx newman)",
         "Rapport lisible en sortie ; code de retour non nul en cas d'échec",
         "Commande documentée dans le README"
-      ]
+      ],
+      "branch": "feature/newman"
     },
     {
       "id": "US-051",
@@ -1738,7 +1746,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1751,7 +1759,8 @@
         "WSDL régénéré et valide ; copie du XSD dans l'Asset Service synchronisée",
         "SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES",
         "Tests de l'endpoint (succès et faults)"
-      ]
+      ],
+      "branch": "feature/warranty-soap"
     },
     {
       "id": "US-053",
@@ -1764,7 +1773,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1776,7 +1785,8 @@
         "Contract-first : opération ajoutée au XSD avec le paramètre days",
         "SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0",
         "Tests de l'endpoint"
-      ]
+      ],
+      "branch": "feature/warranty-soap"
     },
     {
       "id": "US-054",
@@ -1789,7 +1799,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1801,7 +1811,8 @@
         "PayloadValidatingInterceptor : requêtes et réponses validées contre le XSD",
         "Message invalide → SOAP Fault client explicite",
         "Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout"
-      ]
+      ],
+      "branch": "feature/warranty-soap"
     },
     {
       "id": "US-055",
@@ -1814,7 +1825,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-052"
@@ -1830,7 +1841,8 @@
         "Appel SOAP RegisterWarranty via WebServiceTemplate, avec timeout",
         "Retry et circuit breaker « warranty » réutilisés ; repli : équipement créé, garantie marquée à enregistrer",
         "Test d'intégration avec MockWebServiceServer"
-      ]
+      ],
+      "branch": "feature/asset-register-warranty"
     },
     {
       "id": "US-056",
@@ -1895,7 +1907,7 @@
       "assignees": [
         "yessine"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1907,7 +1919,8 @@
         "@ApiResponse pour chaque code renvoyé (200, 201, 204, 400, 404, 409, 503)",
         "Exemples de requêtes et schéma ProblemDetail documenté",
         "docs/openapi/openapi.json et .yaml régénérés et à jour"
-      ]
+      ],
+      "branch": "feature/asset-service"
     },
     {
       "id": "US-059",
@@ -1920,7 +1933,7 @@
       "assignees": [
         "yessine"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1932,7 +1945,8 @@
         "GET /api/v1/employees/{id}/assignments et GET /api/v1/equipments/{id}/assignments",
         "Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas",
         "Tests et documentation OpenAPI"
-      ]
+      ],
+      "branch": "feature/asset-service"
     },
     {
       "id": "US-060",
@@ -1974,7 +1988,7 @@
       "assignees": [
         "yessine"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1985,7 +1999,8 @@
       "acceptance": [
         "@WebMvcTest pour chaque contrôleur, services simulés",
         "Codes HTTP, validation des entrées et Problem Details vérifiés"
-      ]
+      ],
+      "branch": "feature/asset-service"
     },
     {
       "id": "US-062",
@@ -2027,7 +2042,7 @@
       "assignees": [
         "yessine"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -2040,7 +2055,8 @@
         "Conventions : URI, verbes, codes HTTP, format Problem Details, versionnement /api/v1",
         "Exemples curl des scénarios principaux (via la Gateway)",
         "Intégré au README et relu par un autre membre"
-      ]
+      ],
+      "branch": "feature/asset-service"
     },
     {
       "id": "US-064",
@@ -2053,7 +2069,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -2066,7 +2082,8 @@
         "Les 5 scénarios de démo du prompt sont réalisables depuis l'interface (affectation, conflit 412, panne, suivi SSE, repli de garantie)",
         "ETag / If-Match respecté, erreurs Problem Details affichées clairement",
         "npm run build, npm run lint et npm test passent ; README du front"
-      ]
+      ],
+      "branch": "feature/frontend"
     },
     {
       "id": "US-065",
@@ -2317,6 +2334,33 @@
         "Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files",
         "Identifiant de corrélation transmis dans les en-têtes des messages",
         "Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage"
+      ]
+    },
+    {
+      "id": "US-074",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 3,
+      "sprint": "S5",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [],
+      "title": "Recommander des équipements disponibles lors d'une affectation",
+      "story": "En tant qu'agent IT, je veux des suggestions d'équipements disponibles du bon type afin d'affecter plus vite.",
+      "acceptance": [
+        "GET /api/v1/equipments/recommendations?type&limit (limite 1..50)",
+        "Suggestions affichées dans la boîte d'affectation du front-end",
+        "Tests unitaires et WebMvc"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "683388e"
       ]
     }
   ],
