@@ -27,6 +27,8 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # Confirmations du broker : l'outbox ne marque un événement publié qu'une fois accepté
+    publisher-confirm-type: simple
     # Traçage (US-043) : le contexte de trace suit aussi les messages RabbitMQ
     template:
       observation-enabled: true
@@ -36,6 +38,11 @@ assetpilot:
   events:
     enabled: ${EVENTS_ENABLED:false}
     exchange: assetpilot.events
+    # Outbox (US-075) : relais toutes les secondes, purge des événements publiés après 7 jours
+    outbox:
+      poll-interval: 1s
+      batch-size: 50
+      retention: 7d
 
 # Port HTTP d'administration (Actuator / healthcheck uniquement)
 server:

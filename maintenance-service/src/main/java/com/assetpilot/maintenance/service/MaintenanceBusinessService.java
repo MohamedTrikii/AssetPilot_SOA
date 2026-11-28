@@ -66,7 +66,8 @@ public class MaintenanceBusinessService {
         data.put("maintenanceRequestId", saved.getId());
         data.put("assetId", saved.getAssetId());
         data.put("description", saved.getDescription());
-        afterCommit(() -> eventPublisher.publish(DomainEvent.of(EventTypes.REQUEST_CREATED, data)));
+        // Outbox (US-075) : écrit dans la transaction, publié sur RabbitMQ après le commit
+        eventPublisher.publish(DomainEvent.of(EventTypes.REQUEST_CREATED, data));
         return saved;
     }
 
@@ -97,7 +98,7 @@ public class MaintenanceBusinessService {
         InterventionEntity saved = interventionRepository.save(intervention);
         Map<String, Object> data = interventionData(saved);
         data.put("scheduledAt", saved.getScheduledAt().toString());
-        afterCommit(() -> eventPublisher.publish(DomainEvent.of(EventTypes.INTERVENTION_SCHEDULED, data)));
+        eventPublisher.publish(DomainEvent.of(EventTypes.INTERVENTION_SCHEDULED, data));
         return saved;
     }
 
@@ -144,10 +145,9 @@ public class MaintenanceBusinessService {
             case CANCELLED -> EventTypes.INTERVENTION_CANCELLED;
             default -> EventTypes.INTERVENTION_STATUS_CHANGED;
         };
-        afterCommit(() -> {
-            publisher.publish(change);
-            eventPublisher.publish(DomainEvent.of(type, data));
-        });
+        eventPublisher.publish(DomainEvent.of(type, data));
+        // Les abonnés au flux gRPC ne voient jamais un état annulé
+        afterCommit(() -> publisher.publish(change));
         log.info("Intervention {} : {} -> {}", interventionId, previous, target);
         return intervention;
     }
