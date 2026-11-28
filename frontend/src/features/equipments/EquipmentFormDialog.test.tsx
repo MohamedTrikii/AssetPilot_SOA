@@ -75,6 +75,8 @@ describe('modification d’un équipement (verrouillage optimiste)', () => {
     await user.click(within(conflict).getByRole('button', { name: 'Recharger' }))
     // Le formulaire repart de la version actuelle : la marque modifiée par l'autre utilisateur apparaît
     await waitFor(() => expect(screen.getByLabelText(/^Marque/)).toHaveValue('Lenovo'))
+    // Attendre la fin de la fermeture du dialogue de conflit : tant qu'il est affiché, le formulaire est masqué (aria-hidden)
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /modifié par quelqu'un d'autre/i })).not.toBeInTheDocument())
 
     await user.clear(screen.getByLabelText(/^Nom/))
     await user.type(screen.getByLabelText(/^Nom/), 'Renommé')
