@@ -2162,7 +2162,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2179,7 +2179,8 @@
         "Le flux gRPC StreamNotifications est relayé vers le navigateur en SSE via la Gateway",
         "Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »",
         "Reconnexion automatique du flux après une coupure"
-      ]
+      ],
+      "branch": "feature/notifications-frontend"
     },
     {
       "id": "US-069",

@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **74** éléments, **288** points — **32** terminés (135 pts, 47 %)
-- Statuts : ⚪ Backlog (6) · 🔵 À faire (22) · 🟡 En cours (13) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (32)
+- Statuts : ⚪ Backlog (6) · 🔵 À faire (21) · 🟡 En cours (13) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (32)
 
 ## Équipe et charge
 
@@ -206,7 +206,7 @@ Composant : Infra / Docker / CI · 15 éléments · 82 pts
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
@@ -247,7 +247,7 @@ Composant : Infra / Docker / CI · 15 éléments · 82 pts
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
-| US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
+| US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟣 En revue |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
@@ -1436,6 +1436,8 @@ _En tant qu'utilisateur connecté, je veux voir mes notifications en temps réel
 - [ ] Reconnexion automatique du flux après une coupure
 
 **Dépend de :** US-065, US-067
+
+**Réalisation :** branche `feature/notifications-frontend`
 
 </details>
 
