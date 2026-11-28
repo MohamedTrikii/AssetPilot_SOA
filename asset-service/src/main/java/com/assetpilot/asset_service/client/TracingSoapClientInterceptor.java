@@ -30,7 +30,8 @@ public class TracingSoapClientInterceptor extends ClientInterceptorAdapter {
 
     @Override
     public boolean handleRequest(MessageContext messageContext) throws WebServiceClientException {
-        Span span = tracer.nextSpan().name("soap warranty-service").kind(Span.Kind.CLIENT)
+        // Le span builder prend le span courant (requête HTTP reçue) comme parent
+        Span span = tracer.spanBuilder().name("soap warranty-service").kind(Span.Kind.CLIENT)
                 .remoteServiceName("warranty-service").start();
         messageContext.setProperty(SPAN, span);
         if (TransportContextHolder.getTransportContext() != null
