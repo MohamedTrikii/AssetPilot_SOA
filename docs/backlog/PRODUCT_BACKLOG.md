@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **49** terminés (193 pts, 65 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (16) · 🟡 En cours (5) · 🟣 En revue (4) · 🔴 Bloquée (0) · 🟢 Terminée (49)
+- **76** éléments, **296** points — **50** terminés (198 pts, 67 %)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (16) · 🟡 En cours (5) · 🟣 En revue (3) · 🔴 Bloquée (0) · 🟢 Terminée (50)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 42 | 186 | 27 | 96,8 | 49,3 | **146,1** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 42 | 186 | 28 | 101,8 | 44,3 | **146,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 9 | 9,5 | 29,3 | **38,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 27 | 87 | 20 | 40,8 | 10,3 | **51,1** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 25 | 90 | 20 | 45,8 | 6,3 | **52,1** |
@@ -45,7 +45,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 6/11 | US-032, US-043, US-046, US-048, US-075 |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 5/10 | US-025, US-026, US-038, US-039, US-041 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 5/15 | US-039, US-041, US-043, US-068, US-069, US-070, US-071, US-072, US-073, US-075 |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 6/15 | US-039, US-041, US-043, US-069, US-070, US-071, US-072, US-073, US-075 |
 
 ## Backlog complet par partie
 
@@ -206,7 +206,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🟣 En revue |  |
+| US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
@@ -219,7 +219,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-42 éléments (25 individuels, 17 partagés) · 186 pts · 27 terminés
+42 éléments (25 individuels, 17 partagés) · 186 pts · 28 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -255,7 +255,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-065 | Comptes employé et service IT : authentification Keycloak avec rôles | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
-| US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟣 En revue |
+| US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
@@ -1468,9 +1468,9 @@ _En tant qu'utilisateur connecté, je veux voir mes notifications en temps réel
 
 **Critères d’acceptation**
 
-- [ ] Le flux gRPC StreamNotifications est relayé vers le navigateur en SSE via la Gateway
-- [ ] Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »
-- [ ] Reconnexion automatique du flux après une coupure
+- [x] Le flux gRPC StreamNotifications est relayé vers le navigateur en SSE via la Gateway
+- [x] Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »
+- [x] Reconnexion automatique du flux après une coupure
 
 **Dépend de :** US-065, US-067
 
