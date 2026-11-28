@@ -21,6 +21,9 @@ tags:
 - name: Maintenance
   description: Interventions de maintenance (relayées vers le Maintenance Service
     en gRPC)
+- name: Notifications
+  description: Notifications des employés et du service IT (relayées depuis le Notification
+    Service en gRPC)
 - name: Equipments
   description: Gestion des équipements du parc informatique
 paths:
@@ -38,23 +41,6 @@ paths:
           type: integer
           format: int64
       responses:
-        "500":
-          description: Erreur interne
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 500:
-                  summary: Erreur interne
-                  value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: Une erreur inattendue est survenue pendant « Consulter
-                      un équipement ».
-                    instance: /api/v1/equipments/42
         "200":
           description: Équipement trouvé
           headers:
@@ -68,6 +54,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentResponse"
+        "500":
+          description: Erreur interne
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
+                    instance: /api/v1/equipments/42
+                    detail: Une erreur inattendue est survenue pendant « Consulter
+                      un équipement ».
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "404":
           description: Équipement introuvable
           content:
@@ -105,46 +108,12 @@ paths:
               $ref: "#/components/schemas/EquipmentRequest"
         required: true
       responses:
-        "412":
-          description: Aucun ETag fort ne correspond à la version actuelle
+        "428":
+          description: If-Match obligatoire
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "500":
-          description: Erreur interne
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 500:
-                  summary: Erreur interne
-                  value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: Une erreur inattendue est survenue pendant « Mettre à
-                      jour un équipement ».
-                    instance: /api/v1/equipments/42
-        "400":
-          description: If-Match mal formé ou corps invalide
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: If-Match invalide
-                  value:
-                    title: If-Match invalide
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Mettre à jour un équipement\
-                      \ » : If-Match mal formé ou corps invalide."
-                    instance: /api/v1/equipments/42
         "200":
           description: Équipement mis à jour
           headers:
@@ -158,20 +127,54 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentResponse"
-        "409":
-          description: "Règle métier, intégrité ou conflit concurrent non conditionnel"
+        "500":
+          description: Erreur interne
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "428":
-          description: If-Match obligatoire
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
+                    instance: /api/v1/equipments/42
+                    detail: Une erreur inattendue est survenue pendant « Mettre à
+                      jour un équipement ».
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
+        "412":
+          description: Aucun ETag fort ne correspond à la version actuelle
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+        "400":
+          description: If-Match mal formé ou corps invalide
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 400:
+                  summary: If-Match invalide
+                  value:
+                    instance: /api/v1/equipments/42
+                    detail: "Requête invalide pendant « Mettre à jour un équipement\
+                      \ » : If-Match mal formé ou corps invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: If-Match invalide
         "404":
           description: Équipement introuvable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "409":
+          description: "Règle métier, intégrité ou conflit concurrent non conditionnel"
           content:
             application/problem+json:
               schema:
@@ -201,37 +204,6 @@ paths:
           type: string
         example: equipment-42-v3
       responses:
-        "409":
-          description: Équipement protégé par des règles métier
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "412":
-          description: Aucun ETag fort ne correspond à la version actuelle
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "500":
-          description: Erreur interne
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 500:
-                  summary: Erreur interne
-                  value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: Une erreur inattendue est survenue pendant « Supprimer
-                      un équipement (sans historique d'affectation) ».
-                    instance: /api/v1/equipments/42
-        "204":
-          description: Équipement supprimé
         "400":
           description: If-Match mal formé
           content:
@@ -242,21 +214,52 @@ paths:
                 Exemple 400:
                   summary: If-Match invalide
                   value:
-                    title: If-Match invalide
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/equipments/42
                     detail: "Requête invalide pendant « Supprimer un équipement (sans\
                       \ historique d'affectation) » : If-Match mal formé."
-                    instance: /api/v1/equipments/42
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: If-Match invalide
         "428":
           description: If-Match obligatoire
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+        "204":
+          description: Équipement supprimé
+        "500":
+          description: Erreur interne
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
+                    instance: /api/v1/equipments/42
+                    detail: Une erreur inattendue est survenue pendant « Supprimer
+                      un équipement (sans historique d'affectation) ».
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
+        "412":
+          description: Aucun ETag fort ne correspond à la version actuelle
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "404":
           description: Équipement introuvable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "409":
+          description: Équipement protégé par des règles métier
           content:
             application/problem+json:
               schema:
@@ -285,13 +288,13 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/employees/42
                     detail: Une erreur inattendue est survenue pendant « Consulter
                       un employé ».
-                    instance: /api/v1/employees/42
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "404":
           description: Employé introuvable
           content:
@@ -323,23 +326,12 @@ paths:
               $ref: "#/components/schemas/EmployeeRequest"
         required: true
       responses:
-        "400":
-          description: "Champs, email ou JSON invalide"
+        "200":
+          description: Employé mis à jour
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: Données invalides
-                  value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Mettre à jour un employé »\
-                      \ : Champs, email ou JSON invalide."
-                    instance: /api/v1/employees/42
+                $ref: "#/components/schemas/EmployeeResponse"
         "500":
           description: Erreur interne
           content:
@@ -350,31 +342,42 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/employees/42
                     detail: Une erreur inattendue est survenue pendant « Mettre à
                       jour un employé ».
-                    instance: /api/v1/employees/42
-        "409":
-          description: Adresse email déjà utilisée
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
+        "400":
+          description: "Champs, email ou JSON invalide"
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 400:
+                  summary: Données invalides
+                  value:
+                    instance: /api/v1/employees/42
+                    detail: "Requête invalide pendant « Mettre à jour un employé »\
+                      \ : Champs, email ou JSON invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
         "404":
           description: Employé introuvable
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "200":
-          description: Employé mis à jour
+        "409":
+          description: Adresse email déjà utilisée
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/EmployeeResponse"
+                $ref: "#/components/schemas/ProblemDetailResponse"
     delete:
       tags:
       - Employees
@@ -390,6 +393,12 @@ paths:
       responses:
         "204":
           description: Employé supprimé
+        "409":
+          description: L'employé possède des affectations
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "500":
           description: Erreur interne
           content:
@@ -400,25 +409,38 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/employees/42
                     detail: Une erreur inattendue est survenue pendant « Supprimer
                       un employé (sans affectation) ».
-                    instance: /api/v1/employees/42
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "404":
           description: Employé introuvable
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "409":
-          description: L'employé possède des affectations
+  /api/v1/notifications/read-all:
+    post:
+      tags:
+      - Notifications
+      summary: Marquer toutes mes notifications comme lues
+      operationId: markAllAsRead
+      parameters:
+      - name: recipient
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
           content:
-            application/problem+json:
+            '*/*':
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: "#/components/schemas/MarkAllAsReadResult"
   /api/v1/maintenance-requests/{requestId}/interventions:
     post:
       tags:
@@ -438,36 +460,24 @@ paths:
               $ref: "#/components/schemas/ScheduleInterventionRequest"
         required: true
       responses:
-        "500":
-          description: Erreur interne
+        "400":
+          description: Date de planification invalide
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
               examples:
-                Exemple 500:
-                  summary: Erreur interne
+                Exemple 400:
+                  summary: Données invalides
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: Une erreur inattendue est survenue pendant « Planifier
-                      une intervention pour une demande existante (gRPC ScheduleIntervention)
-                      ».
                     instance: /api/v1/maintenance-requests/17/interventions
-        "409":
-          description: Transition ou règle métier refusée
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "504":
-          description: Délai gRPC dépassé
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                    detail: "Requête invalide pendant « Planifier une intervention\
+                      \ pour une demande existante (gRPC ScheduleIntervention) » :\
+                      \ Date de planification invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
         "404":
           description: Demande ou intervention introuvable
           content:
@@ -480,42 +490,54 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "502":
-          description: Réponse gRPC invalide
+        "500":
+          description: Erreur interne
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
+                    instance: /api/v1/maintenance-requests/17/interventions
+                    detail: Une erreur inattendue est survenue pendant « Planifier
+                      une intervention pour une demande existante (gRPC ScheduleIntervention)
+                      ».
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "201":
           description: Intervention planifiée
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/InterventionInfo"
-        "400":
-          description: Date de planification invalide
+        "502":
+          description: Réponse gRPC invalide
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: Données invalides
-                  value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Planifier une intervention\
-                      \ pour une demande existante (gRPC ScheduleIntervention) » :\
-                      \ Date de planification invalide."
-                    instance: /api/v1/maintenance-requests/17/interventions
+        "504":
+          description: Délai gRPC dépassé
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "409":
+          description: Transition ou règle métier refusée
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
   /api/v1/equipments:
     get:
       tags:
       - Equipments
       summary: "Lister les équipements (filtres optionnels : statut, type)"
-      operationId: list
+      operationId: list_1
       parameters:
       - name: status
         in: query
@@ -543,31 +565,6 @@ paths:
           - NETWORK
           - OTHER
       responses:
-        "500":
-          description: Erreur interne
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 500:
-                  summary: Erreur interne
-                  value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: "Une erreur inattendue est survenue pendant « Lister les\
-                      \ équipements (filtres optionnels : statut, type) »."
-                    instance: /api/v1/equipments
-        "200":
-          description: Liste des équipements
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/EquipmentResponse"
         "400":
           description: Filtre de statut ou type invalide
           content:
@@ -578,13 +575,38 @@ paths:
                 Exemple 400:
                   summary: Paramètre invalide
                   value:
-                    title: Paramètre invalide
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/equipments
                     detail: "Requête invalide pendant « Lister les équipements (filtres\
                       \ optionnels : statut, type) » : Filtre de statut ou type invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Paramètre invalide
+        "200":
+          description: Liste des équipements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EquipmentResponse"
+        "500":
+          description: Erreur interne
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
                     instance: /api/v1/equipments
+                    detail: "Une erreur inattendue est survenue pendant « Lister les\
+                      \ équipements (filtres optionnels : statut, type) »."
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
     post:
       tags:
       - Equipments
@@ -607,31 +629,19 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/equipments
                     detail: Une erreur inattendue est survenue pendant « Créer un
                       équipement (avec enregistrement optionnel de garantie) ».
-                    instance: /api/v1/equipments
-        "400":
-          description: Corps JSON ou champs invalides
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
+        "409":
+          description: Règle métier ou contrainte d'intégrité non respectée
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: Données invalides
-                  value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Créer un équipement (avec\
-                      \ enregistrement optionnel de garantie) » : Corps JSON ou champs\
-                      \ invalides."
-                    instance: /api/v1/equipments
         "201":
           description: Équipement créé
           headers:
@@ -651,12 +661,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentResponse"
-        "409":
-          description: Règle métier ou contrainte d'intégrité non respectée
+        "400":
+          description: Corps JSON ou champs invalides
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 400:
+                  summary: Données invalides
+                  value:
+                    instance: /api/v1/equipments
+                    detail: "Requête invalide pendant « Créer un équipement (avec\
+                      \ enregistrement optionnel de garantie) » : Corps JSON ou champs\
+                      \ invalides."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
   /api/v1/equipments/{id}/maintenance-requests:
     post:
       tags:
@@ -678,6 +700,12 @@ paths:
               $ref: "#/components/schemas/CreateMaintenanceRequest"
         required: true
       responses:
+        "503":
+          description: Service distant indisponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "500":
           description: Erreur interne
           content:
@@ -688,20 +716,20 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/equipments/42/maintenance-requests
                     detail: "Une erreur inattendue est survenue pendant « Déclarer\
                       \ une panne : vérifie la garantie (SOAP) puis crée/planifie\
                       \ l'intervention (gRPC) »."
-                    instance: /api/v1/equipments/42/maintenance-requests
-        "502":
-          description: Erreur de protocole du service distant
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
+        "201":
+          description: Demande créée et intervention éventuellement planifiée
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: "#/components/schemas/MaintenanceTicket"
         "400":
           description: Corps invalide ou date de planification non future
           content:
@@ -712,20 +740,20 @@ paths:
                 Exemple 400:
                   summary: Données invalides
                   value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/equipments/42/maintenance-requests
                     detail: "Requête invalide pendant « Déclarer une panne : vérifie\
                       \ la garantie (SOAP) puis crée/planifie l'intervention (gRPC)\
                       \ » : Corps invalide ou date de planification non future."
-                    instance: /api/v1/equipments/42/maintenance-requests
-        "201":
-          description: Demande créée et intervention éventuellement planifiée
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
+        "502":
+          description: Erreur de protocole du service distant
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/MaintenanceTicket"
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "404":
           description: Équipement introuvable
           content:
@@ -734,12 +762,6 @@ paths:
                 $ref: "#/components/schemas/ProblemDetailResponse"
         "409":
           description: Règle métier non respectée
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "503":
-          description: Service distant indisponible
           content:
             application/problem+json:
               schema:
@@ -755,7 +777,7 @@ paths:
       tags:
       - Employees
       summary: Lister les employés
-      operationId: list_1
+      operationId: list_2
       responses:
         "500":
           description: Erreur interne
@@ -767,13 +789,13 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/employees
                     detail: Une erreur inattendue est survenue pendant « Lister les
                       employés ».
-                    instance: /api/v1/employees
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "200":
           description: Liste des employés
           content:
@@ -804,19 +826,13 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/employees
                     detail: Une erreur inattendue est survenue pendant « Créer un
                       employé ».
-                    instance: /api/v1/employees
-        "409":
-          description: Adresse email déjà utilisée
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "400":
           description: "Champs requis, email ou JSON invalide"
           content:
@@ -827,13 +843,19 @@ paths:
                 Exemple 400:
                   summary: Données invalides
                   value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/employees
                     detail: "Requête invalide pendant « Créer un employé » : Champs\
                       \ requis, email ou JSON invalide."
-                    instance: /api/v1/employees
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
+        "409":
+          description: Adresse email déjà utilisée
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "201":
           description: Employé créé
           headers:
@@ -858,7 +880,7 @@ paths:
         \ avec AND. Les résultats sont triés par id croissant. Aucun résultat, y compris\
         \ pour un equipmentId inexistant, renvoie 200 avec []. Une affectation supprimé\
         e ne figure plus dans l'historique."
-      operationId: list_2
+      operationId: list_3
       parameters:
       - name: employeeId
         in: query
@@ -881,24 +903,24 @@ paths:
           - ACTIVE
           - RETURNED
       responses:
-        "500":
-          description: Erreur interne
+        "400":
+          description: Filtre numérique ou statut invalide
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
               examples:
-                Exemple 500:
-                  summary: Erreur interne
+                Exemple 400:
+                  summary: Paramètre invalide
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: "Une erreur inattendue est survenue pendant « Lister les\
-                      \ affectations (filtres optionnels : employé, équipement, statut)\
-                      \ »."
                     instance: /api/v1/assignments
+                    detail: "Requête invalide pendant « Lister les affectations (filtres\
+                      \ optionnels : employé, équipement, statut) » : Filtre numé\
+                      rique ou statut invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Paramètre invalide
         "200":
           description: "Liste des affectations, éventuellement vide"
           content:
@@ -911,24 +933,24 @@ paths:
                 Aucun résultat:
                   description: Aucun résultat
                   value: []
-        "400":
-          description: Filtre numérique ou statut invalide
+        "500":
+          description: Erreur interne
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
               examples:
-                Exemple 400:
-                  summary: Paramètre invalide
+                Exemple 500:
+                  summary: Erreur interne
                   value:
-                    title: Paramètre invalide
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Lister les affectations (filtres\
-                      \ optionnels : employé, équipement, statut) » : Filtre numé\
-                      rique ou statut invalide."
                     instance: /api/v1/assignments
+                    detail: "Une erreur inattendue est survenue pendant « Lister les\
+                      \ affectations (filtres optionnels : employé, équipement, statut)\
+                      \ »."
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
     post:
       tags:
       - Assignments
@@ -941,6 +963,18 @@ paths:
               $ref: "#/components/schemas/AssignmentRequest"
         required: true
       responses:
+        "404":
+          description: Équipement ou employé introuvable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "409":
+          description: Équipement indisponible ou conflit d'intégrité
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "400":
           description: Corps JSON ou date invalide
           content:
@@ -951,13 +985,13 @@ paths:
                 Exemple 400:
                   summary: Données invalides
                   value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/assignments
                     detail: "Requête invalide pendant « Affecter un équipement disponible\
                       \ à un employé » : Corps JSON ou date invalide."
-                    instance: /api/v1/assignments
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
         "500":
           description: Erreur interne
           content:
@@ -968,13 +1002,13 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/assignments
                     detail: Une erreur inattendue est survenue pendant « Affecter
                       un équipement disponible à un employé ».
-                    instance: /api/v1/assignments
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "201":
           description: Affectation créée
           headers:
@@ -988,18 +1022,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AssignmentResponse"
-        "404":
-          description: Équipement ou employé introuvable
+  /api/v1/notifications/{notificationId}/read:
+    patch:
+      tags:
+      - Notifications
+      summary: Marquer une notification comme lue
+      description: 404 si la notification n'existe pas ou appartient à un autre destinataire.
+      operationId: markAsRead
+      parameters:
+      - name: recipient
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
           content:
-            application/problem+json:
+            '*/*':
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "409":
-          description: Équipement indisponible ou conflit d'intégrité
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: "#/components/schemas/Notification"
   /api/v1/interventions/{interventionId}/status:
     patch:
       tags:
@@ -1019,62 +1066,8 @@ paths:
               $ref: "#/components/schemas/UpdateInterventionStatusRequest"
         required: true
       responses:
-        "500":
-          description: Erreur interne
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 500:
-                  summary: Erreur interne
-                  value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: Une erreur inattendue est survenue pendant « Faire évoluer
-                      le statut d'une intervention (gRPC UpdateInterventionStatus)
-                      ».
-                    instance: /api/v1/interventions/8/status
-        "400":
-          description: Statut ou corps invalide
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: Données invalides
-                  value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Faire évoluer le statut d'une\
-                      \ intervention (gRPC UpdateInterventionStatus) » : Statut ou\
-                      \ corps invalide."
-                    instance: /api/v1/interventions/8/status
-        "504":
-          description: Délai gRPC dépassé
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
         "404":
           description: Intervention introuvable
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "200":
-          description: Statut mis à jour
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/InterventionInfo"
-        "409":
-          description: Transition de statut refusée
           content:
             application/problem+json:
               schema:
@@ -1085,12 +1078,66 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+        "409":
+          description: Transition de statut refusée
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "500":
+          description: Erreur interne
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
+                    instance: /api/v1/interventions/8/status
+                    detail: Une erreur inattendue est survenue pendant « Faire évoluer
+                      le statut d'une intervention (gRPC UpdateInterventionStatus)
+                      ».
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "502":
           description: Réponse gRPC invalide
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+        "504":
+          description: Délai gRPC dépassé
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "400":
+          description: Statut ou corps invalide
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 400:
+                  summary: Données invalides
+                  value:
+                    instance: /api/v1/interventions/8/status
+                    detail: "Requête invalide pendant « Faire évoluer le statut d'une\
+                      \ intervention (gRPC UpdateInterventionStatus) » : Statut ou\
+                      \ corps invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
+        "200":
+          description: Statut mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterventionInfo"
   /api/v1/assignments/{id}/return:
     patch:
       tags:
@@ -1110,8 +1157,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ReturnAssignmentRequest"
       responses:
-        "404":
-          description: Affectation introuvable
+        "409":
+          description: Affectation déjà clôturée ou date incohérente
           content:
             application/problem+json:
               schema:
@@ -1126,25 +1173,19 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/assignments/42/return
                     detail: Une erreur inattendue est survenue pendant « Restituer
                       l'équipement (clôture de l'affectation) ».
-                    instance: /api/v1/assignments/42/return
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "200":
           description: Affectation clôturée
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AssignmentResponse"
-        "409":
-          description: Affectation déjà clôturée ou date incohérente
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
         "400":
           description: Date de restitution ou corps invalide
           content:
@@ -1155,13 +1196,97 @@ paths:
                 Exemple 400:
                   summary: Données invalides
                   value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/assignments/42/return
                     detail: "Requête invalide pendant « Restituer l'équipement (clô\
                       ture de l'affectation) » : Date de restitution ou corps invalide."
-                    instance: /api/v1/assignments/42/return
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
+        "404":
+          description: Affectation introuvable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+  /api/v1/notifications:
+    get:
+      tags:
+      - Notifications
+      summary: Lister mes notifications (les plus récentes d'abord)
+      operationId: list
+      parameters:
+      - name: recipient
+        in: query
+        description: "Sans sécurité seulement : it-service ou employee:<id>"
+        required: false
+        schema:
+          type: string
+        example: it-service
+      - name: unreadOnly
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: limit
+        in: query
+        required: false
+        schema:
+          maximum: 100
+          minimum: 1
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "503":
+          description: Notification Service injoignable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+  /api/v1/notifications/unread-count:
+    get:
+      tags:
+      - Notifications
+      summary: Nombre de notifications non lues
+      operationId: unreadCount
+      parameters:
+      - name: recipient
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UnreadCount"
+  /api/v1/notifications/stream:
+    get:
+      tags:
+      - Notifications
+      summary: Recevoir mes nouvelles notifications en temps réel (gRPC streaming
+        → SSE)
+      description: "Flux text/event-stream ; événement `notification` (objet Notification),\
+        \ ou `error` (service, code, message) puis fermeture si le Notification Service\
+        \ tombe."
+      operationId: stream
+      parameters:
+      - name: recipient
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
   /api/v1/interventions/{interventionId}:
     get:
       tags:
@@ -1181,29 +1306,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InterventionInfo"
-        "500":
-          description: Erreur interne
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 500:
-                  summary: Erreur interne
-                  value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
-                    detail: Une erreur inattendue est survenue pendant « Consulter
-                      une intervention (gRPC GetIntervention) ».
-                    instance: /api/v1/interventions/8
-        "504":
-          description: Délai gRPC dépassé
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
         "404":
           description: Intervention introuvable
           content:
@@ -1216,8 +1318,31 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+        "500":
+          description: Erreur interne
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 500:
+                  summary: Erreur interne
+                  value:
+                    instance: /api/v1/interventions/8
+                    detail: Une erreur inattendue est survenue pendant « Consulter
+                      une intervention (gRPC GetIntervention) ».
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "502":
           description: Réponse gRPC invalide
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "504":
+          description: Délai gRPC dépassé
           content:
             application/problem+json:
               schema:
@@ -1268,8 +1393,8 @@ paths:
 
                     event: error
                     data: {"service":"Maintenance Service","code":"UNAVAILABLE","message":"Service indisponible"}
-        "502":
-          description: Erreur gRPC avant l'ouverture du flux
+        "504":
+          description: Délai gRPC dépassé avant l'ouverture du flux
           content:
             application/problem+json:
               schema:
@@ -1280,8 +1405,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "504":
-          description: Délai gRPC dépassé avant l'ouverture du flux
+        "502":
+          description: Erreur gRPC avant l'ouverture du flux
           content:
             application/problem+json:
               schema:
@@ -1296,13 +1421,13 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/interventions/8/status-stream
                     detail: Une erreur inattendue est survenue pendant « Suivre les
                       changements de statut en temps réel (gRPC streaming → SSE) ».
-                    instance: /api/v1/interventions/8/status-stream
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "503":
           description: Maintenance Service indisponible avant l'ouverture du flux
           content:
@@ -1323,6 +1448,23 @@ paths:
           type: integer
           format: int64
       responses:
+        "400":
+          description: Identifiant invalide
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 400:
+                  summary: Paramètre invalide
+                  value:
+                    instance: /api/v1/equipments/42/warranty
+                    detail: "Requête invalide pendant « Vérifier la garantie (Warranty\
+                      \ Service — SOAP CheckWarranty) » : Identifiant invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Paramètre invalide
         "502":
           description: Réponse SOAP invalide ou faute distante
           content:
@@ -1339,50 +1481,33 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/equipments/42/warranty
                     detail: Une erreur inattendue est survenue pendant « Vérifier
                       la garantie (Warranty Service — SOAP CheckWarranty) ».
-                    instance: /api/v1/equipments/42/warranty
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "200":
           description: Résultat de la vérification SOAP
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/WarrantyCoverage"
+        "503":
+          description: Warranty Service indisponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "504":
           description: Délai SOAP dépassé
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "400":
-          description: Identifiant invalide
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: Paramètre invalide
-                  value:
-                    title: Paramètre invalide
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Vérifier la garantie (Warranty\
-                      \ Service — SOAP CheckWarranty) » : Identifiant invalide."
-                    instance: /api/v1/equipments/42/warranty
         "404":
           description: Équipement introuvable
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "503":
-          description: Warranty Service indisponible
           content:
             application/problem+json:
               schema:
@@ -1401,6 +1526,24 @@ paths:
           type: integer
           format: int64
       responses:
+        "400":
+          description: Identifiant invalide
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+              examples:
+                Exemple 400:
+                  summary: Paramètre invalide
+                  value:
+                    instance: /api/v1/equipments/42/warranty/details
+                    detail: "Requête invalide pendant « Détails du contrat de garantie\
+                      \ (Warranty Service — SOAP GetWarrantyDetails) » : Identifiant\
+                      \ invalide."
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Paramètre invalide
         "502":
           description: Réponse SOAP invalide ou faute distante
           content:
@@ -1417,46 +1560,28 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/equipments/42/warranty/details
                     detail: Une erreur inattendue est survenue pendant « Détails du
                       contrat de garantie (Warranty Service — SOAP GetWarrantyDetails)
                       ».
-                    instance: /api/v1/equipments/42/warranty/details
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "404":
           description: Équipement ou contrat introuvable
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
-        "504":
-          description: Délai SOAP dépassé
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "400":
-          description: Identifiant invalide
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-              examples:
-                Exemple 400:
-                  summary: Paramètre invalide
-                  value:
-                    title: Paramètre invalide
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
-                    detail: "Requête invalide pendant « Détails du contrat de garantie\
-                      \ (Warranty Service — SOAP GetWarrantyDetails) » : Identifiant\
-                      \ invalide."
-                    instance: /api/v1/equipments/42/warranty/details
         "503":
           description: Warranty Service indisponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+        "504":
+          description: Délai SOAP dépassé
           content:
             application/problem+json:
               schema:
@@ -1519,13 +1644,13 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/equipments/recommendations
                     detail: Une erreur inattendue est survenue pendant « Recommander
                       des équipements disponibles ».
-                    instance: /api/v1/equipments/recommendations
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "200":
           description: "Recommandations classées, éventuellement vides"
           content:
@@ -1549,13 +1674,13 @@ paths:
                 Exemple 400:
                   summary: Données invalides
                   value:
-                    title: Données invalides
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 400
-                    type: about:blank
+                    instance: /api/v1/equipments/recommendations
                     detail: "Requête invalide pendant « Recommander des équipements\
                       \ disponibles » : Type absent ou invalide, limite invalide."
-                    instance: /api/v1/equipments/recommendations
+                    type: about:blank
+                    status: 400
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Données invalides
   /api/v1/assignments/{id}:
     get:
       tags:
@@ -1570,12 +1695,12 @@ paths:
           type: integer
           format: int64
       responses:
-        "404":
-          description: Affectation introuvable
+        "200":
+          description: Affectation trouvée
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: "#/components/schemas/AssignmentResponse"
         "500":
           description: Erreur interne
           content:
@@ -1586,19 +1711,19 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/assignments/42
                     detail: Une erreur inattendue est survenue pendant « Consulter
                       une affectation ».
-                    instance: /api/v1/assignments/42
-        "200":
-          description: Affectation trouvée
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
+        "404":
+          description: Affectation introuvable
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/AssignmentResponse"
+                $ref: "#/components/schemas/ProblemDetailResponse"
     delete:
       tags:
       - Assignments
@@ -1614,12 +1739,6 @@ paths:
           type: integer
           format: int64
       responses:
-        "404":
-          description: Affectation introuvable
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
         "500":
           description: Erreur interne
           content:
@@ -1630,15 +1749,21 @@ paths:
                 Exemple 500:
                   summary: Erreur interne
                   value:
-                    title: Erreur interne
-                    timestamp: 2026-11-25T00:00:00Z
-                    status: 500
-                    type: about:blank
+                    instance: /api/v1/assignments/42
                     detail: Une erreur inattendue est survenue pendant « Supprimer
                       une affectation clôturée ».
-                    instance: /api/v1/assignments/42
+                    type: about:blank
+                    status: 500
+                    timestamp: 2026-11-25T00:00:00Z
+                    title: Erreur interne
         "204":
           description: Affectation supprimée
+        "404":
+          description: Affectation introuvable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "409":
           description: Une affectation active ne peut pas être supprimée
           content:
@@ -1964,6 +2089,12 @@ components:
         email: sarra.bensalah@assetpilot.tn
         department: Finance
         jobTitle: Comptable
+    MarkAllAsReadResult:
+      type: object
+      properties:
+        updatedCount:
+          type: integer
+          format: int64
     ScheduleInterventionRequest:
       required:
       - scheduledAt
@@ -2148,6 +2279,45 @@ components:
         returnedAt: null
         status: ACTIVE
         notes: Poste de travail principal
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        recipient:
+          type: string
+          description: "Destinataire : it-service ou employee:<id>"
+          example: employee:1
+        category:
+          type: string
+          description: MAINTENANCE ou ASSIGNMENT
+          example: MAINTENANCE
+        eventType:
+          type: string
+          description: Type de l'événement d'origine
+          example: maintenance.intervention.completed
+        title:
+          type: string
+          example: Intervention terminée
+        message:
+          type: string
+          example: La maintenance de votre équipement AST-001 est terminée.
+        assetId:
+          type: string
+          description: "assetTag de l'équipement concerné, null si aucun"
+          example: AST-001
+        referenceId:
+          type: string
+          description: "Intervention, demande ou affectation concernée, null si aucune"
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+        readAt:
+          type: string
+          format: date-time
+      description: Notification d'un employé ou du service IT
     UpdateInterventionStatusRequest:
       required:
       - status
@@ -2183,6 +2353,18 @@ components:
       example:
         returnedAt: 2026-11-24
         notes: Équipement restitué
+    UnreadCount:
+      type: object
+      properties:
+        unreadCount:
+          type: integer
+          format: int64
+    SseEmitter:
+      type: object
+      properties:
+        timeout:
+          type: integer
+          format: int64
     WarrantyDetails:
       type: object
       properties:

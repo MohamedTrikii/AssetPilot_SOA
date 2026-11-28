@@ -62,7 +62,7 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
 
     @Override
     public void markAsRead(MarkAsReadRequest request, StreamObserver<MarkAsReadResponse> responseObserver) {
-        var notification = service.markAsRead(request.getNotificationId());
+        var notification = service.markAsRead(request.getNotificationId(), request.getRecipient());
         responseObserver.onNext(MarkAsReadResponse.newBuilder()
                 .setNotification(ProtoMapper.toProto(notification))
                 .build());

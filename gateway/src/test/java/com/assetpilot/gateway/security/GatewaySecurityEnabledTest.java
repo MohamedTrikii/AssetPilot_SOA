@@ -166,6 +166,8 @@ class GatewaySecurityEnabledTest {
 
         assertThat(call("GET", "/api/v1/interventions/i-1/status-stream?access_token=" + token, null).statusCode())
                 .isEqualTo(200);
+        assertThat(call("GET", "/api/v1/notifications/stream?access_token=" + token, null).statusCode())
+                .isEqualTo(200);
         assertThat(call("GET", "/api/v1/equipments?access_token=" + token, null).statusCode()).isEqualTo(401);
     }
 }

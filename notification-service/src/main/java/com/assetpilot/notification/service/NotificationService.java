@@ -118,10 +118,23 @@ public class NotificationService {
 
     @Transactional
     public NotificationEntity markAsRead(String notificationId) {
+        return markAsRead(notificationId, null);
+    }
+
+    /**
+     * @param recipient si non vide, la notification doit appartenir à ce destinataire : sinon NOT_FOUND,
+     *                  sans révéler qu'elle existe pour quelqu'un d'autre
+     */
+    @Transactional
+    public NotificationEntity markAsRead(String notificationId, String recipient) {
         if (isBlank(notificationId)) {
             throw NotificationException.invalidArgument("notification_id est obligatoire");
         }
+        if (!isBlank(recipient)) {
+            requireRecipient(recipient);
+        }
         NotificationEntity notification = notifications.findById(notificationId)
+                .filter(n -> isBlank(recipient) || n.getRecipient().equals(recipient))
                 .orElseThrow(() -> NotificationException.notFound("Notification introuvable : " + notificationId));
         notification.markRead(Instant.now().truncatedTo(ChronoUnit.MILLIS));
         return notification;

@@ -116,6 +116,9 @@ message CountUnreadResponse {
 
 message MarkAsReadRequest {
   string notification_id = 1;
+  // Facultatif : si renseigné, la notification doit appartenir à ce destinataire (sinon NOT_FOUND).
+  // La passerelle REST le renseigne toujours, pour qu'un utilisateur ne lise que ses notifications.
+  string recipient = 2;
 }
 
 message MarkAsReadResponse {

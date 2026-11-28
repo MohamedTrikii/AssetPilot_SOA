@@ -138,7 +138,11 @@ class NotificationServiceTest {
         assertThat(service.countUnread(recipient)).isEqualTo(3);
         assertThat(service.list(recipient, false, 2)).hasSize(2);
 
-        NotificationEntity read = service.markAsRead(all.get(0).getId());
+        // Un autre destinataire ne peut pas la marquer comme lue (NOT_FOUND, sans révéler qu'elle existe)
+        assertThatThrownBy(() -> service.markAsRead(all.get(0).getId(), Recipients.IT_SERVICE))
+                .isInstanceOfSatisfying(NotificationException.class,
+                        e -> assertThat(e.getReason()).isEqualTo(NotificationException.Reason.NOT_FOUND));
+        NotificationEntity read = service.markAsRead(all.get(0).getId(), recipient);
         assertThat(read.isRead()).isTrue();
         assertThat(service.countUnread(recipient)).isEqualTo(2);
         assertThat(service.list(recipient, true, 0)).hasSize(2)
