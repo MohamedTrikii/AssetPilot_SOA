@@ -2,8 +2,15 @@ package com.assetpilot.asset_service.web;
 
 import com.assetpilot.asset_service.dto.EmployeeDtos.EmployeeRequest;
 import com.assetpilot.asset_service.dto.EmployeeDtos.EmployeeResponse;
+import com.assetpilot.asset_service.dto.ApiProblemResponse;
 import com.assetpilot.asset_service.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -34,18 +41,54 @@ public class EmployeeController {
 
     @GetMapping
     @Operation(summary = "Lister les employés")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des employés",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = EmployeeResponse.class)))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public List<EmployeeResponse> list() {
         return employeeService.findAll().stream().map(EmployeeResponse::from).toList();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un employé")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Employé trouvé",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EmployeeResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Employé introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public EmployeeResponse get(@PathVariable Long id) {
         return EmployeeResponse.from(employeeService.findById(id));
     }
 
     @PostMapping
     @Operation(summary = "Créer un employé")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Employé créé",
+                    headers = @Header(name = org.springframework.http.HttpHeaders.LOCATION,
+                            description = "URI de l'employé créé",
+                            schema = @Schema(type = "string", example = "/api/v1/employees/1")),
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EmployeeResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Champs requis, email ou JSON invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Adresse email déjà utilisée",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public ResponseEntity<EmployeeResponse> create(@Valid @RequestBody EmployeeRequest request) {
         EmployeeResponse created = EmployeeResponse.from(employeeService.create(request));
         return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
@@ -54,6 +97,23 @@ public class EmployeeController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Mettre à jour un employé")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Employé mis à jour",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EmployeeResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Champs, email ou JSON invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Employé introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Adresse email déjà utilisée",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public EmployeeResponse update(@PathVariable Long id, @Valid @RequestBody EmployeeRequest request) {
         return EmployeeResponse.from(employeeService.update(id, request));
     }
@@ -61,6 +121,18 @@ public class EmployeeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer un employé (sans affectation)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Employé supprimé"),
+            @ApiResponse(responseCode = "404", description = "Employé introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "409", description = "L'employé possède des affectations",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
     public void delete(@PathVariable Long id) {
         employeeService.delete(id);
     }

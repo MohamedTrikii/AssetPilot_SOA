@@ -4,32 +4,37 @@
     "name": "AssetPilot",
     "description": "Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et Services Web",
     "supervisor": "Dr. Ing. Ghada Feki",
-    "repo": "MohamedTrikii/AssetPilot_SOA"
+    "repo": "MohamedTrikii/AssetPilot_SOA",
+    "note": "**Travail minimum du projet.** Les tâches de l’essentiel exigé par l’énoncé sont réparties équitablement entre les membres, chacun dans son domaine. Les tâches d’innovation et de créativité (épic EP-11) s’ajoutent en plus : chaque innovation réalisée augmente la contribution du membre qui la prend."
   },
   "members": [
     {
       "id": "mohamed",
       "name": "Mohamed Triki",
       "github": "MohamedTrikii",
-      "role": "Maintenance Service (gRPC)"
+      "role": "Maintenance Service (gRPC)",
+      "keywords": "Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie"
     },
     {
       "id": "omar",
       "name": "Omar Ezzeddine",
       "github": "oyr1234",
-      "role": "API Gateway"
+      "role": "API Gateway",
+      "keywords": "API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes"
     },
     {
       "id": "ibrahim",
       "name": "Ibrahim Ben Abdallah",
       "github": "Ibrahim5501",
-      "role": "Warranty Service (SOAP)"
+      "role": "Warranty Service (SOAP)",
+      "keywords": "Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne"
     },
     {
       "id": "yessine",
       "name": "Yessine Koubaa",
       "github": "yesinekoubaa",
-      "role": "Asset Service (REST)"
+      "role": "Asset Service (REST)",
+      "keywords": "Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations"
     }
   ],
   "sprints": [
@@ -122,6 +127,10 @@
       "docs": {
         "label": "Documentation / Livrables",
         "color": "17becf"
+      },
+      "notification": {
+        "label": "Notification Service (gRPC)",
+        "color": "e377c2"
       }
     }
   },
@@ -198,10 +207,10 @@
     },
     {
       "id": "EP-11",
-      "title": "Fonctionnalités bonus",
+      "title": "Innovation et créativité (en plus du travail minimum)",
       "component": "infra",
       "priority": "could",
-      "description": "Bonus valorisés jusqu'à +2 points, à condition d'être démontrés."
+      "description": "Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés."
     }
   ],
   "items": [
@@ -279,7 +288,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [
         "B01",
         "B02"
@@ -529,9 +538,7 @@
       "points": 3,
       "sprint": "S3",
       "component": "asset",
-      "assignees": [
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "refs": [],
       "title": "Paginer et filtrer les listes d'équipements",
@@ -539,7 +546,8 @@
       "acceptance": [
         "Paramètres page, size, sort",
         "Filtres status et type",
-        "Réponse paginée documentée dans OpenAPI"
+        "Réponse paginée documentée dans OpenAPI",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
       "grading": [
         "C2"
@@ -895,7 +903,7 @@
         "omar",
         "mohamed"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B12"
       ],
@@ -932,7 +940,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B13"
       ],
@@ -940,7 +948,8 @@
       "story": "En tant qu'équipe, nous voulons des tests unitaires sur la logique métier afin d'éviter les régressions.",
       "acceptance": [
         "Tests des services / règles métier de chaque microservice",
-        "mvn test passe pour chaque module"
+        "mvn test passe pour chaque module",
+        "Répartition : chacun teste la logique métier de son service — Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset"
       ],
       "grading": [
         "C7"
@@ -955,11 +964,12 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
+        "omar",
         "mohamed",
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B13"
       ],
@@ -987,12 +997,10 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "mohamed",
         "omar",
-        "ibrahim",
-        "yessine"
+        "ibrahim"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B13",
         "B16"
@@ -1057,7 +1065,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [
         "B14"
       ],
@@ -1096,7 +1104,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B15"
       ],
@@ -1107,7 +1115,8 @@
         "Fichier .env.example versionné, .env ignoré par git, aucun secret en dur dans le dépôt",
         "Services sans état (aucune session en mémoire, état uniquement en base)",
         "Logs sur la sortie standard (pas de fichier de log)",
-        "/actuator/health exposé sur chaque service et utilisé par les healthchecks"
+        "/actuator/health exposé sur chaque service et utilisé par les healthchecks",
+        "Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)"
       ],
       "grading": [
         "C6"
@@ -1126,11 +1135,9 @@
       "sprint": "S4",
       "component": "asset",
       "assignees": [
-        "yessine",
-        "mohamed",
-        "ibrahim"
+        "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [
         "B15"
       ],
@@ -1150,6 +1157,13 @@
       ],
       "grading": [
         "C6"
+      ],
+      "branch": "feature/resilience4j",
+      "commits": [
+        "ab299ae",
+        "1acc6b8",
+        "5ec991d",
+        "d145cfb"
       ]
     },
     {
@@ -1157,13 +1171,13 @@
       "epic": "EP-09",
       "type": "task",
       "priority": "could",
-      "points": 2,
+      "points": 3,
       "sprint": "S4",
       "component": "infra",
       "assignees": [
-        "yessine"
+        "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [
         "B15"
       ],
@@ -1171,11 +1185,14 @@
       "story": "En tant que développeur, je veux suivre une requête à travers les services afin de diagnostiquer plus vite.",
       "acceptance": [
         "En-tête de corrélation propagé par la Gateway et les clients SOAP / gRPC",
-        "Identifiant présent dans les logs (MDC)"
+        "Identifiant présent dans les logs (MDC)",
+        "L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
       "grading": [
         "C6"
-      ]
+      ],
+      "branch": "feature/distributed-tracing"
     },
     {
       "id": "US-033",
@@ -1201,7 +1218,8 @@
         "Sujet, architecture, prérequis",
         "Commandes de lancement et de test",
         "Ports, URLs et exemples d'appels",
-        "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)"
+        "Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)",
+        "Répartition : chacun rédige la section de son service ; relecture croisée avant la remise"
       ],
       "grading": [
         "C8"
@@ -1231,7 +1249,10 @@
         "Problème traité et découpage en services",
         "Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)",
         "Difficultés rencontrées, limites et pistes d'amélioration",
-        "8 à 12 pages, export PDF"
+        "8 à 12 pages, export PDF",
+        "Travail d’équipe : plan, introduction, architecture, difficultés, limites et pistes d’amélioration rédigés ensemble",
+        "Chaque membre rédige la section de son service et de ses tâches (~2,5 pages)",
+        "Relecture croisée : chaque section est relue par un autre membre ; mise en forme et export PDF faits ensemble"
       ],
       "grading": [
         "C8"
@@ -1260,7 +1281,10 @@
       "acceptance": [
         "Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)",
         "Démarrage via « docker compose up » et panne simulée en direct (résilience)",
-        "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)"
+        "Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)",
+        "Travail d’équipe : scénario de démo construit ensemble et répété au moins deux fois en conditions réelles",
+        "Chaque membre présente sa partie et doit pouvoir expliquer les trois protocoles, la résilience et Docker",
+        "Préparation commune aux questions individuelles (questions types et réponses partagées)"
       ],
       "grading": [
         "C8"
@@ -1342,9 +1366,7 @@
       "sprint": "S3",
       "component": "docs",
       "assignees": [
-        "ibrahim",
-        "mohamed",
-        "yessine"
+        "ibrahim"
       ],
       "status": "todo",
       "grading": [
@@ -1372,9 +1394,10 @@
       "sprint": "S3",
       "component": "gateway",
       "assignees": [
-        "omar"
+        "omar",
+        "mohamed"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "grading": [
         "C7"
       ],
@@ -1382,7 +1405,8 @@
       "story": "En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de garantir le point d'entrée unique.",
       "acceptance": [
         "Test des routes /api/v1/**, /ws/**, /swagger-ui/**",
-        "Test de la configuration CORS"
+        "Test de la configuration CORS",
+        "Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; reste le test CORS"
       ]
     },
     {
@@ -1398,7 +1422,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "grading": [
         "BONUS",
         "C7"
@@ -1408,8 +1432,10 @@
       "acceptance": [
         "Workflow par service (matrix) : mvn -B verify",
         "Build des images Docker",
-        "Badge de statut dans le README"
-      ]
+        "Badge de statut dans le README",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+      ],
+      "branch": "feature/ci-pipeline"
     },
     {
       "depends_on": [],
@@ -1422,9 +1448,9 @@
       "sprint": "S5",
       "component": "gateway",
       "assignees": [
-        "omar"
+        "mohamed"
       ],
-      "status": "backlog",
+      "status": "done",
       "grading": [
         "BONUS"
       ],
@@ -1433,8 +1459,10 @@
       "acceptance": [
         "Validation d'un JWT (Spring Security resource server)",
         "Clé / issuer injectés par variable d'environnement",
-        "Démontré avec Postman (401 sans jeton, 200 avec)"
-      ]
+        "Démontré avec Postman (401 sans jeton, 200 avec)",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+      ],
+      "branch": "feature/keycloak-auth"
     },
     {
       "depends_on": [
@@ -1448,10 +1476,7 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [
-        "ibrahim",
-        "yessine"
-      ],
+      "assignees": [],
       "status": "backlog",
       "grading": [
         "BONUS",
@@ -1461,7 +1486,8 @@
       "story": "En tant qu'équipe, nous voulons tester la persistance contre une vraie base PostgreSQL afin d'éviter les écarts H2 / production.",
       "acceptance": [
         "@Testcontainers + PostgreSQLContainer sur au moins un service",
-        "Exécuté par la CI"
+        "Exécuté par la CI",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ]
     },
     {
@@ -1475,10 +1501,9 @@
       "sprint": "S5",
       "component": "maintenance",
       "assignees": [
-        "mohamed",
-        "yessine"
+        "mohamed"
       ],
-      "status": "backlog",
+      "status": "done",
       "grading": [
         "BONUS"
       ],
@@ -1488,7 +1513,8 @@
         "Conteneur RabbitMQ dans docker-compose",
         "Événement publié par Maintenance et consommé par Asset",
         "Démontré en soutenance"
-      ]
+      ],
+      "branch": "feature/notification-service"
     },
     {
       "depends_on": [
@@ -1503,10 +1529,9 @@
       "sprint": "S5",
       "component": "infra",
       "assignees": [
-        "yessine",
-        "omar"
+        "mohamed"
       ],
-      "status": "backlog",
+      "status": "done",
       "grading": [
         "BONUS",
         "C6"
@@ -1516,8 +1541,894 @@
       "acceptance": [
         "Micrometer Tracing + exporteur OTLP",
         "Conteneur Jaeger / Zipkin dans docker-compose",
-        "Trace complète Gateway → Asset → Warranty / Maintenance démontrée"
+        "Trace complète Gateway → Asset → Warranty / Maintenance démontrée",
+        "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+      ],
+      "branch": "feature/distributed-tracing"
+    },
+    {
+      "id": "US-044",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5"
+      ],
+      "title": "Alléger les images Docker des services",
+      "story": "En tant qu'équipe, je veux des images Docker légères afin d'accélérer le déploiement et de réduire la surface d'attaque.",
+      "acceptance": [
+        "Image d'exécution JRE minimale (Alpine ou distroless) pour chaque service",
+        "Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code",
+        "Taille des images mesurée avant/après et reportée dans le rapport",
+        "docker compose up --build fonctionne toujours, healthchecks UP"
       ]
+    },
+    {
+      "id": "US-045",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "must",
+      "points": 1,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [
+        "US-031"
+      ],
+      "grading": [
+        "C6"
+      ],
+      "title": "Script de démonstration de la panne du Warranty Service",
+      "story": "En tant qu'équipe, je veux un script qui simule la panne du Warranty Service afin de démontrer la résilience sans hésitation pendant la soutenance.",
+      "acceptance": [
+        "scripts/demo-resilience.sh et .ps1 : arrêt du Warranty Service, déclarations de panne en mode dégradé (UNKNOWN)",
+        "Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)",
+        "Redémarrage du Warranty Service et retour à la normale vérifié"
+      ],
+      "branch": "feature/demo-resilience"
+    },
+    {
+      "id": "US-046",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "must",
+      "points": 5,
+      "sprint": "S4",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli)",
+      "story": "En tant que client de l'API, je veux une réponse rapide et explicite quand un service est en panne afin de ne pas attendre indéfiniment.",
+      "acceptance": [
+        "Timeouts de connexion et de lecture sur chaque route",
+        "Circuit breaker par route (Asset, Warranty) avec route de repli",
+        "Repli : réponse Problem Details 503 indiquant le service indisponible",
+        "Démontré en arrêtant asset-service ou warranty-service"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "7450ebd",
+        "158a19c"
+      ]
+    },
+    {
+      "id": "US-047",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Réponses d'erreur homogènes de la Gateway",
+      "story": "En tant que développeur front-end, je veux que les erreurs de la Gateway aient le même format que celles des services afin de les traiter de façon uniforme.",
+      "acceptance": [
+        "Route inconnue → 404, service injoignable → 502/503, délai dépassé → 504",
+        "Corps au format Problem Details (RFC 7807), comme l'Asset Service",
+        "Cas couverts par des tests"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "7450ebd",
+        "158a19c"
+      ]
+    },
+    {
+      "id": "US-048",
+      "epic": "EP-07",
+      "type": "story",
+      "priority": "should",
+      "points": 2,
+      "sprint": "S3",
+      "component": "gateway",
+      "assignees": [
+        "omar"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Journaliser les requêtes traversant la Gateway",
+      "story": "En tant qu'exploitant, je veux voir chaque requête dans les logs de la Gateway afin de diagnostiquer rapidement une panne.",
+      "acceptance": [
+        "Une ligne par requête sur stdout : méthode, chemin, route, statut, durée",
+        "Aucune donnée sensible journalisée (en-tête Authorization masqué)"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "7450ebd",
+        "158a19c"
+      ]
+    },
+    {
+      "id": "US-049",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5"
+      ],
+      "title": "Durcir le docker-compose.yml",
+      "story": "En tant qu'équipe, je veux un Compose proche de la production afin de montrer une orchestration maîtrisée.",
+      "acceptance": [
+        "Limites de mémoire et de CPU pour chaque conteneur",
+        "Ports des bases de données publiés seulement dans un profil ou un fichier dev",
+        "Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement"
+      ]
+    },
+    {
+      "id": "US-050",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C7",
+        "C8"
+      ],
+      "title": "Exécuter automatiquement la collection Postman (Newman)",
+      "story": "En tant qu'équipe, je veux lancer tous les scénarios Postman en une commande afin de vérifier l'application avant chaque démo.",
+      "acceptance": [
+        "scripts/run-api-tests.sh et .ps1 lancent la collection avec Newman (ou npx newman)",
+        "Rapport lisible en sortie ; code de retour non nul en cas d'échec",
+        "Commande documentée dans le README"
+      ],
+      "branch": "feature/newman"
+    },
+    {
+      "id": "US-051",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "must",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C5",
+        "C8"
+      ],
+      "title": "Tester le lancement sur une machine neuve et écrire le guide de dépannage",
+      "story": "En tant qu'enseignante, je veux lancer le projet sans aide sur ma machine afin de l'évaluer.",
+      "acceptance": [
+        "git clone + docker compose up --build testé sur une machine sans cache Docker",
+        "Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser"
+      ]
+    },
+    {
+      "id": "US-052",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Enregistrer une garantie (opération SOAP RegisterWarranty)",
+      "story": "En tant que gestionnaire de parc, je veux enregistrer la garantie d'un nouvel équipement afin qu'elle soit vérifiée lors des pannes.",
+      "acceptance": [
+        "Contract-first : RegisterWarrantyRequest/Response ajoutés au XSD avant le code",
+        "WSDL régénéré et valide ; copie du XSD dans l'Asset Service synchronisée",
+        "SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES",
+        "Tests de l'endpoint (succès et faults)"
+      ],
+      "branch": "feature/warranty-soap"
+    },
+    {
+      "id": "US-053",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties)",
+      "story": "En tant que gestionnaire de parc, je veux connaître les garanties qui expirent dans les prochains jours afin d'anticiper leur renouvellement.",
+      "acceptance": [
+        "Contract-first : opération ajoutée au XSD avec le paramètre days",
+        "SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0",
+        "Tests de l'endpoint"
+      ],
+      "branch": "feature/warranty-soap"
+    },
+    {
+      "id": "US-054",
+      "epic": "EP-05",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "warranty",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C4"
+      ],
+      "title": "Valider et journaliser les messages SOAP (intercepteurs)",
+      "story": "En tant qu'exploitant, je veux que tout message SOAP non conforme au XSD soit rejeté et que chaque échange soit tracé afin de diagnostiquer les erreurs d'un partenaire.",
+      "acceptance": [
+        "PayloadValidatingInterceptor : requêtes et réponses validées contre le XSD",
+        "Message invalide → SOAP Fault client explicite",
+        "Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout"
+      ],
+      "branch": "feature/warranty-soap"
+    },
+    {
+      "id": "US-055",
+      "epic": "EP-06",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [
+        "US-052"
+      ],
+      "grading": [
+        "C1",
+        "C6"
+      ],
+      "title": "Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty)",
+      "story": "En tant que gestionnaire de parc, je veux saisir la garantie en même temps que l'équipement afin de ne pas l'oublier.",
+      "acceptance": [
+        "Champs de garantie optionnels dans la création d'un équipement (REST)",
+        "Appel SOAP RegisterWarranty via WebServiceTemplate, avec timeout",
+        "Retry et circuit breaker « warranty » réutilisés ; repli : équipement créé, garantie marquée à enregistrer",
+        "Test d'intégration avec MockWebServiceServer"
+      ],
+      "branch": "feature/asset-register-warranty"
+    },
+    {
+      "id": "US-056",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "must",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "in-progress",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C1",
+        "C8"
+      ],
+      "title": "Schéma d'architecture final",
+      "story": "En tant que lecteur du rapport, je veux un schéma exact de l'architecture afin de comprendre les services, leurs bases et leurs flux.",
+      "acceptance": [
+        "Diagramme : services, bases, Gateway, protocoles et sens des appels",
+        "Source versionnée (Mermaid ou draw.io) et image exportée",
+        "Intégré au README et au rapport",
+        "Schéma ASCII déjà présent dans le README : reste la source Mermaid / draw.io et l'image exportée"
+      ]
+    },
+    {
+      "id": "US-057",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Gérer les modifications concurrentes (verrouillage optimiste et ETag)",
+      "story": "En tant que gestionnaire de parc, je veux être averti si quelqu'un a modifié un équipement en même temps que moi afin de ne pas écraser ses changements.",
+      "acceptance": [
+        "Champ @Version sur Equipment, Employee et Assignment (migration Flyway)",
+        "En-tête ETag sur GET ; If-Match accepté sur PUT",
+        "Version obsolète → 412 Precondition Failed (ou 409) en Problem Details",
+        "Tests des cas concurrents"
+      ]
+    },
+    {
+      "id": "US-058",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "must",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Compléter la documentation OpenAPI",
+      "story": "En tant que développeur front-end, je veux une spécification OpenAPI complète afin d'intégrer l'API sans lire le code.",
+      "acceptance": [
+        "@ApiResponse pour chaque code renvoyé (200, 201, 204, 400, 404, 409, 503)",
+        "Exemples de requêtes et schéma ProblemDetail documenté",
+        "docs/openapi/openapi.json et .yaml régénérés et à jour"
+      ],
+      "branch": "feature/asset-service"
+    },
+    {
+      "id": "US-059",
+      "epic": "EP-03",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2"
+      ],
+      "title": "Consulter l'historique des affectations",
+      "story": "En tant que gestionnaire de parc, je veux voir l'historique des affectations d'un employé ou d'un équipement afin de savoir qui l'a utilisé.",
+      "acceptance": [
+        "GET /api/v1/employees/{id}/assignments et GET /api/v1/equipments/{id}/assignments",
+        "Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas",
+        "Tests et documentation OpenAPI"
+      ],
+      "branch": "feature/asset-service"
+    },
+    {
+      "id": "US-060",
+      "epic": "EP-06",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S4",
+      "component": "asset",
+      "assignees": [
+        "ibrahim",
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-053"
+      ],
+      "grading": [
+        "C2"
+      ],
+      "title": "Exposer en REST les garanties qui expirent bientôt",
+      "story": "En tant que gestionnaire de parc, je veux la liste des équipements dont la garantie expire bientôt afin de planifier leur renouvellement.",
+      "acceptance": [
+        "GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)",
+        "Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements",
+        "503 explicite si le Warranty Service est indisponible ; test d'intégration",
+        "Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests"
+      ]
+    },
+    {
+      "id": "US-061",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S3",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C7"
+      ],
+      "title": "Tester la couche web de l'Asset Service (@WebMvcTest)",
+      "story": "En tant qu'équipe, je veux des tests rapides des contrôleurs afin de garantir les codes HTTP et le format des erreurs.",
+      "acceptance": [
+        "@WebMvcTest pour chaque contrôleur, services simulés",
+        "Codes HTTP, validation des entrées et Problem Details vérifiés"
+      ],
+      "branch": "feature/asset-service"
+    },
+    {
+      "id": "US-062",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 7,
+      "sprint": "S4",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "Supervision des services avec Prometheus et Grafana",
+      "story": "En tant qu'exploitant, je veux suivre l'état et les métriques de tous les services sur un tableau de bord afin de repérer une panne en un coup d'œil.",
+      "acceptance": [
+        "Endpoint /actuator/prometheus exposé par les 4 services (Micrometer)",
+        "Prometheus et Grafana ajoutés au docker-compose (réseau dédié, volumes, healthchecks)",
+        "Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers",
+        "Démontré pendant la panne simulée (circuit OPEN visible)"
+      ],
+      "commits": [
+        "ca8e1b0"
+      ]
+    },
+    {
+      "id": "US-063",
+      "epic": "EP-10",
+      "type": "story",
+      "priority": "should",
+      "points": 2,
+      "sprint": "S5",
+      "component": "docs",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C2",
+        "C8"
+      ],
+      "title": "Guide d'utilisation de l'API REST pour le front-end",
+      "story": "En tant que développeur front-end, je veux un guide de l'API afin de l'intégrer sans lire le code.",
+      "acceptance": [
+        "Conventions : URI, verbes, codes HTTP, format Problem Details, versionnement /api/v1",
+        "Exemples curl des scénarios principaux (via la Gateway)",
+        "Intégré au README et relu par un autre membre"
+      ],
+      "branch": "feature/asset-service"
+    },
+    {
+      "id": "US-064",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C8"
+      ],
+      "title": "Front-end web React pour la démonstration",
+      "story": "En tant qu'utilisateur du parc, je veux une interface web afin de gérer équipements, employés, affectations et maintenances sans passer par curl ni grpcurl.",
+      "acceptance": [
+        "React + Vite + TypeScript dans frontend/, n'appelle que la Gateway",
+        "Les 5 scénarios de démo du prompt sont réalisables depuis l'interface (affectation, conflit 412, panne, suivi SSE, repli de garantie)",
+        "ETag / If-Match respecté, erreurs Problem Details affichées clairement",
+        "npm run build, npm run lint et npm test passent ; README du front"
+      ],
+      "branch": "feature/frontend"
+    },
+    {
+      "id": "US-065",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "gateway",
+      "points": 8,
+      "depends_on": [],
+      "title": "Comptes employé et service IT : authentification Keycloak avec rôles",
+      "story": "En tant qu'utilisateur, je veux me connecter avec un compte employé ou service IT afin de n'accéder qu'aux fonctions et aux données de mon rôle.",
+      "acceptance": [
+        "Keycloak dans docker-compose avec un realm AssetPilot importé au démarrage",
+        "Rôles EMPLOYEE, IT_AGENT et ADMIN, avec des comptes de démonstration",
+        "La Gateway valide le jeton JWT et transmet l’identité et les rôles aux services",
+        "Le frontend se connecte via OIDC et adapte les menus au rôle",
+        "Sans jeton : 401 ; rôle insuffisant : 403 (Problem Details)"
+      ],
+      "branch": "feature/keycloak-auth"
+    },
+    {
+      "id": "US-066",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 8,
+      "depends_on": [],
+      "title": "Nouveau microservice notification-service (gRPC)",
+      "story": "En tant que plateforme AssetPilot, je veux un service dédié aux notifications afin de centraliser leur stockage et leur diffusion en temps réel.",
+      "acceptance": [
+        "Contrat notification.proto : ListNotifications, MarkAsRead, StreamNotifications (streaming serveur)",
+        "Base PostgreSQL dédiée, Dockerfile multi-stage, healthcheck et Actuator",
+        "Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus",
+        "Tests unitaires et d’intégration (Testcontainers)"
+      ],
+      "branch": "feature/notification-service"
+    },
+    {
+      "id": "US-067",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 5,
+      "depends_on": [
+        "US-042",
+        "US-066"
+      ],
+      "title": "Diffuser les événements métier via RabbitMQ (exchange assetpilot.events)",
+      "story": "En tant qu'employé ou agent IT, je veux être notifié des événements qui me concernent afin de suivre mes équipements et mes tickets sans actualiser la page.",
+      "acceptance": [
+        "Exchange topic assetpilot.events avec les routing keys maintenance.request.created, maintenance.intervention.scheduled, .status-changed, .completed, .cancelled, asset.equipment.assigned et .returned (contrat : docs/events/README.md)",
+        "notification-service consomme les événements et crée les notifications des bons destinataires",
+        "File d’erreurs (dead-letter queue), messages idempotents (identifiant d’événement) et nouvelles tentatives",
+        "Si notification-service est arrêté, les événements restent dans RabbitMQ et sont livrés au redémarrage"
+      ],
+      "branch": "feature/notification-service"
+    },
+    {
+      "id": "US-068",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed",
+        "ibrahim"
+      ],
+      "status": "done",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 5,
+      "depends_on": [
+        "US-065",
+        "US-067"
+      ],
+      "title": "Notifications en temps réel dans le frontend",
+      "story": "En tant qu'utilisateur connecté, je veux voir mes notifications en temps réel afin de réagir rapidement.",
+      "acceptance": [
+        "Le flux gRPC StreamNotifications est relayé vers le navigateur en SSE via la Gateway",
+        "Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »",
+        "Reconnexion automatique du flux après une coupure"
+      ],
+      "branch": "feature/notifications-frontend",
+      "commits": [
+        "643c392"
+      ]
+    },
+    {
+      "id": "US-069",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 8,
+      "depends_on": [
+        "US-065",
+        "US-066"
+      ],
+      "title": "Messagerie employé ↔ service IT attachée aux interventions",
+      "story": "En tant qu'employé, je veux échanger avec le service IT dans le fil de mon intervention afin de suivre et préciser ma demande.",
+      "acceptance": [
+        "RPC SendMessage et ListMessages par intervention dans notification-service",
+        "Seuls le demandeur et les agents IT peuvent lire et écrire dans le fil",
+        "Chaque nouveau message notifie l’autre partie en temps réel",
+        "Fil de discussion visible sur la page détail de l’intervention"
+      ],
+      "branch": "feature/messaging"
+    },
+    {
+      "id": "US-070",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "asset",
+      "points": 5,
+      "depends_on": [
+        "US-065"
+      ],
+      "title": "Portail employé : mes équipements, déclarer une panne, mes tickets",
+      "story": "En tant qu'employé, je veux un espace personnel afin de voir mes équipements, déclarer une panne et suivre mes tickets.",
+      "acceptance": [
+        "Page « Mes équipements » limitée aux affectations de l’employé connecté",
+        "Déclaration de panne depuis un équipement : intervention créée et service IT notifié",
+        "Page « Mes tickets » avec statut et accès au fil de messages"
+      ]
+    },
+    {
+      "id": "US-071",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "notification",
+      "points": 3,
+      "depends_on": [
+        "US-067"
+      ],
+      "title": "Escalade automatique des tickets non pris en charge",
+      "story": "En tant que responsable IT, je veux être alerté quand un ticket n'est pas pris en charge à temps afin de respecter les délais de service.",
+      "acceptance": [
+        "Délai configurable ; message différé RabbitMQ (TTL + dead-letter exchange)",
+        "Notification d’escalade envoyée aux agents IT et à l’administrateur",
+        "Aucune escalade si le ticket a changé de statut entre-temps"
+      ]
+    },
+    {
+      "id": "US-072",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "warranty",
+      "points": 3,
+      "depends_on": [
+        "US-067"
+      ],
+      "title": "Alerte d’expiration de garantie et notifications par email",
+      "story": "En tant qu'agent IT, je veux être prévenu avant l'expiration d'une garantie afin de la renouveler à temps.",
+      "acceptance": [
+        "Tâche planifiée qui utilise ListExpiringWarranties et publie warranty.expiring",
+        "Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo",
+        "Préférences de notification par utilisateur (application, email)"
+      ]
+    },
+    {
+      "id": "US-073",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "sprint": "S5",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "grading": [
+        "BONUS"
+      ],
+      "component": "infra",
+      "points": 3,
+      "depends_on": [
+        "US-067"
+      ],
+      "title": "Supervision de RabbitMQ et démonstration de résilience des notifications",
+      "story": "En tant qu'équipe, je veux superviser la messagerie et démontrer sa résilience afin de la présenter en soutenance.",
+      "acceptance": [
+        "Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files",
+        "Identifiant de corrélation transmis dans les en-têtes des messages",
+        "Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage"
+      ]
+    },
+    {
+      "id": "US-074",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 3,
+      "sprint": "S5",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [],
+      "title": "Recommander des équipements disponibles lors d'une affectation",
+      "story": "En tant qu'agent IT, je veux des suggestions d'équipements disponibles du bon type afin d'affecter plus vite.",
+      "acceptance": [
+        "GET /api/v1/equipments/recommendations?type&limit (limite 1..50)",
+        "Suggestions affichées dans la boîte d'affectation du front-end",
+        "Tests unitaires et WebMvc"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "683388e"
+      ]
+    },
+    {
+      "id": "US-075",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 5,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [
+        "US-066"
+      ],
+      "grading": [
+        "BONUS",
+        "C6"
+      ],
+      "title": "Outbox transactionnelle pour les événements RabbitMQ",
+      "story": "En tant qu'équipe, nous voulons enregistrer chaque événement dans la même transaction que la donnée afin de ne perdre aucun événement quand RabbitMQ est indisponible.",
+      "acceptance": [
+        "Table outbox (Flyway) écrite dans la transaction métier (Asset et Maintenance)",
+        "Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ",
+        "Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu"
+      ],
+      "branch": "feature/transactional-outbox"
     }
   ],
   "grading": [

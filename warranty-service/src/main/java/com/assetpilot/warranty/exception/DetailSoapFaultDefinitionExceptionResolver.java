@@ -47,6 +47,13 @@ public class DetailSoapFaultDefinitionExceptionResolver extends SoapFaultAnnotat
         } else if (ex instanceof InvalidContractException ice) {
             serviceFault.setErrorCode("INVALID_WARRANTY_REQUEST");
             serviceFault.setErrorMessage(ice.getMessage());
+        } else if (ex instanceof DuplicateWarrantyException dwe) {
+            serviceFault.setErrorCode("DUPLICATE_WARRANTY");
+            serviceFault.setErrorMessage(dwe.getMessage());
+            serviceFault.setAssetId(dwe.getAssetId());
+        } else if (ex instanceof InvalidWarrantyDatesException idwe) {
+            serviceFault.setErrorCode("INVALID_WARRANTY_DATES");
+            serviceFault.setErrorMessage(idwe.getMessage());
         } else {
             serviceFault.setErrorCode("INTERNAL_SERVER_ERROR");
             serviceFault.setErrorMessage(ex.getMessage() != null ? ex.getMessage() : "Une erreur interne est survenue.");

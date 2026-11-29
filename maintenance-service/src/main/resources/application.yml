@@ -21,6 +21,29 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+  # Broker des événements métier (utilisé seulement si assetpilot.events.enabled=true)
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    # Confirmations du broker : l'outbox ne marque un événement publié qu'une fois accepté
+    publisher-confirm-type: simple
+    # Traçage (US-043) : le contexte de trace suit aussi les messages RabbitMQ
+    template:
+      observation-enabled: true
+
+# Événements métier : désactivés par défaut (mode local et tests), activés dans Docker Compose
+assetpilot:
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    exchange: assetpilot.events
+    # Outbox (US-075) : relais toutes les secondes (1000 ms), purge des événements publiés après 7 jours
+    outbox:
+      poll-interval: 1000
+      batch-size: 50
+      retention: 7d
+
 # Port HTTP d'administration (Actuator / healthcheck uniquement)
 server:
   port: ${SERVER_PORT:8084}
@@ -32,14 +55,27 @@ grpc:
     reflection-service-enabled: true
 
 management:
+  # Traçage distribué (US-043) : export OTLP actif seulement si MANAGEMENT_OTLP_TRACING_ENDPOINT est défini
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       probes:
         enabled: true
+  # Une panne de RabbitMQ ne rend pas le service DOWN : les gRPC restent disponibles
+  health:
+    rabbit:
+      enabled: false
+  # Histogrammes de latence (quantiles p95/p99 calculés dans Prometheus) pour les appels gRPC
+  metrics:
+    distribution:
+      percentiles-histogram:
+        grpc.server.processing.duration: true
 
 logging:
   level:

@@ -32,6 +32,9 @@
 
         <!-- Client SOAP : génération JAXB depuis le XSD du Warranty Service -->
         <jaxb-maven-plugin.version>4.0.8</jaxb-maven-plugin.version>
+
+        <!-- Résilience des appels inter-services (circuit breaker, retry avec backoff) -->
+        <resilience4j.version>2.2.0</resilience4j.version>
     </properties>
 
     <dependencyManagement>
@@ -105,9 +108,29 @@
         </dependency>
 
         <!-- État de santé du service -->
+        <!-- Événements métier sur RabbitMQ (exchange assetpilot.events) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Export des métriques au format Prometheus (/actuator/prometheus) -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- Traçage distribué (US-043) : spans exportés en OTLP vers Jaeger -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-exporter-otlp</artifactId>
         </dependency>
 
         <!-- Client gRPC vers le Maintenance Service -->
@@ -133,6 +156,17 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+
+        <!-- Résilience : circuit breaker et retry avec backoff (annotations appliquées par AOP) -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot3</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
         <!-- Tests unitaires et tests d'intégration -->
@@ -185,10 +219,22 @@
                 </configuration>
                 <executions>
                     <execution>
+                        <id>generate-protobuf-java</id>
                         <goals>
                             <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <temporaryProtoFileDirectory>${project.build.directory}/protoc-dependencies/java</temporaryProtoFileDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-grpc-java</id>
+                        <goals>
                             <goal>compile-custom</goal>
                         </goals>
+                        <configuration>
+                            <temporaryProtoFileDirectory>${project.build.directory}/protoc-dependencies/grpc</temporaryProtoFileDirectory>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -212,7 +258,32 @@
                     </schemaIncludes>
                     <generatePackage>com.assetpilot.asset_service.client.warranty.soap</generatePackage>
                     <generateDirectory>${project.build.directory}/generated-sources/jaxb</generateDirectory>
+                    <addCompileSourceRoot>true</addCompileSourceRoot>
+                    <cleanPackageDirectories>true</cleanPackageDirectories>
                 </configuration>
+            </plugin>
+
+            <!-- Enregistrement des sources générées (Protobuf gRPC & JAXB SOAP) dans le classpath du projet pour les IDEs (VS Code, IntelliJ, Eclipse) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-generated-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/protobuf/java</source>
+                                <source>${project.build.directory}/generated-sources/protobuf/grpc-java</source>
+                                <source>${project.build.directory}/generated-sources/jaxb</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

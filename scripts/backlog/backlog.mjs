@@ -21,6 +21,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BACKLOG = join(ROOT, 'docs', 'backlog', 'backlog.json');
 const MARKDOWN = join(ROOT, 'docs', 'backlog', 'PRODUCT_BACKLOG.md');
 const SPRINTS_DIR = join(ROOT, 'docs', 'backlog', 'sprints');
+const TEAM_SUMMARY = join(ROOT, 'docs', 'backlog', 'sprint2', 'BILAN_EQUIPE.md');
+const CONTRIBUTIONS = join(ROOT, 'docs', 'backlog', 'sprint2', 'CONTRIBUTIONS.md');
 const MARKER = 'backlog-id';
 const MANAGED_PREFIXES = ['type:', 'priority:', 'component:', 'status:', 'epic:', 'grading:'];
 
@@ -112,12 +114,18 @@ function render(data) {
   L.push(`- Statuts : ${Object.keys(enums.status).map((s) => `${STATUS_ICON[s] ?? ''} ${enums.status[s]} (${items.filter((i) => i.status === s).length})`).join(' · ')}`, '');
 
   L.push('## Équipe et charge', '');
-  L.push('| Membre | GitHub | Rôle | Éléments | Points | Terminés |', '|---|---|---|---:|---:|---:|');
+  L.push('| Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |', '|---|---|---|---:|---:|---:|---:|---:|---:|');
+  // Part réelle : une tâche partagée est divisée entre ses membres
+  const share = (arr) => arr.reduce((s, i) => s + (i.points || 0) / i.assignees.length, 0);
+  const fmt = (n) => n.toFixed(1).replace('.', ',');
   for (const m of data.members) {
     const mine = items.filter((i) => (i.assignees || []).includes(m.id));
-    L.push(`| ${m.name} | ${m.github ? `@${m.github}` : '—'} | ${m.role ?? ''} | ${mine.length} | ${sum(mine)} | ${mine.filter((i) => i.status === 'done').length} |`);
+    const done = mine.filter((i) => i.status === 'done');
+    L.push(`| ${m.name} | ${m.github ? `@${m.github}` : '—'} | ${m.role ?? ''} | ${mine.length} | ${sum(mine)} | ${done.length} | ${fmt(share(done))} | ${fmt(share(mine.filter((i) => i.status !== 'done')))} | **${fmt(share(mine))}** |`);
   }
-  L.push('', '_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._', '');
+  L.push('', '_Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  ');
+  L.push('_Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._', '');
+  if (data.project.note) L.push(`> ${data.project.note}`, '');
 
   L.push('## Sprints', '');
   L.push('| Sprint | Période | Objectif | Éléments | Points |', '|---|---|---|---:|---:|');
@@ -138,7 +146,7 @@ function render(data) {
     L.push('');
   }
 
-  L.push('## Backlog par épic', '');
+  L.push('## Backlog complet par partie', '', '_Chaque partie du projet (épic) avec ses tâches et leur(s) responsable(s)._', '');
   for (const e of data.epics) {
     const its = items.filter((i) => i.epic === e.id);
     L.push(`### ${e.id} — ${e.title}`, '', `${e.description}  `, `Composant : ${enums.component[e.component].label} · ${its.length} éléments · ${sum(its)} pts`, '');
@@ -147,6 +155,30 @@ function render(data) {
     for (const i of its) {
       L.push(`| ${i.id} | ${i.title} | ${enums.type[i.type]} | ${enums.priority[i.priority]} | ${i.points ?? '—'} | ${i.sprint ?? '—'} | ${owners(data, i)} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} | ${(i.refs || []).join(', ')} |`);
     }
+    L.push('');
+  }
+
+  L.push('## Tâches de chaque membre', '');
+  const epicTitle = (id) => (data.epics.find((e) => e.id === id) || {}).title || id;
+  for (const m of data.members) {
+    const mine = items.filter((i) => (i.assignees || []).includes(m.id));
+    const solo = mine.filter((i) => i.assignees.length === 1);
+    L.push(`### ${m.name} — ${m.role ?? ''}`, '');
+    L.push(`${mine.length} éléments (${solo.length} individuels, ${mine.length - solo.length} partagés) · ${sum(mine)} pts · ${mine.filter((i) => i.status === 'done').length} terminés`, '');
+    L.push('| ID | Tâche | Partie | Sprint | Pts | Avec | Statut |', '|---|---|---|---|---:|---|---|');
+    const order = (i) => (i.sprint ?? 'S9') + (i.assignees.length > 1 ? '1' : '0') + i.id;
+    for (const i of [...mine].sort((a, b) => order(a).localeCompare(order(b)))) {
+      const others = i.assignees.filter((a) => a !== m.id);
+      const avec = !others.length ? '—' : others.length === data.members.length - 1 ? 'toute l’équipe' : others.map((a) => memberName(data, a)).join(', ');
+      L.push(`| ${i.id} | ${i.title} | ${epicTitle(i.epic)} | ${i.sprint ?? '—'} | ${i.points ?? '—'} | ${avec} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} |`);
+    }
+    L.push('');
+  }
+  const free = items.filter((i) => !(i.assignees || []).length);
+  if (free.length) {
+    L.push('### Innovation et créativité — à prendre librement', '');
+    L.push('| ID | Tâche | Sprint | Pts |', '|---|---|---|---:|');
+    for (const i of free) L.push(`| ${i.id} | ${i.title} | ${i.sprint ?? '—'} | ${i.points ?? '—'} |`);
     L.push('');
   }
 
@@ -275,11 +307,157 @@ function cmdSet(args) {
 }
 const E = (data, it) => `${data.enums.status[it.status]}, sprint ${it.sprint ?? '—'}, ${(it.assignees || []).join(', ') || 'non affecté'}`;
 
+// ---------------------------------------------------------------- bilan de l'équipe
+
+const pts = (arr) => arr.reduce((t, i) => t + (i.points || 0), 0);
+const part = (arr) => arr.reduce((t, i) => t + (i.points || 0) / Math.max(1, i.assignees.length), 0);
+const num = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
+const pct = (a, b) => `${Math.round((100 * a) / Math.max(1, b))} %`;
+const INNOVATION_EPIC = 'EP-11';
+
+/** Tableau résumé : avancement de l'équipe et de chaque membre */
+function renderTeamSummary(data) {
+  const { enums } = data;
+  const items = data.items;
+  const done = items.filter((i) => i.status === 'done');
+  const L = [];
+  L.push(`# Bilan de l'équipe — ${data.project.name}`, '');
+  L.push(`> Fichier **généré** depuis [../backlog.json](../backlog.json) par \`node scripts/backlog/backlog.mjs render\` — ne pas modifier à la main.`);
+  L.push(`> Détail de chaque membre : [CONTRIBUTIONS.md](CONTRIBUTIONS.md).`, '');
+
+  L.push('## Avancement global', '');
+  L.push('| Indicateur | Valeur |', '|---|---:|');
+  L.push(`| Tâches terminées | ${done.length} / ${items.length} (${pct(done.length, items.length)}) |`);
+  L.push(`| Points terminés | ${pts(done)} / ${pts(items)} (${pct(pts(done), pts(items))}) |`);
+  for (const st of Object.keys(enums.status)) {
+    const n = items.filter((i) => i.status === st).length;
+    if (n) L.push(`| ${STATUS_ICON[st] ?? ''} ${enums.status[st]} | ${n} |`);
+  }
+  L.push('');
+
+  // Travail minimum (épics du sujet) et innovation (bonus) sont comptés à part ; une tâche partagée
+  // est divisée entre ses membres : la somme des parts égale le total de l'équipe.
+  const isInnovation = (i) => i.epic === INNOVATION_EPIC;
+  const core = items.filter((i) => !isInnovation(i));
+  const ofMember = (arr, m) => arr.filter((i) => i.assignees.includes(m.id));
+
+  L.push('## Ce que chacun a fait', '');
+  L.push('| Membre | Rôle | Résumé (mots-clés) |', '|---|---|---|');
+  for (const m of data.members) L.push(`| **${m.name}** | ${m.role ?? ''} | ${m.keywords ?? '—'} |`);
+  L.push('', `_Mots-clés : champ keywords de chaque membre dans backlog.json. Détail tâche par tâche : [CONTRIBUTIONS.md](CONTRIBUTIONS.md)._`, '');
+
+  L.push('## Travail minimum par membre', '');
+  L.push('Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la documentation. Une tâche partagée est divisée entre ses membres.', '');
+  L.push('| Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l\'équipe | Reste à faire |',
+    '|---|---|---:|---:|---:|---:|---:|---|');
+  // Total de l'équipe : une tâche partagée compte en entier (la somme des parts de ses membres)
+  const coreDoneTotal = pts(core.filter((i) => i.status === 'done'));
+  for (const m of data.members) {
+    const mine = ofMember(core, m);
+    const ok = mine.filter((i) => i.status === 'done');
+    const left = mine.filter((i) => i.status !== 'done');
+    L.push(`| **${m.name}** | ${m.role ?? ''} | ${ok.length} / ${mine.length} | ${num(Math.round(part(ok) * 10) / 10)} | ${num(Math.round(part(mine) * 10) / 10)} | ${pct(part(ok), part(mine))} | ${pct(part(ok), coreDoneTotal)} | ${left.map((i) => i.id).join(', ') || '—'} |`);
+  }
+  L.push(`| **Équipe** | | ${core.filter((i) => i.status === 'done').length} / ${core.length} | ${coreDoneTotal} | ${pts(core)} | ${pct(coreDoneTotal, pts(core))} | 100 % | |`, '');
+
+  const innovation = items.filter(isInnovation);
+  L.push('## Innovation par membre (en plus du travail minimum)', '');
+  L.push(`Tâches libres de l'épic ${INNOVATION_EPIC} : chacun choisit de les prendre, elles s'ajoutent à sa contribution sans entrer dans la comparaison ci-dessus.`, '');
+  L.push('| Membre | Tâches terminées | Points faits | Tâches |', '|---|---:|---:|---|');
+  for (const m of data.members) {
+    const mine = ofMember(innovation, m);
+    const ok = mine.filter((i) => i.status === 'done');
+    L.push(`| **${m.name}** | ${ok.length} / ${mine.length} | ${num(Math.round(part(ok) * 10) / 10)} | ${ok.map((i) => i.id).join(', ') || '—'} |`);
+  }
+  L.push('');
+  L.push('_Les points sont l\'estimation de l\'effort de chaque tâche (backlog.json), pas un temps passé ni une note._', '');
+
+  L.push('## Par sprint', '');
+  L.push('| Sprint | Période | Tâches terminées | Points terminés |', '|---|---|---:|---:|');
+  for (const sp of data.sprints) {
+    const its = items.filter((i) => i.sprint === sp.id);
+    const ok = its.filter((i) => i.status === 'done');
+    L.push(`| ${sp.title} | ${sp.start} → ${sp.end} | ${ok.length} / ${its.length} | ${pts(ok)} / ${pts(its)} (${pct(pts(ok), pts(its))}) |`);
+  }
+  L.push('');
+
+  const mustLeft = items.filter((i) => i.status !== 'done' && i.priority === 'must');
+  L.push('## Obligatoire restant (Must have)', '');
+  if (!mustLeft.length) L.push('_Tout le travail obligatoire est terminé._', '');
+  else {
+    L.push('| ID | Tâche | Responsable(s) | Statut |', '|---|---|---|---|');
+    for (const i of mustLeft) L.push(`| ${i.id} | ${i.title} | ${owners(data, i)} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} |`);
+    L.push('');
+  }
+  return L.join('\n');
+}
+
+/** Travail de chaque membre : ce qu'il a terminé et ce qu'il lui reste */
+function renderContributions(data) {
+  const { enums } = data;
+  const L = [];
+  L.push(`# Contributions de chaque membre — ${data.project.name}`, '');
+  L.push(`> Fichier **généré** depuis [../backlog.json](../backlog.json) par \`node scripts/backlog/backlog.mjs render\` — ne pas modifier à la main.`);
+  L.push(`> Tableau résumé : [BILAN_EQUIPE.md](BILAN_EQUIPE.md). Une tâche partagée apparaît chez chacun de ses membres (« avec … »).`, '');
+  L.push('## Sommaire', '');
+  for (const m of data.members) L.push(`- [${m.name}](#${m.id}) — ${m.role ?? ''}`);
+  L.push('');
+
+  const row = (m, i) => {
+    const others = i.assignees.filter((a) => a !== m.id).map((a) => memberName(data, a).split(' ')[0]);
+    return `| ${i.id} | ${i.title} | ${i.points ?? '—'} | ${others.length ? `avec ${others.join(', ')}` : 'seul'} | ${i.branch ?? '—'} |`;
+  };
+  for (const m of data.members) {
+    const mine = data.items.filter((i) => i.assignees.includes(m.id));
+    const ok = mine.filter((i) => i.status === 'done');
+    const left = mine.filter((i) => i.status !== 'done');
+    L.push(`<a id="${m.id}"></a>`, '', `## ${m.name}`, '');
+    L.push(`**Rôle :** ${m.role ?? '—'}${m.github ? ` · GitHub @${m.github}` : ''}  `);
+    if (m.keywords) L.push(`**En bref :** ${m.keywords}  `);
+    const coreMine = mine.filter((i) => i.epic !== INNOVATION_EPIC);
+    const coreOk = coreMine.filter((i) => i.status === 'done');
+    const innovOk = ok.filter((i) => i.epic === INNOVATION_EPIC);
+    const r = (n) => num(Math.round(n * 10) / 10);
+    L.push(`**Travail minimum :** ${coreOk.length} / ${coreMine.length} tâches terminées · ${r(part(coreOk))} / ${r(part(coreMine))} points (part réelle, tâches partagées divisées)  `);
+    L.push(`**Innovation :** ${innovOk.length} tâche(s) terminée(s) · ${r(part(innovOk))} points, en plus du travail minimum`, '');
+    for (const [label, filter] of [
+      ['Terminé — son service et le travail obligatoire', (i) => i.epic !== INNOVATION_EPIC],
+      ['Terminé — innovation (en plus du travail minimum)', (i) => i.epic === INNOVATION_EPIC],
+    ]) {
+      const list = ok.filter(filter);
+      if (!list.length) continue;
+      L.push(`### ${label}`, '', '| ID | Tâche | Pts | Réalisée | Branche |', '|---|---|---:|---|---|');
+      for (const i of list) L.push(row(m, i));
+      L.push('');
+    }
+    L.push('### Reste à faire', '');
+    if (!left.length) L.push('_Rien : toutes ses tâches sont terminées._', '');
+    else {
+      L.push('| ID | Tâche | Priorité | Statut | Avec |', '|---|---|---|---|---|');
+      for (const i of left) {
+        const others = i.assignees.filter((a) => a !== m.id).map((a) => memberName(data, a).split(' ')[0]);
+        L.push(`| ${i.id} | ${i.title} | ${enums.priority[i.priority]} | ${STATUS_ICON[i.status] ?? ''} ${enums.status[i.status]} | ${others.join(', ') || '—'} |`);
+      }
+      L.push('');
+    }
+  }
+  const free = data.items.filter((i) => !i.assignees.length && i.status !== 'done');
+  if (free.length) {
+    L.push('## Tâches sans responsable', '', '| ID | Tâche | Priorité | Pts |', '|---|---|---|---:|');
+    for (const i of free) L.push(`| ${i.id} | ${i.title} | ${enums.priority[i.priority]} | ${i.points ?? '—'} |`);
+    L.push('');
+  }
+  return L.join('\n');
+}
+
 function renderAll(d) {
   writeFileSync(MARKDOWN, render(d), 'utf8');
+  mkdirSync(dirname(TEAM_SUMMARY), { recursive: true });
+  writeFileSync(TEAM_SUMMARY, renderTeamSummary(d), 'utf8');
+  writeFileSync(CONTRIBUTIONS, renderContributions(d), 'utf8');
   mkdirSync(SPRINTS_DIR, { recursive: true });
   for (const s of d.sprints) writeFileSync(join(SPRINTS_DIR, `${s.id}.md`), renderSprint(d, s), 'utf8');
-  console.log('✔ PRODUCT_BACKLOG.md et sprints/*.md régénérés');
+  console.log('✔ PRODUCT_BACKLOG.md, sprint2/BILAN_EQUIPE.md, sprint2/CONTRIBUTIONS.md et sprints/*.md régénérés');
 }
 
 function cmdAddMember(args) {

@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 
@@ -45,8 +46,17 @@ public class Assignment {
     @Column(length = 500)
     private String notes;
 
+    /** Verrouillage optimiste : une écriture concurrente fait échouer la seconde (409). */
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     public Long getId() {
         return id;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public Equipment getEquipment() {

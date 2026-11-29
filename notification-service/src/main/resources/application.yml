@@ -1,0 +1,89 @@
+spring:
+  application:
+    name: notification-service
+
+  # Base propre au service : H2 en mémoire en local et en test, PostgreSQL (notificationdb) en Docker.
+  datasource:
+    url: ${NOTIFICATION_DB_URL:jdbc:h2:mem:notificationdb;DB_CLOSE_DELAY=-1}
+    username: ${NOTIFICATION_DB_USERNAME:sa}
+    password: ${NOTIFICATION_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${NOTIFICATION_DB_POOL_SIZE:10}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  # Broker des événements métier (utilisé seulement si assetpilot.events.enabled=true)
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    # Traçage (US-043) : le contexte de trace suit aussi les messages RabbitMQ
+    template:
+      observation-enabled: true
+    listener:
+      simple:
+        observation-enabled: true
+        # 3 tentatives (1 s puis 2 s), puis rejet sans remise en file : le message part dans la DLQ
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+        default-requeue-rejected: false
+        prefetch: 20
+
+assetpilot:
+  events:
+    # Désactivés par défaut (mode local et tests) ; activés dans Docker Compose
+    enabled: ${EVENTS_ENABLED:false}
+    exchange: assetpilot.events
+    queue: notification-service.events
+    dead-letter-exchange: assetpilot.events.dlx
+    dead-letter-queue: notification-service.events.dlq
+  notifications:
+    # Fuseau utilisé pour écrire les dates dans le texte des notifications
+    time-zone: ${NOTIFICATION_TIME_ZONE:Africa/Tunis}
+
+# Port HTTP d'administration (Actuator / healthcheck uniquement)
+server:
+  port: ${SERVER_PORT:8085}
+
+grpc:
+  server:
+    port: ${GRPC_PORT:9092}
+    # Réflexion activée pour grpcurl / Postman
+    reflection-service-enabled: true
+
+management:
+  # Traçage distribué (US-043) : export OTLP actif seulement si MANAGEMENT_OTLP_TRACING_ENDPOINT est défini
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  # Une panne de RabbitMQ ne rend pas le service DOWN : les notifications restent consultables
+  health:
+    rabbit:
+      enabled: false
+  metrics:
+    distribution:
+      percentiles-histogram:
+        grpc.server.processing.duration: true
+
+logging:
+  level:
+    com.assetpilot.notification: INFO

@@ -7,6 +7,9 @@ import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.dto.AssignmentDtos.AssignmentRequest;
 import com.assetpilot.asset_service.dto.AssignmentDtos.ReturnAssignmentRequest;
+import com.assetpilot.asset_service.events.DomainEvent;
+import com.assetpilot.asset_service.events.EventPublisher;
+import com.assetpilot.asset_service.events.EventTypes;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
 import com.assetpilot.asset_service.exception.ResourceNotFoundException;
 import com.assetpilot.asset_service.repository.AssignmentRepository;
@@ -14,7 +17,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -23,12 +28,14 @@ public class AssignmentService {
     private final AssignmentRepository assignmentRepository;
     private final EquipmentService equipmentService;
     private final EmployeeService employeeService;
+    private final EventPublisher eventPublisher;
 
     public AssignmentService(AssignmentRepository assignmentRepository, EquipmentService equipmentService,
-                             EmployeeService employeeService) {
+                             EmployeeService employeeService, EventPublisher eventPublisher) {
         this.assignmentRepository = assignmentRepository;
         this.equipmentService = equipmentService;
         this.employeeService = employeeService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -59,7 +66,9 @@ public class AssignmentService {
         assignment.setNotes(request.notes());
         assignment.setStatus(AssignmentStatus.ACTIVE);
         equipment.setStatus(EquipmentStatus.ASSIGNED);
-        return assignmentRepository.save(assignment);
+        Assignment saved = assignmentRepository.save(assignment);
+        eventPublisher.publishAfterCommit(DomainEvent.of(EventTypes.EQUIPMENT_ASSIGNED, eventData(saved)));
+        return saved;
     }
 
     /** Clôture une affectation ; l'équipement redevient AVAILABLE (sauf s'il est en maintenance). */
@@ -81,7 +90,22 @@ public class AssignmentService {
         if (equipment.getStatus() == EquipmentStatus.ASSIGNED) {
             equipment.setStatus(EquipmentStatus.AVAILABLE);
         }
+        eventPublisher.publishAfterCommit(DomainEvent.of(EventTypes.EQUIPMENT_RETURNED, eventData(assignment)));
         return assignment;
+    }
+
+    /** Contenu des événements d'affectation ; assetId est l'assetTag, comme dans les événements de maintenance. */
+    private static Map<String, Object> eventData(Assignment assignment) {
+        Equipment equipment = assignment.getEquipment();
+        Employee employee = assignment.getEmployee();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("assignmentId", assignment.getId());
+        data.put("equipmentId", equipment.getId());
+        data.put("assetId", equipment.getAssetTag());
+        data.put("equipmentName", equipment.getName());
+        data.put("employeeId", employee.getId());
+        data.put("employeeName", employee.getFirstName() + " " + employee.getLastName());
+        return data;
     }
 
     public void delete(Long id) {

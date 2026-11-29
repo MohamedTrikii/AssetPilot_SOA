@@ -1,7 +1,10 @@
 package com.assetpilot.asset_service.integration;
 
+import com.assetpilot.asset_service.resilience.ResilienceNames;
 import com.assetpilot.maintenance.proto.v1.CreateMaintenanceRequestRequest;
 import com.assetpilot.maintenance.proto.v1.CreateMaintenanceRequestResponse;
+import com.assetpilot.maintenance.proto.v1.GetInterventionRequest;
+import com.assetpilot.maintenance.proto.v1.GetInterventionResponse;
 import com.assetpilot.maintenance.proto.v1.Intervention;
 import com.assetpilot.maintenance.proto.v1.InterventionStatus;
 import com.assetpilot.maintenance.proto.v1.MaintenanceRequest;
@@ -12,6 +15,8 @@ import com.assetpilot.maintenance.proto.v1.ScheduleInterventionResponse;
 import com.assetpilot.maintenance.proto.v1.UpdateInterventionStatusRequest;
 import com.assetpilot.maintenance.proto.v1.UpdateInterventionStatusResponse;
 import com.google.protobuf.Timestamp;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.grpc.Server;
 import io.grpc.Status;
 import io.grpc.inprocess.InProcessServerBuilder;
@@ -24,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,10 +39,14 @@ import org.springframework.xml.transform.StringSource;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.ws.test.client.RequestMatchers.payload;
@@ -45,15 +55,25 @@ import static org.springframework.ws.test.client.ResponseCreators.withException;
 import static org.springframework.ws.test.client.ResponseCreators.withPayload;
 
 /**
- * Test du flux Asset → Warranty (SOAP, MockWebServiceServer) → Maintenance (gRPC, serveur in-process).
+ * Test du flux Asset → Warranty (SOAP, MockWebServiceServer) → Maintenance (gRPC, serveur in-process),
+ * y compris la résilience (retry avec backoff, circuit breaker, méthode de repli).
  * Les données de démonstration sont chargées : AST-001 a l'id 1.
  */
-@SpringBootTest(properties = "grpc.client.maintenance.address=in-process:asset-flow-test")
+@SpringBootTest(properties = {
+        "grpc.client.maintenance.address=in-process:asset-flow-test",
+        "resilience4j.retry.configs.default.wait-duration=10ms"
+})
 @AutoConfigureMockMvc
 @DirtiesContext
 class InterServiceFlowTest {
 
     private static Server grpcServer;
+
+    /** Appels GetIntervention("FLAKY") reçus par le faux Maintenance Service. */
+    private static final AtomicInteger FLAKY_CALLS = new AtomicInteger();
+
+    @Autowired
+    private CircuitBreakerRegistry circuitBreakers;
 
     @Autowired
     private MockMvc mvc;
@@ -79,6 +99,18 @@ class InterServiceFlowTest {
         public void scheduleIntervention(ScheduleInterventionRequest req, StreamObserver<ScheduleInterventionResponse> obs) {
             obs.onNext(ScheduleInterventionResponse.newBuilder().setIntervention(intervention(
                     InterventionStatus.INTERVENTION_STATUS_SCHEDULED, req.getScheduledAt())).build());
+            obs.onCompleted();
+        }
+
+        /** "FLAKY" : UNAVAILABLE aux deux premiers appels, puis succès (démontre le retry). */
+        @Override
+        public void getIntervention(GetInterventionRequest req, StreamObserver<GetInterventionResponse> obs) {
+            if ("FLAKY".equals(req.getInterventionId()) && FLAKY_CALLS.incrementAndGet() <= 2) {
+                obs.onError(Status.UNAVAILABLE.withDescription("Redémarrage en cours").asRuntimeException());
+                return;
+            }
+            obs.onNext(GetInterventionResponse.newBuilder().setIntervention(intervention(
+                    InterventionStatus.INTERVENTION_STATUS_IN_PROGRESS, Timestamp.getDefaultInstance())).build());
             obs.onCompleted();
         }
 
@@ -114,6 +146,20 @@ class InterServiceFlowTest {
     @BeforeEach
     void setUp() {
         soapServer = MockWebServiceServer.createServer(warrantyWebServiceTemplate);
+        circuitBreakers.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
+        FLAKY_CALLS.set(0);
+    }
+
+    private CircuitBreaker warrantyCircuit() {
+        return circuitBreakers.circuitBreaker(ResilienceNames.WARRANTY);
+    }
+
+    private void expectUnreachable(String assetTag, int times) {
+        for (int i = 0; i < times; i++) {
+            soapServer.expect(payload(new StringSource("<CheckWarrantyRequest xmlns=\"http://assetpilot.com/warranty/v1\"><assetId>"
+                            + assetTag + "</assetId></CheckWarrantyRequest>")))
+                    .andRespond(withException(new IOException("Connection refused")));
+        }
     }
 
     private static final String COVERED = """
@@ -126,6 +172,10 @@ class InterServiceFlowTest {
     @Test
     @DisplayName("SOAP CheckWarranty puis gRPC Create + Schedule : ticket complet, équipement IN_MAINTENANCE")
     void openMaintenanceFullFlow() throws Exception {
+        String etagBeforeMaintenance = mvc.perform(get("/api/v1/equipments/1"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+
         soapServer.expect(payload(new StringSource(
                         "<CheckWarrantyRequest xmlns=\"http://assetpilot.com/warranty/v1\"><assetId>AST-001</assetId></CheckWarrantyRequest>")))
                 .andRespond(withPayload(new StringSource(COVERED)));
@@ -141,6 +191,10 @@ class InterServiceFlowTest {
         soapServer.verify();
 
         mvc.perform(get("/api/v1/equipments/1")).andExpect(jsonPath("$.status").value("IN_MAINTENANCE"));
+        mvc.perform(put("/api/v1/equipments/1").header(HttpHeaders.IF_MATCH, etagBeforeMaintenance)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"assetTag\":\"AST-001\",\"name\":\"Stale update\",\"type\":\"LAPTOP\",\"serialNumber\":\"SN-STALE\"}"))
+                .andExpect(status().isPreconditionFailed());
 
         // Fin d'intervention : l'équipement (affecté) redevient ASSIGNED
         mvc.perform(patch("/api/v1/interventions/INT-1/status").contentType(MediaType.APPLICATION_JSON)
@@ -166,24 +220,73 @@ class InterServiceFlowTest {
     }
 
     @Test
-    @DisplayName("Warranty Service indisponible : repli UNKNOWN sur le flux, 503 sur l'appel direct")
+    @DisplayName("Warranty Service indisponible : 3 tentatives (retry), puis repli UNKNOWN sur le flux et 503 sur l'appel direct")
     void warrantyUnavailable() throws Exception {
-        soapServer.expect(payload(new StringSource(
-                        "<CheckWarrantyRequest xmlns=\"http://assetpilot.com/warranty/v1\"><assetId>AST-003</assetId></CheckWarrantyRequest>")))
-                .andRespond(withException(new IOException("Connection refused")));
+        expectUnreachable("AST-003", 3);
         mvc.perform(post("/api/v1/equipments/3/maintenance-requests").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"Clavier HS\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.warranty.status").value("UNKNOWN"))
                 .andExpect(jsonPath("$.warranty.verified").value(false));
+        soapServer.verify();
+        assertThat(warrantyCircuit().getMetrics().getNumberOfFailedCalls()).isEqualTo(3);
 
+        warrantyCircuit().reset();
         soapServer.reset();
-        soapServer.expect(payload(new StringSource(
-                        "<CheckWarrantyRequest xmlns=\"http://assetpilot.com/warranty/v1\"><assetId>AST-002</assetId></CheckWarrantyRequest>")))
-                .andRespond(withException(new IOException("Connection refused")));
+        expectUnreachable("AST-002", 3);
         mvc.perform(get("/api/v1/equipments/2/warranty"))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.service").value("warranty-service"));
+                .andExpect(jsonPath("$.service").value("warranty-service"))
+                .andExpect(jsonPath("$.remoteCode").value("UNAVAILABLE"));
+        soapServer.verify();
+    }
+
+    @Test
+    @DisplayName("Circuit breaker : s'ouvre après 5 échecs, puis repli immédiat sans appel SOAP")
+    void circuitBreakerOpensAndFallsBack() throws Exception {
+        // 2 flux x 3 tentatives : le circuit s'ouvre à la 5e tentative en échec, la 6e est refusée
+        expectUnreachable("AST-003", 3);
+        expectUnreachable("AST-004", 2);
+        mvc.perform(post("/api/v1/equipments/3/maintenance-requests").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"description\":\"Clavier HS\"}")).andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/equipments/4/maintenance-requests").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"description\":\"Écran HS\"}")).andExpect(status().isCreated());
+        soapServer.verify();
+        assertThat(warrantyCircuit().getState()).isEqualTo(CircuitBreaker.State.OPEN);
+
+        // Circuit ouvert : aucun appel au Warranty Service (le serveur SOAP simulé n'attend plus rien)
+        soapServer.reset();
+        mvc.perform(post("/api/v1/equipments/2/maintenance-requests").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Batterie HS\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.warranty.status").value("UNKNOWN"))
+                .andExpect(jsonPath("$.warranty.message").value(containsString("circuit ouvert")));
+        mvc.perform(get("/api/v1/equipments/2/warranty"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.remoteCode").value("CIRCUIT_OPEN"));
+        soapServer.verify();
+    }
+
+    @Test
+    @DisplayName("SOAP Fault métier : ni rejoué par le retry, ni compté comme échec par le circuit breaker")
+    void businessFaultIsNotRetried() throws Exception {
+        soapServer.expect(payload(new StringSource(
+                        "<GetWarrantyDetailsRequest xmlns=\"http://assetpilot.com/warranty/v1\"><assetId>AST-005</assetId></GetWarrantyDetailsRequest>")))
+                .andRespond(withClientOrSenderFault("WARRANTY_NOT_FOUND", java.util.Locale.ENGLISH));
+
+        mvc.perform(get("/api/v1/equipments/5/warranty/details"))
+                .andExpect(status().isNotFound());
+        soapServer.verify();
+        assertThat(warrantyCircuit().getMetrics().getNumberOfFailedCalls()).isZero();
+    }
+
+    @Test
+    @DisplayName("gRPC UNAVAILABLE transitoire : lecture rejouée par le retry jusqu'au succès")
+    void grpcReadIsRetried() throws Exception {
+        mvc.perform(get("/api/v1/interventions/FLAKY"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+        assertThat(FLAKY_CALLS.get()).isEqualTo(3);
     }
 
     @Test

@@ -1,0 +1,183 @@
+// AssetPilot - Notification Service
+// Contrat gRPC version 1 (package assetpilot.notification.v1).
+//
+// Les notifications sont créées à partir des événements métier reçus de RabbitMQ
+// (exchange assetpilot.events) ; ce contrat permet de les consulter et de les suivre.
+//
+// Destinataires (champ recipient) :
+//   "it-service"    -> le service informatique (agents IT)
+//   "employee:<id>" -> un employé de l'Asset Service (ex. "employee:42")
+//
+// Règles d'évolution :
+//  - ne jamais réutiliser ni renuméroter un numéro de champ existant ;
+//  - un champ supprimé doit être déclaré "reserved" (numéro et nom) ;
+//  - toute rupture de compatibilité passe par un nouveau package (v2).
+
+syntax = "proto3";
+
+package assetpilot.notification.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option java_package = "com.assetpilot.notification.proto.v1";
+option java_outer_classname = "NotificationProto";
+
+// ============================================================
+// Service
+// ============================================================
+
+service NotificationService {
+  // Unaire : notifications d'un destinataire, les plus récentes d'abord.
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+
+  // Unaire : nombre de notifications non lues d'un destinataire.
+  rpc CountUnread(CountUnreadRequest) returns (CountUnreadResponse);
+
+  // Unaire : marque une notification comme lue (sans effet si elle l'est déjà).
+  rpc MarkAsRead(MarkAsReadRequest) returns (MarkAsReadResponse);
+
+  // Unaire : marque toutes les notifications d'un destinataire comme lues.
+  rpc MarkAllAsRead(MarkAllAsReadRequest) returns (MarkAllAsReadResponse);
+
+  // Server streaming : émet chaque nouvelle notification du destinataire, en temps réel,
+  // jusqu'à l'annulation de l'appel par le client.
+  rpc StreamNotifications(StreamNotificationsRequest) returns (stream Notification);
+
+  // Unaire : ajoute un message au fil d'une intervention et notifie l'autre partie (US-069).
+  // Les droits (demandeur ou service IT) sont vérifiés par l'appelant, qui connaît le détenteur.
+  rpc SendMessage(SendMessageRequest) returns (InterventionMessage);
+
+  // Unaire : messages du fil d'une intervention, du plus ancien au plus récent.
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+}
+
+// ============================================================
+// Énumérations
+// ============================================================
+
+// Catégorie de la notification, déduite de l'événement d'origine.
+enum NotificationCategory {
+  NOTIFICATION_CATEGORY_UNSPECIFIED = 0;
+  // Demandes et interventions de maintenance.
+  NOTIFICATION_CATEGORY_MAINTENANCE = 1;
+  // Affectations et retours d'équipements.
+  NOTIFICATION_CATEGORY_ASSIGNMENT = 2;
+  // Messages échangés dans le fil d'une intervention.
+  NOTIFICATION_CATEGORY_MESSAGE = 3;
+}
+
+// ============================================================
+// Ressources
+// ============================================================
+
+message Notification {
+  // Identifiant de la notification.
+  string id = 1;
+  // Destinataire ("it-service" ou "employee:<id>").
+  string recipient = 2;
+  // Catégorie.
+  NotificationCategory category = 3;
+  // Type de l'événement d'origine (ex. "maintenance.intervention.completed").
+  string event_type = 4;
+  // Titre court.
+  string title = 5;
+  // Message lisible.
+  string message = 6;
+  // Équipement concerné (assetTag), vide si aucun.
+  string asset_id = 7;
+  // Référence de l'objet concerné (intervention, demande ou affectation), vide si aucune.
+  string reference_id = 8;
+  // Date de création (UTC).
+  google.protobuf.Timestamp created_at = 9;
+  // Indique si la notification a été lue.
+  bool read = 10;
+  // Date de lecture (UTC), absente si non lue.
+  google.protobuf.Timestamp read_at = 11;
+}
+
+// ============================================================
+// Requêtes / réponses
+// ============================================================
+
+message ListNotificationsRequest {
+  // Destinataire (obligatoire).
+  string recipient = 1;
+  // Ne renvoyer que les notifications non lues.
+  bool unread_only = 2;
+  // Nombre maximum de résultats (1 à 100, 20 par défaut).
+  int32 limit = 3;
+}
+
+message ListNotificationsResponse {
+  repeated Notification notifications = 1;
+  // Nombre total de notifications non lues du destinataire.
+  int64 unread_count = 2;
+}
+
+message CountUnreadRequest {
+  string recipient = 1;
+}
+
+message CountUnreadResponse {
+  int64 unread_count = 1;
+}
+
+message MarkAsReadRequest {
+  string notification_id = 1;
+  // Facultatif : si renseigné, la notification doit appartenir à ce destinataire (sinon NOT_FOUND).
+  // La passerelle REST le renseigne toujours, pour qu'un utilisateur ne lise que ses notifications.
+  string recipient = 2;
+}
+
+message MarkAsReadResponse {
+  Notification notification = 1;
+}
+
+message MarkAllAsReadRequest {
+  string recipient = 1;
+}
+
+message MarkAllAsReadResponse {
+  // Nombre de notifications passées à « lue ».
+  int64 updated_count = 1;
+}
+
+message StreamNotificationsRequest {
+  string recipient = 1;
+}
+
+// Message du fil d'une intervention (US-069).
+message InterventionMessage {
+  string id = 1;
+  string intervention_id = 2;
+  // Équipement concerné (assetTag), vide si inconnu.
+  string asset_id = 3;
+  // Auteur ("it-service" ou "employee:<id>").
+  string author = 4;
+  // Nom affiché de l'auteur.
+  string author_name = 5;
+  string body = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message SendMessageRequest {
+  string intervention_id = 1;
+  string asset_id = 2;
+  string author = 3;
+  string author_name = 4;
+  // Texte du message (1 à 2000 caractères).
+  string body = 5;
+  // Destinataire à notifier ("it-service" ou "employee:<id>") ; vide : aucune notification.
+  string notify = 6;
+}
+
+message ListMessagesRequest {
+  string intervention_id = 1;
+  // Nombre maximum de messages (1 à 200, 100 par défaut).
+  int32 limit = 2;
+}
+
+message ListMessagesResponse {
+  repeated InterventionMessage messages = 1;
+}

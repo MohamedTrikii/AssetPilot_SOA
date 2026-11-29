@@ -6,7 +6,9 @@
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8083" },
+    { "key": "assetUrl", "value": "http://localhost:8081" },
     { "key": "equipmentId", "value": "" },
+    { "key": "equipmentEtag", "value": "" },
     { "key": "employeeId", "value": "" },
     { "key": "assignmentId", "value": "" },
     { "key": "maintenanceRequestId", "value": "" },
@@ -82,18 +84,52 @@
         },
         {
           "name": "Consulter l'équipement créé",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}" }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 + ETag', () => { pm.response.to.have.status(200); pm.response.to.have.header('ETag'); });",
+            "pm.collectionVariables.set('equipmentEtag', pm.response.headers.get('ETag'));"
+          ] } }]
         },
         {
           "name": "Mettre à jour l'équipement",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "If-Match", "value": "{{equipmentEtag}}", "description": "ETag reçu au GET précédent (verrouillage optimiste)" }
+            ],
             "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}",
             "body": { "mode": "raw", "raw": "{\n  \"assetTag\": \"AST-UPD-{{equipmentId}}\",\n  \"name\": \"Écran Dell 27 pouces (salle B)\",\n  \"type\": \"MONITOR\",\n  \"brand\": \"Dell\",\n  \"model\": \"P2723D\",\n  \"serialNumber\": \"SN-UPD-{{equipmentId}}\",\n  \"purchaseDate\": \"2025-09-01\"\n}" }
           },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-            "pm.test('200', () => pm.response.to.have.status(200));"
+            "pm.test('200 + nouvel ETag', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('ETag')).to.not.eql(pm.collectionVariables.get('equipmentEtag')); });"
+          ] } }]
+        },
+        {
+          "name": "Erreur 412 — version obsolète (If-Match périmé)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "If-Match", "value": "{{equipmentEtag}}", "description": "Même ETag qu'avant la mise à jour : il est désormais périmé" }
+            ],
+            "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"assetTag\": \"AST-UPD-{{equipmentId}}\",\n  \"name\": \"Modification concurrente\",\n  \"type\": \"MONITOR\",\n  \"brand\": \"Dell\",\n  \"model\": \"P2723D\",\n  \"serialNumber\": \"SN-UPD-{{equipmentId}}\",\n  \"purchaseDate\": \"2025-09-01\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('412 Precondition Failed', () => pm.response.to.have.status(412));"
+          ] } }]
+        },
+        {
+          "name": "Erreur 428 — If-Match manquant",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/equipments/{{equipmentId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"assetTag\": \"AST-UPD-{{equipmentId}}\",\n  \"name\": \"Sans If-Match\",\n  \"type\": \"MONITOR\",\n  \"brand\": \"Dell\",\n  \"model\": \"P2723D\",\n  \"serialNumber\": \"SN-UPD-{{equipmentId}}\",\n  \"purchaseDate\": \"2025-09-01\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('428 Precondition Required', () => pm.response.to.have.status(428));"
           ] } }]
         },
         {
@@ -383,6 +419,57 @@
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('SOAP Fault', () => pm.expect(pm.response.text()).to.include('WARRANTY_NOT_FOUND'));"
           ] } }]
+        }
+      ]
+    },
+    {
+      "name": "7. Résilience (panne simulée)",
+      "description": "À exécuter à la main, hors Runner, après « docker compose stop warranty-service ». Chaque déclaration de panne fait 3 tentatives (retry avec backoff) puis renvoie la couverture de repli UNKNOWN ; le circuit breaker « warranty » s'ouvre à la 5e tentative en échec. Relancer ensuite « docker compose start warranty-service » : le circuit repasse HALF_OPEN après 15 s, puis CLOSED.",
+      "item": [
+        {
+          "name": "État des circuit breakers (Asset Service)",
+          "request": { "method": "GET", "url": "{{assetUrl}}/actuator/circuitbreakers" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const cb = pm.response.json().circuitBreakers;",
+            "pm.test('Circuits warranty et maintenance présents', () => { pm.expect(cb).to.have.property('warranty'); pm.expect(cb).to.have.property('maintenance'); });",
+            "console.log('warranty :', cb.warranty.state, '— maintenance :', cb.maintenance.state);"
+          ] } }]
+        },
+        {
+          "name": "Déclarer une panne, Warranty arrêté (AST-003) → repli UNKNOWN",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/equipments/3/maintenance-requests",
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Clavier HS (Warranty Service arrêté)\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const t = pm.response.json();",
+            "pm.test('201 + couverture de repli UNKNOWN', () => { pm.response.to.have.status(201); pm.expect(t.warranty.status).to.eql('UNKNOWN'); pm.expect(t.warranty.verified).to.eql(false); });"
+          ] } }]
+        },
+        {
+          "name": "Déclarer une panne, Warranty arrêté (AST-004) → ouvre le circuit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/equipments/4/maintenance-requests",
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Écran HS (Warranty Service arrêté)\"\n}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 + couverture de repli UNKNOWN', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().warranty.status).to.eql('UNKNOWN'); });"
+          ] } }]
+        },
+        {
+          "name": "Garantie avec circuit ouvert → 503 CIRCUIT_OPEN",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/equipments/2/warranty" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('503 immédiat, circuit ouvert', () => { pm.response.to.have.status(503); pm.expect(pm.response.json().remoteCode).to.eql('CIRCUIT_OPEN'); });"
+          ] } }]
+        },
+        {
+          "name": "Événements du circuit warranty",
+          "request": { "method": "GET", "url": "{{assetUrl}}/actuator/circuitbreakerevents/warranty" }
         }
       ]
     }

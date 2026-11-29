@@ -1,0 +1,252 @@
+{
+  "realm": "assetpilot",
+  "displayName": "AssetPilot",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 3600,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr",
+    "en"
+  ],
+  "defaultLocale": "fr",
+  "roles": {
+    "realm": [
+      {
+        "name": "EMPLOYEE",
+        "description": "Employé : consulte le parc et déclare des pannes"
+      },
+      {
+        "name": "IT_AGENT",
+        "description": "Agent du service IT : gère équipements, affectations et interventions"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrateur : tous les droits, dont les suppressions"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "assetpilot-frontend",
+      "name": "AssetPilot (front-end)",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*",
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://localhost:3000/*##http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "employee_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "employee_id",
+            "claim.name": "employee_id",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "amine.gharbi",
+      "email": "amine.gharbi@assetpilot.tn",
+      "firstName": "Amine",
+      "lastName": "Gharbi",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "employee_id": [
+          "1"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "amine",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "EMPLOYEE"
+      ]
+    },
+    {
+      "username": "sarra.bensalah",
+      "email": "sarra.bensalah@assetpilot.tn",
+      "firstName": "Sarra",
+      "lastName": "Ben Salah",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "employee_id": [
+          "2"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "sarra",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "EMPLOYEE"
+      ]
+    },
+    {
+      "username": "it.agent",
+      "email": "it.agent@assetpilot.tn",
+      "firstName": "Agent",
+      "lastName": "IT",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "it",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "admin",
+      "email": "admin@assetpilot.tn",
+      "firstName": "Admin",
+      "lastName": "AssetPilot",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "mohamed.triki",
+      "email": "mohamed.triki@assetpilot.tn",
+      "firstName": "Mohamed",
+      "lastName": "Triki",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "mohamed",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "omar.ezzeddine",
+      "email": "omar.ezzeddine@assetpilot.tn",
+      "firstName": "Omar",
+      "lastName": "Ezzeddine",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "omar",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "ibrahim.benabdallah",
+      "email": "ibrahim.benabdallah@assetpilot.tn",
+      "firstName": "Ibrahim",
+      "lastName": "Ben Abdallah",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ibrahim",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    },
+    {
+      "username": "yessine.koubaa",
+      "email": "yessine.koubaa@assetpilot.tn",
+      "firstName": "Yessine",
+      "lastName": "Koubaa",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "yessine",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "IT_AGENT"
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"unmanagedAttributePolicy\":\"ADMIN_EDIT\",\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  }
+}

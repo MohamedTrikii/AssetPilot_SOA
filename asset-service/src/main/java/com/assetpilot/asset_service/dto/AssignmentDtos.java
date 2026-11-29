@@ -14,23 +14,40 @@ public final class AssignmentDtos {
     private AssignmentDtos() {
     }
 
-    @Schema(name = "AssignmentRequest")
+    @Schema(name = "AssignmentRequest",
+            example = """
+                    {"equipmentId":2,"employeeId":1,"assignedAt":"2026-11-19","notes":"Poste de travail principal"}
+                    """)
     public record AssignmentRequest(
-            @Schema(example = "2") @NotNull Long equipmentId,
-            @Schema(example = "1") @NotNull Long employeeId,
-            @Schema(example = "2026-11-19", description = "Par défaut : aujourd'hui") @PastOrPresent LocalDate assignedAt,
-            @Schema(example = "Poste de travail principal") @Size(max = 500) String notes
+            @Schema(example = "2", requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotNull Long equipmentId,
+            @Schema(example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
+            @NotNull Long employeeId,
+            @Schema(example = "2026-11-19", format = "date", description = "Optionnel; aujourd'hui ou une date passée. "
+                    + "Par défaut : aujourd'hui.")
+            @PastOrPresent LocalDate assignedAt,
+            @Schema(example = "Poste de travail principal", maxLength = 500) @Size(max = 500) String notes
     ) {
     }
 
-    @Schema(name = "ReturnAssignmentRequest")
+    @Schema(name = "ReturnAssignmentRequest",
+            example = """
+                    {"returnedAt":"2026-11-24","notes":"Équipement restitué"}
+                    """)
     public record ReturnAssignmentRequest(
-            @Schema(example = "2026-12-01", description = "Par défaut : aujourd'hui") @PastOrPresent LocalDate returnedAt,
-            @Size(max = 500) String notes
+            @Schema(example = "2026-11-24", format = "date", description = "Optionnel; aujourd'hui ou une date passée. "
+                    + "Par défaut : aujourd'hui.")
+            @PastOrPresent LocalDate returnedAt,
+            @Schema(example = "Équipement restitué", maxLength = 500) @Size(max = 500) String notes
     ) {
     }
 
-    @Schema(name = "AssignmentResponse")
+    @Schema(name = "AssignmentResponse",
+            example = """
+                    {"id":5,"equipmentId":2,"assetTag":"AST-010","employeeId":1,"employeeName":"Sarra Ben Salah",
+                     "assignedAt":"2026-11-19","returnedAt":null,"status":"ACTIVE",
+                     "notes":"Poste de travail principal"}
+                    """)
     public record AssignmentResponse(
             Long id,
             Long equipmentId,
