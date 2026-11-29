@@ -41,8 +41,8 @@ public class EventsConfig {
     OutboxRelay outboxRelay(OutboxEventRepository repository, RabbitTemplate rabbitTemplate,
                             @Value("${assetpilot.events.exchange}") String exchange,
                             @Value("${assetpilot.events.outbox.batch-size:50}") int batchSize,
-                            @Value("${assetpilot.events.outbox.confirm-timeout:5s}") Duration confirmTimeout,
-                            @Value("${assetpilot.events.outbox.retention:7d}") Duration retention,
+                            @Value("${assetpilot.events.outbox.confirm-timeout:PT5S}") Duration confirmTimeout,
+                            @Value("${assetpilot.events.outbox.retention:P7D}") Duration retention,
                             ObjectProvider<Tracer> tracer, ObjectProvider<Propagator> propagator) {
         return new OutboxRelay(repository, rabbitTemplate, exchange, batchSize, confirmTimeout, retention,
                 tracer, propagator);

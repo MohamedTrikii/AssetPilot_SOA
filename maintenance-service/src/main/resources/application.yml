@@ -40,9 +40,9 @@ assetpilot:
     exchange: assetpilot.events
     # Outbox (US-075) : relais toutes les secondes, purge des événements publiés après 7 jours
     outbox:
-      poll-interval: 1s
+      poll-interval: PT1S
       batch-size: 50
-      retention: 7d
+      retention: P7D
 
 # Port HTTP d'administration (Actuator / healthcheck uniquement)
 server:

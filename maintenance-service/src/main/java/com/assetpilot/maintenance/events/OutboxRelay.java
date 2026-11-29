@@ -53,7 +53,7 @@ public class OutboxRelay {
     }
 
     /** Publie un lot ; renvoie le nombre d'événements publiés. */
-    @Scheduled(fixedDelayString = "${assetpilot.events.outbox.poll-interval:1s}")
+    @Scheduled(fixedDelayString = "${assetpilot.events.outbox.poll-interval:PT1S}")
     @Transactional
     public int publishPending() {
         List<OutboxEvent> pending = repository.findPending(PageRequest.of(0, batchSize));
