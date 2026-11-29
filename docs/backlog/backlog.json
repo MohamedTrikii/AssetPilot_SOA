@@ -12,25 +12,29 @@
       "id": "mohamed",
       "name": "Mohamed Triki",
       "github": "MohamedTrikii",
-      "role": "Maintenance Service (gRPC)"
+      "role": "Maintenance Service (gRPC)",
+      "keywords": "Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie"
     },
     {
       "id": "omar",
       "name": "Omar Ezzeddine",
       "github": "oyr1234",
-      "role": "API Gateway"
+      "role": "API Gateway",
+      "keywords": "API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes"
     },
     {
       "id": "ibrahim",
       "name": "Ibrahim Ben Abdallah",
       "github": "Ibrahim5501",
-      "role": "Warranty Service (SOAP)"
+      "role": "Warranty Service (SOAP)",
+      "keywords": "Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne"
     },
     {
       "id": "yessine",
       "name": "Yessine Koubaa",
       "github": "yesinekoubaa",
-      "role": "Asset Service (REST)"
+      "role": "Asset Service (REST)",
+      "keywords": "Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations"
     }
   ],
   "sprints": [

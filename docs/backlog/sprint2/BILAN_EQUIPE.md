@@ -14,6 +14,17 @@
 | 🟡 En cours | 3 |
 | 🟢 Terminée | 60 |
 
+## Ce que chacun a fait
+
+| Membre | Rôle | Résumé (mots-clés) |
+|---|---|---|
+| **Mohamed Triki** | Maintenance Service (gRPC) | Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie |
+| **Omar Ezzeddine** | API Gateway | API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes |
+| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne |
+| **Yessine Koubaa** | Asset Service (REST) | Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations |
+
+_Mots-clés : champ keywords de chaque membre dans backlog.json. Détail tâche par tâche : [CONTRIBUTIONS.md](CONTRIBUTIONS.md)._
+
 ## Travail minimum par membre
 
 Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la documentation. Une tâche partagée est divisée entre ses membres.

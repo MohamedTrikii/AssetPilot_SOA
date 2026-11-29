@@ -341,6 +341,11 @@ function renderTeamSummary(data) {
   const core = items.filter((i) => !isInnovation(i));
   const ofMember = (arr, m) => arr.filter((i) => i.assignees.includes(m.id));
 
+  L.push('## Ce que chacun a fait', '');
+  L.push('| Membre | Rôle | Résumé (mots-clés) |', '|---|---|---|');
+  for (const m of data.members) L.push(`| **${m.name}** | ${m.role ?? ''} | ${m.keywords ?? '—'} |`);
+  L.push('', `_Mots-clés : champ keywords de chaque membre dans backlog.json. Détail tâche par tâche : [CONTRIBUTIONS.md](CONTRIBUTIONS.md)._`, '');
+
   L.push('## Travail minimum par membre', '');
   L.push('Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la documentation. Une tâche partagée est divisée entre ses membres.', '');
   L.push('| Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l\'équipe | Reste à faire |',
@@ -408,6 +413,7 @@ function renderContributions(data) {
     const left = mine.filter((i) => i.status !== 'done');
     L.push(`<a id="${m.id}"></a>`, '', `## ${m.name}`, '');
     L.push(`**Rôle :** ${m.role ?? '—'}${m.github ? ` · GitHub @${m.github}` : ''}  `);
+    if (m.keywords) L.push(`**En bref :** ${m.keywords}  `);
     const coreMine = mine.filter((i) => i.epic !== INNOVATION_EPIC);
     const coreOk = coreMine.filter((i) => i.status === 'done');
     const innovOk = ok.filter((i) => i.epic === INNOVATION_EPIC);
