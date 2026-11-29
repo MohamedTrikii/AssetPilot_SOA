@@ -68,6 +68,7 @@ Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en 
 3. L'équipement passe à `IN_MAINTENANCE` ; il redevient `ASSIGNED`/`AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`. Cette fin de maintenance arrive aussi par l'événement RabbitMQ `maintenance.intervention.completed` / `cancelled` : elle est donc prise en compte même si l'intervention est clôturée directement sur le Maintenance Service.
 4. Chaque étape publie un événement : le service IT et l'employé qui détient l'équipement sont notifiés (Notification Service).
 5. Dans le front-end, la cloche affiche les notifications de l'utilisateur connecté, en temps réel. L'Asset Service les relaie depuis le Notification Service : `GET /api/v1/notifications`, `GET /api/v1/notifications/unread-count`, `PATCH /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all`, et le flux SSE `GET /api/v1/notifications/stream`. La boîte est déduite du compte : service IT pour `IT_AGENT` / `ADMIN`, `employee:<id>` pour un employé. Sans sécurité, c'est celle du service IT.
+6. Sur la page d'une intervention, l'employé qui détient l'équipement et le service IT échangent des messages (US-069) : `GET` et `POST /api/v1/interventions/{id}/messages`. L'Asset Service vérifie que l'appelant est le service IT ou le détenteur de l'équipement, puis relaie vers le Notification Service (RPC `SendMessage` / `ListMessages`). Chaque message notifie l'autre partie dans sa cloche, en temps réel.
 
 ### Résilience (Resilience4j)
 

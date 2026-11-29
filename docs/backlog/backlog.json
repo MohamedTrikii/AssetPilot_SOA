@@ -936,7 +936,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B13"
       ],
@@ -960,9 +960,12 @@
       "sprint": "S3",
       "component": "infra",
       "assignees": [
-        "omar"
+        "omar",
+        "mohamed",
+        "ibrahim",
+        "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B13"
       ],
@@ -1398,7 +1401,8 @@
       "story": "En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de garantir le point d'entrée unique.",
       "acceptance": [
         "Test des routes /api/v1/**, /ws/**, /swagger-ui/**",
-        "Test de la configuration CORS"
+        "Test de la configuration CORS",
+        "Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; reste le test CORS"
       ]
     },
     {
@@ -1603,7 +1607,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1616,6 +1620,11 @@
         "Circuit breaker par route (Asset, Warranty) avec route de repli",
         "Repli : réponse Problem Details 503 indiquant le service indisponible",
         "Démontré en arrêtant asset-service ou warranty-service"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "7450ebd",
+        "158a19c"
       ]
     },
     {
@@ -1629,7 +1638,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1641,6 +1650,11 @@
         "Route inconnue → 404, service injoignable → 502/503, délai dépassé → 504",
         "Corps au format Problem Details (RFC 7807), comme l'Asset Service",
         "Cas couverts par des tests"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "7450ebd",
+        "158a19c"
       ]
     },
     {
@@ -1654,7 +1668,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1665,6 +1679,11 @@
       "acceptance": [
         "Une ligne par requête sur stdout : méthode, chemin, route, statut, durée",
         "Aucune donnée sensible journalisée (en-tête Authorization masqué)"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "7450ebd",
+        "158a19c"
       ]
     },
     {
@@ -1864,7 +1883,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1876,7 +1895,8 @@
       "acceptance": [
         "Diagramme : services, bases, Gateway, protocoles et sens des appels",
         "Source versionnée (Mermaid ou draw.io) et image exportée",
-        "Intégré au README et au rapport"
+        "Intégré au README et au rapport",
+        "Schéma ASCII déjà présent dans le README : reste la source Mermaid / draw.io et l'image exportée"
       ]
     },
     {
@@ -2186,7 +2206,8 @@
       "priority": "could",
       "sprint": "S5",
       "assignees": [
-        "mohamed"
+        "mohamed",
+        "ibrahim"
       ],
       "status": "done",
       "refs": [],
@@ -2206,7 +2227,10 @@
         "Cloche avec compteur de non-lus, liste des notifications et action « marquer comme lu »",
         "Reconnexion automatique du flux après une coupure"
       ],
-      "branch": "feature/notifications-frontend"
+      "branch": "feature/notifications-frontend",
+      "commits": [
+        "643c392"
+      ]
     },
     {
       "id": "US-069",
@@ -2217,7 +2241,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2235,7 +2259,8 @@
         "Seuls le demandeur et les agents IT peuvent lire et écrire dans le fil",
         "Chaque nouveau message notifie l’autre partie en temps réel",
         "Fil de discussion visible sur la page détail de l’intervention"
-      ]
+      ],
+      "branch": "feature/messaging"
     },
     {
       "id": "US-070",
@@ -2383,7 +2408,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-066"

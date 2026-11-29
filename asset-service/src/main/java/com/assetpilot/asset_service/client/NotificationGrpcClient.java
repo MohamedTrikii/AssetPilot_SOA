@@ -1,5 +1,11 @@
 package com.assetpilot.asset_service.client;
 
+import com.assetpilot.asset_service.dto.MessageDtos.MessageView;
+import com.assetpilot.notification.proto.v1.InterventionMessage;
+import com.assetpilot.notification.proto.v1.ListMessagesRequest;
+import com.assetpilot.notification.proto.v1.SendMessageRequest;
+import java.util.List;
+
 import com.assetpilot.asset_service.dto.NotificationDtos.NotificationList;
 import com.assetpilot.asset_service.dto.NotificationDtos.NotificationView;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
@@ -154,6 +160,43 @@ public class NotificationGrpcClient {
             default -> description != null ? description : code.name();
         };
         return new RemoteServiceException(SERVICE_NAME, http, code.name(), message, e);
+    }
+
+    /** Ajoute un message au fil d'une intervention (US-069) ; notify reçoit une notification. */
+    public MessageView sendMessage(String interventionId, String assetId, String author, String authorName,
+                                   String body, String notify) {
+        try {
+            return toView(stub().sendMessage(SendMessageRequest.newBuilder()
+                    .setInterventionId(interventionId)
+                    .setAssetId(nullToEmpty(assetId))
+                    .setAuthor(author)
+                    .setAuthorName(nullToEmpty(authorName))
+                    .setBody(body)
+                    .setNotify(nullToEmpty(notify))
+                    .build()), author);
+        } catch (StatusRuntimeException e) {
+            throw translate(e);
+        }
+    }
+
+    /** Fil d'une intervention ; {@code viewer} sert à marquer les messages de l'utilisateur courant. */
+    public List<MessageView> listMessages(String interventionId, String viewer) {
+        try {
+            return stub().listMessages(ListMessagesRequest.newBuilder()
+                            .setInterventionId(interventionId).setLimit(200).build())
+                    .getMessagesList().stream().map(m -> toView(m, viewer)).toList();
+        } catch (StatusRuntimeException e) {
+            throw translate(e);
+        }
+    }
+
+    static MessageView toView(InterventionMessage m, String viewer) {
+        return new MessageView(m.getId(), m.getInterventionId(), emptyToNull(m.getAssetId()), m.getAuthor(),
+                emptyToNull(m.getAuthorName()), m.getBody(), toInstant(m.getCreatedAt()), m.getAuthor().equals(viewer));
+    }
+
+    private static String nullToEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     static NotificationView toView(Notification n) {

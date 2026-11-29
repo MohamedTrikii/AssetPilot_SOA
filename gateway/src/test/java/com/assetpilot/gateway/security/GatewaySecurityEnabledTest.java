@@ -144,6 +144,10 @@ class GatewaySecurityEnabledTest {
         assertThat(forbidden.body()).contains("\"status\":403", "Accès refusé");
         assertThat(call("POST", "/api/v1/assignments", employee()).statusCode()).isEqualTo(403);
         assertThat(call("PATCH", "/api/v1/interventions/i-1/status", employee()).statusCode()).isEqualTo(403);
+        // Messagerie et notifications : ouvertes à tout compte, l'Asset Service contrôle l'accès
+        assertThat(call("POST", "/api/v1/interventions/i-1/messages", employee()).statusCode()).isEqualTo(200);
+        assertThat(call("PATCH", "/api/v1/notifications/n-1/read", employee()).statusCode()).isEqualTo(200);
+        assertThat(call("POST", "/api/v1/notifications/read-all", employee()).statusCode()).isEqualTo(200);
         assertThat(call("POST", "/ws", employee()).statusCode()).isEqualTo(403);
     }
 

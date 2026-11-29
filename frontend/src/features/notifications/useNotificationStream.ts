@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { enqueueSnackbar } from 'notistack'
 import { useEffect } from 'react'
 import { buildStreamUrl } from '../../lib/api'
+import { MESSAGE_EVENT_TYPE, messageKeys } from '../messages/api'
 import { notificationKeys, type AppNotification } from './api'
 
 /** Délai avant de rouvrir le flux après une coupure (service redémarré, jeton renouvelé…) */
@@ -26,6 +27,10 @@ export function useNotificationStream(enabled = true): void {
       source.addEventListener('notification', (message: MessageEvent<string>) => {
         const notification = JSON.parse(message.data) as AppNotification
         void queryClient.invalidateQueries({ queryKey: notificationKeys.all })
+        // Nouveau message de l'autre partie : le fil ouvert se met à jour (US-069)
+        if (notification.eventType === MESSAGE_EVENT_TYPE && notification.referenceId) {
+          void queryClient.invalidateQueries({ queryKey: messageKeys.thread(notification.referenceId) })
+        }
         enqueueSnackbar(notification.title, { variant: 'info' })
       })
       // Coupure ou erreur envoyée par le serveur : fermeture puis réouverture différée

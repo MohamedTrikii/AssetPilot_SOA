@@ -22,6 +22,7 @@ import {
   isFinalInterventionStatus,
 } from '../../lib/labels'
 import type { InterventionStatus } from '../../types/api'
+import { MessageThread } from '../messages/MessageThread'
 import { InfoRow } from '../warranty/WarrantyPanel'
 import { useIntervention, useUpdateInterventionStatus } from './api'
 import { StatusTimeline } from './StatusTimeline'
@@ -149,6 +150,15 @@ export default function InterventionDetailPage() {
                 Cette intervention est clôturée : il n'y a plus de changement à suivre.
               </Typography>
             )}
+          </Paper>
+        </Grid>
+        <Grid size={12}>
+          <Paper sx={{ p: 3 }}>
+            <Typography variant="h6">Discussion avec le service IT</Typography>
+            <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 2 }}>
+              Messages relayés par le Notification Service (gRPC) ; l'autre partie est prévenue en temps réel
+            </Typography>
+            <MessageThread interventionId={intervention.id} />
           </Paper>
         </Grid>
       </Grid>

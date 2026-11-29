@@ -1,5 +1,11 @@
 package com.assetpilot.notification.grpc;
 
+import com.assetpilot.notification.proto.v1.InterventionMessage;
+import com.assetpilot.notification.proto.v1.ListMessagesRequest;
+import com.assetpilot.notification.proto.v1.ListMessagesResponse;
+import com.assetpilot.notification.proto.v1.SendMessageRequest;
+import com.assetpilot.notification.service.MessagingService;
+
 import com.assetpilot.notification.model.NotificationEntity;
 import com.assetpilot.notification.proto.v1.CountUnreadRequest;
 import com.assetpilot.notification.proto.v1.CountUnreadResponse;
@@ -35,10 +41,30 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
 
     private final NotificationService service;
     private final NotificationStreamPublisher publisher;
+    private final MessagingService messaging;
 
-    public NotificationGrpcService(NotificationService service, NotificationStreamPublisher publisher) {
+    public NotificationGrpcService(NotificationService service, NotificationStreamPublisher publisher,
+                                   MessagingService messaging) {
         this.service = service;
         this.publisher = publisher;
+        this.messaging = messaging;
+    }
+
+    @Override
+    public void sendMessage(SendMessageRequest request, StreamObserver<InterventionMessage> responseObserver) {
+        var message = messaging.send(request.getInterventionId(), request.getAssetId(), request.getAuthor(),
+                request.getAuthorName(), request.getBody(), request.getNotify());
+        responseObserver.onNext(ProtoMapper.toProto(message));
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void listMessages(ListMessagesRequest request, StreamObserver<ListMessagesResponse> responseObserver) {
+        responseObserver.onNext(ListMessagesResponse.newBuilder()
+                .addAllMessages(messaging.list(request.getInterventionId(), request.getLimit()).stream()
+                        .map(ProtoMapper::toProto).toList())
+                .build());
+        responseObserver.onCompleted();
     }
 
     @Override
