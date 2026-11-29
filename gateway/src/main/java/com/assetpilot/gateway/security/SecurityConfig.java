@@ -66,6 +66,10 @@ public class SecurityConfig {
                         .requestMatchers("/ws/**").hasAnyRole(IT_AGENT, ADMIN)
                         // Un employé déclare lui-même une panne sur un équipement
                         .requestMatchers(HttpMethod.POST, "/api/v1/equipments/*/maintenance-requests").authenticated()
+                        // Chacun gère ses notifications et écrit dans le fil de ses interventions :
+                        // l'Asset Service vérifie le destinataire et le détenteur de l'équipement (US-068, US-069)
+                        .requestMatchers("/api/v1/notifications/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/interventions/*/messages").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/**").hasRole(ADMIN)
                         .requestMatchers("/api/v1/**").hasAnyRole(IT_AGENT, ADMIN)

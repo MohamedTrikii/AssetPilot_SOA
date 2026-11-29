@@ -2217,7 +2217,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2235,7 +2235,8 @@
         "Seuls le demandeur et les agents IT peuvent lire et écrire dans le fil",
         "Chaque nouveau message notifie l’autre partie en temps réel",
         "Fil de discussion visible sur la page détail de l’intervention"
-      ]
+      ],
+      "branch": "feature/messaging"
     },
     {
       "id": "US-070",
@@ -2383,7 +2384,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-066"
