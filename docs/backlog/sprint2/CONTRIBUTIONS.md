@@ -15,7 +15,8 @@
 ## Mohamed Triki
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
-**Bilan :** 35 / 43 tâches terminées · 160 / 191 points · part réelle terminée 125,8 points
+**Travail minimum :** 24 / 28 tâches terminées · 60,3 / 65,3 points (part réelle, tâches partagées divisées)  
+**Innovation :** 11 tâche(s) terminée(s) · 65,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -80,7 +81,8 @@
 ## Omar Ezzeddine
 
 **Rôle :** API Gateway · GitHub @oyr1234  
-**Bilan :** 14 / 21 tâches terminées · 44 / 69 points · part réelle terminée 22 points
+**Travail minimum :** 14 / 21 tâches terminées · 22 / 35 points (part réelle, tâches partagées divisées)  
+**Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -118,7 +120,8 @@
 ## Ibrahim Ben Abdallah
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
-**Bilan :** 23 / 29 tâches terminées · 76 / 97 points · part réelle terminée 45,8 points
+**Travail minimum :** 22 / 28 tâches terminées · 43,3 / 52,3 points (part réelle, tâches partagées divisées)  
+**Innovation :** 1 tâche(s) terminée(s) · 2,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -169,7 +172,8 @@
 ## Yessine Koubaa
 
 **Rôle :** Asset Service (REST) · GitHub @yesinekoubaa  
-**Bilan :** 22 / 26 tâches terminées · 78 / 95 points · part réelle terminée 48,3 points
+**Travail minimum :** 21 / 25 tâches terminées · 45,3 / 50,3 points (part réelle, tâches partagées divisées)  
+**Innovation :** 1 tâche(s) terminée(s) · 3 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 

@@ -335,20 +335,37 @@ function renderTeamSummary(data) {
   }
   L.push('');
 
-  L.push('## Par membre', '');
-  L.push('| Membre | Rôle | Tâches terminées | Points terminés | Part réelle terminée | Innovation terminée (pts) | Reste à faire |',
-    '|---|---|---:|---:|---:|---:|---|');
+  // Travail minimum (épics du sujet) et innovation (bonus) sont comptés à part ; une tâche partagée
+  // est divisée entre ses membres : la somme des parts égale le total de l'équipe.
+  const isInnovation = (i) => i.epic === INNOVATION_EPIC;
+  const core = items.filter((i) => !isInnovation(i));
+  const ofMember = (arr, m) => arr.filter((i) => i.assignees.includes(m.id));
+
+  L.push('## Travail minimum par membre', '');
+  L.push('Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la documentation. Une tâche partagée est divisée entre ses membres.', '');
+  L.push('| Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l\'équipe | Reste à faire |',
+    '|---|---|---:|---:|---:|---:|---:|---|');
+  // Total de l'équipe : une tâche partagée compte en entier (la somme des parts de ses membres)
+  const coreDoneTotal = pts(core.filter((i) => i.status === 'done'));
   for (const m of data.members) {
-    const mine = items.filter((i) => i.assignees.includes(m.id));
+    const mine = ofMember(core, m);
     const ok = mine.filter((i) => i.status === 'done');
     const left = mine.filter((i) => i.status !== 'done');
-    const innov = ok.filter((i) => i.epic === INNOVATION_EPIC);
-    L.push(`| **${m.name}** | ${m.role ?? ''} | ${ok.length} / ${mine.length} | ${pts(ok)} / ${pts(mine)} (${pct(pts(ok), pts(mine))}) | ${num(part(ok))} | ${pts(innov)} | ${left.map((i) => i.id).join(', ') || '—'} |`);
+    L.push(`| **${m.name}** | ${m.role ?? ''} | ${ok.length} / ${mine.length} | ${num(Math.round(part(ok) * 10) / 10)} | ${num(Math.round(part(mine) * 10) / 10)} | ${pct(part(ok), part(mine))} | ${pct(part(ok), coreDoneTotal)} | ${left.map((i) => i.id).join(', ') || '—'} |`);
+  }
+  L.push(`| **Équipe** | | ${core.filter((i) => i.status === 'done').length} / ${core.length} | ${coreDoneTotal} | ${pts(core)} | ${pct(coreDoneTotal, pts(core))} | 100 % | |`, '');
+
+  const innovation = items.filter(isInnovation);
+  L.push('## Innovation par membre (en plus du travail minimum)', '');
+  L.push(`Tâches libres de l'épic ${INNOVATION_EPIC} : chacun choisit de les prendre, elles s'ajoutent à sa contribution sans entrer dans la comparaison ci-dessus.`, '');
+  L.push('| Membre | Tâches terminées | Points faits | Tâches |', '|---|---:|---:|---|');
+  for (const m of data.members) {
+    const mine = ofMember(innovation, m);
+    const ok = mine.filter((i) => i.status === 'done');
+    L.push(`| **${m.name}** | ${ok.length} / ${mine.length} | ${num(Math.round(part(ok) * 10) / 10)} | ${ok.map((i) => i.id).join(', ') || '—'} |`);
   }
   L.push('');
-  L.push('_Points terminés : chaque tâche partagée compte en entier pour chacun de ses membres._  ');
-  L.push('_Part réelle : une tâche partagée est divisée entre ses membres (la somme des parts égale le total de l\'équipe)._  ');
-  L.push(`_Innovation : tâches libres de l'épic ${INNOVATION_EPIC}, en plus du travail minimum._`, '');
+  L.push('_Les points sont l\'estimation de l\'effort de chaque tâche (backlog.json), pas un temps passé ni une note._', '');
 
   L.push('## Par sprint', '');
   L.push('| Sprint | Période | Tâches terminées | Points terminés |', '|---|---|---:|---:|');
@@ -391,7 +408,12 @@ function renderContributions(data) {
     const left = mine.filter((i) => i.status !== 'done');
     L.push(`<a id="${m.id}"></a>`, '', `## ${m.name}`, '');
     L.push(`**Rôle :** ${m.role ?? '—'}${m.github ? ` · GitHub @${m.github}` : ''}  `);
-    L.push(`**Bilan :** ${ok.length} / ${mine.length} tâches terminées · ${pts(ok)} / ${pts(mine)} points · part réelle terminée ${num(part(ok))} points`, '');
+    const coreMine = mine.filter((i) => i.epic !== INNOVATION_EPIC);
+    const coreOk = coreMine.filter((i) => i.status === 'done');
+    const innovOk = ok.filter((i) => i.epic === INNOVATION_EPIC);
+    const r = (n) => num(Math.round(n * 10) / 10);
+    L.push(`**Travail minimum :** ${coreOk.length} / ${coreMine.length} tâches terminées · ${r(part(coreOk))} / ${r(part(coreMine))} points (part réelle, tâches partagées divisées)  `);
+    L.push(`**Innovation :** ${innovOk.length} tâche(s) terminée(s) · ${r(part(innovOk))} points, en plus du travail minimum`, '');
     for (const [label, filter] of [
       ['Terminé — son service et le travail obligatoire', (i) => i.epic !== INNOVATION_EPIC],
       ['Terminé — innovation (en plus du travail minimum)', (i) => i.epic === INNOVATION_EPIC],
