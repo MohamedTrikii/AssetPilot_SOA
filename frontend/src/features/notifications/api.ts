@@ -60,10 +60,48 @@ export function useMarkAllAsRead() {
   })
 }
 
-/** Page à ouvrir depuis une notification, ou null si elle ne renvoie vers rien. */
+/** Page ou onglet vers lequel naviguer au clic sur une notification, ou null si elle ne renvoie vers rien. */
 export function notificationLink(notification: AppNotification): string | null {
-  if (notification.eventType.startsWith('maintenance.intervention') && notification.referenceId) {
+  const event = notification.eventType?.toLowerCase() ?? ''
+  const category = notification.category?.toUpperCase() ?? ''
+
+  // 1. Interventions spécifiques : renvoie vers la page détaillée de l'intervention
+  if (event.startsWith('maintenance.intervention') && notification.referenceId) {
     return `/interventions/${encodeURIComponent(notification.referenceId)}`
   }
+
+  // 2. Événements ou catégorie de maintenance -> onglet Interventions
+  if (category === 'MAINTENANCE' || event.startsWith('maintenance.')) {
+    if (notification.referenceId && notification.referenceId.startsWith('INT-')) {
+      return `/interventions/${encodeURIComponent(notification.referenceId)}`
+    }
+    return '/interventions'
+  }
+
+  // 3. Événements ou catégorie d'affectation -> onglet Affectations
+  if (
+    category === 'ASSIGNMENT' ||
+    event.startsWith('asset.equipment.assigned') ||
+    event.startsWith('asset.equipment.returned') ||
+    event.startsWith('asset.assignment')
+  ) {
+    return '/assignments'
+  }
+
+  // 4. Événements ou catégorie de garantie -> onglet Équipements
+  if (category === 'WARRANTY' || event.startsWith('warranty.')) {
+    return '/equipments'
+  }
+
+  // 5. Événements ou catégorie d'équipement -> onglet Équipements
+  if (category === 'EQUIPMENT' || event.startsWith('asset.equipment.')) {
+    return '/equipments'
+  }
+
+  // 6. Événements ou catégorie d'employé -> onglet Employés
+  if (category === 'EMPLOYEE' || event.startsWith('employee.')) {
+    return '/employees'
+  }
+
   return null
 }
