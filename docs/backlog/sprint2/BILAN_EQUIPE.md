@@ -1,6 +1,6 @@
 # Bilan de l'équipe — AssetPilot
 
-> Fichier **généré** depuis [backlog.json](backlog.json) par `node scripts/backlog/backlog.mjs render` — ne pas modifier à la main.
+> Fichier **généré** depuis [../backlog.json](../backlog.json) par `node scripts/backlog/backlog.mjs render` — ne pas modifier à la main.
 > Détail de chaque membre : [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 ## Avancement global

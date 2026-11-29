@@ -21,8 +21,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BACKLOG = join(ROOT, 'docs', 'backlog', 'backlog.json');
 const MARKDOWN = join(ROOT, 'docs', 'backlog', 'PRODUCT_BACKLOG.md');
 const SPRINTS_DIR = join(ROOT, 'docs', 'backlog', 'sprints');
-const TEAM_SUMMARY = join(ROOT, 'docs', 'backlog', 'BILAN_EQUIPE.md');
-const CONTRIBUTIONS = join(ROOT, 'docs', 'backlog', 'CONTRIBUTIONS.md');
+const TEAM_SUMMARY = join(ROOT, 'docs', 'backlog', 'sprint2', 'BILAN_EQUIPE.md');
+const CONTRIBUTIONS = join(ROOT, 'docs', 'backlog', 'sprint2', 'CONTRIBUTIONS.md');
 const MARKER = 'backlog-id';
 const MANAGED_PREFIXES = ['type:', 'priority:', 'component:', 'status:', 'epic:', 'grading:'];
 
@@ -322,7 +322,7 @@ function renderTeamSummary(data) {
   const done = items.filter((i) => i.status === 'done');
   const L = [];
   L.push(`# Bilan de l'équipe — ${data.project.name}`, '');
-  L.push(`> Fichier **généré** depuis [backlog.json](backlog.json) par \`node scripts/backlog/backlog.mjs render\` — ne pas modifier à la main.`);
+  L.push(`> Fichier **généré** depuis [../backlog.json](../backlog.json) par \`node scripts/backlog/backlog.mjs render\` — ne pas modifier à la main.`);
   L.push(`> Détail de chaque membre : [CONTRIBUTIONS.md](CONTRIBUTIONS.md).`, '');
 
   L.push('## Avancement global', '');
@@ -375,7 +375,7 @@ function renderContributions(data) {
   const { enums } = data;
   const L = [];
   L.push(`# Contributions de chaque membre — ${data.project.name}`, '');
-  L.push(`> Fichier **généré** depuis [backlog.json](backlog.json) par \`node scripts/backlog/backlog.mjs render\` — ne pas modifier à la main.`);
+  L.push(`> Fichier **généré** depuis [../backlog.json](../backlog.json) par \`node scripts/backlog/backlog.mjs render\` — ne pas modifier à la main.`);
   L.push(`> Tableau résumé : [BILAN_EQUIPE.md](BILAN_EQUIPE.md). Une tâche partagée apparaît chez chacun de ses membres (« avec … »).`, '');
   L.push('## Sommaire', '');
   for (const m of data.members) L.push(`- [${m.name}](#${m.id}) — ${m.role ?? ''}`);
@@ -424,11 +424,12 @@ function renderContributions(data) {
 
 function renderAll(d) {
   writeFileSync(MARKDOWN, render(d), 'utf8');
+  mkdirSync(dirname(TEAM_SUMMARY), { recursive: true });
   writeFileSync(TEAM_SUMMARY, renderTeamSummary(d), 'utf8');
   writeFileSync(CONTRIBUTIONS, renderContributions(d), 'utf8');
   mkdirSync(SPRINTS_DIR, { recursive: true });
   for (const s of d.sprints) writeFileSync(join(SPRINTS_DIR, `${s.id}.md`), renderSprint(d, s), 'utf8');
-  console.log('✔ PRODUCT_BACKLOG.md, BILAN_EQUIPE.md, CONTRIBUTIONS.md et sprints/*.md régénérés');
+  console.log('✔ PRODUCT_BACKLOG.md, sprint2/BILAN_EQUIPE.md, sprint2/CONTRIBUTIONS.md et sprints/*.md régénérés');
 }
 
 function cmdAddMember(args) {
