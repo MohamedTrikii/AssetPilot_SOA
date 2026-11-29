@@ -1,6 +1,6 @@
 # Contributions de chaque membre — AssetPilot
 
-> Fichier **généré** depuis [backlog.json](backlog.json) par `node scripts/backlog/backlog.mjs render` — ne pas modifier à la main.
+> Fichier **généré** depuis [../backlog.json](../backlog.json) par `node scripts/backlog/backlog.mjs render` — ne pas modifier à la main.
 > Tableau résumé : [BILAN_EQUIPE.md](BILAN_EQUIPE.md). Une tâche partagée apparaît chez chacun de ses membres (« avec … »).
 
 ## Sommaire
