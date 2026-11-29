@@ -9,7 +9,7 @@
 #
 # Docker mode:
 #   - Starts the complete Compose stack.
-#   - Asset Service is exposed on host port 8086 -> container port 8081.
+#   - Asset Service is exposed on host port 8081 -> container port 8081.
 #   - Waits for the HTTP health endpoints.
 #
 # Local mode:
@@ -186,7 +186,7 @@ function Show-Summary {
     Write-Host ' WSDL                     http://localhost:8083/ws/warranties.wsdl'
 
     if ($Mode -eq 'docker') {
-        Write-Host ' Asset Service (direct)   http://localhost:8086'
+        Write-Host ' Asset Service (direct)   http://localhost:8081'
         Write-Host ' Asset container port     8081'
         Write-Host ' Warranty Service         http://localhost:8082/ws'
         Write-Host ' Maintenance HTTP         http://localhost:8084'
@@ -194,7 +194,7 @@ function Show-Summary {
         Write-Host ' Notification HTTP        http://localhost:8085'
         Write-Host ' Notification gRPC        localhost:9092'
         Write-Host ' RabbitMQ management      http://localhost:15672'
-        Write-Host ' PostgreSQL host ports    5433 / 5437 / 5435 / 5436'
+        Write-Host ' PostgreSQL host ports    5433 / 5434 / 5435 / 5436'
     }
     else {
         Write-Host ' Asset Service (direct)   http://localhost:8081'
@@ -275,7 +275,7 @@ if ($Mode -eq 'docker') {
         @{ Name = 'warranty-service';    Health = 'http://localhost:8082/actuator/health' },
         @{ Name = 'maintenance-service'; Health = 'http://localhost:8084/actuator/health' },
         @{ Name = 'notification-service';Health = 'http://localhost:8085/actuator/health' },
-        @{ Name = 'asset-service';       Health = 'http://localhost:8086/actuator/health' },
+        @{ Name = 'asset-service';       Health = 'http://localhost:8081/actuator/health' },
         @{ Name = 'gateway';             Health = 'http://localhost:8083/actuator/health' }
     )
 
