@@ -43,6 +43,13 @@ service NotificationService {
   // Server streaming : émet chaque nouvelle notification du destinataire, en temps réel,
   // jusqu'à l'annulation de l'appel par le client.
   rpc StreamNotifications(StreamNotificationsRequest) returns (stream Notification);
+
+  // Unaire : ajoute un message au fil d'une intervention et notifie l'autre partie (US-069).
+  // Les droits (demandeur ou service IT) sont vérifiés par l'appelant, qui connaît le détenteur.
+  rpc SendMessage(SendMessageRequest) returns (InterventionMessage);
+
+  // Unaire : messages du fil d'une intervention, du plus ancien au plus récent.
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
 }
 
 // ============================================================
@@ -56,6 +63,8 @@ enum NotificationCategory {
   NOTIFICATION_CATEGORY_MAINTENANCE = 1;
   // Affectations et retours d'équipements.
   NOTIFICATION_CATEGORY_ASSIGNMENT = 2;
+  // Messages échangés dans le fil d'une intervention.
+  NOTIFICATION_CATEGORY_MESSAGE = 3;
 }
 
 // ============================================================
@@ -136,4 +145,39 @@ message MarkAllAsReadResponse {
 
 message StreamNotificationsRequest {
   string recipient = 1;
+}
+
+// Message du fil d'une intervention (US-069).
+message InterventionMessage {
+  string id = 1;
+  string intervention_id = 2;
+  // Équipement concerné (assetTag), vide si inconnu.
+  string asset_id = 3;
+  // Auteur ("it-service" ou "employee:<id>").
+  string author = 4;
+  // Nom affiché de l'auteur.
+  string author_name = 5;
+  string body = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message SendMessageRequest {
+  string intervention_id = 1;
+  string asset_id = 2;
+  string author = 3;
+  string author_name = 4;
+  // Texte du message (1 à 2000 caractères).
+  string body = 5;
+  // Destinataire à notifier ("it-service" ou "employee:<id>") ; vide : aucune notification.
+  string notify = 6;
+}
+
+message ListMessagesRequest {
+  string intervention_id = 1;
+  // Nombre maximum de messages (1 à 200, 100 par défaut).
+  int32 limit = 2;
+}
+
+message ListMessagesResponse {
+  repeated InterventionMessage messages = 1;
 }

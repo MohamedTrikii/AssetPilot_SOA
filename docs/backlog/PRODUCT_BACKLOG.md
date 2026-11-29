@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **53** terminés (209 pts, 71 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (15) · 🟡 En cours (5) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (53)
+- **76** éléments, **296** points — **54** terminés (214 pts, 72 %)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (14) · 🟡 En cours (5) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (54)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 42 | 186 | 31 | 112,8 | 33,3 | **146,1** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 42 | 186 | 32 | 117,8 | 28,3 | **146,1** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 9 | 9,5 | 29,3 | **38,8** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 27 | 87 | 20 | 40,8 | 10,3 | **51,1** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 25 | 90 | 20 | 45,8 | 6,3 | **52,1** |
@@ -42,10 +42,10 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
-| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 8/11 | US-046, US-048, US-075 |
+| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 9/11 | US-046, US-048 |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 6/10 | US-025, US-026, US-038, US-041 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 8/15 | US-041, US-069, US-070, US-071, US-072, US-073, US-075 |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 9/15 | US-041, US-069, US-070, US-071, US-072, US-073 |
 
 ## Backlog complet par partie
 
@@ -207,19 +207,19 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-066 | Nouveau microservice notification-service (gRPC) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | User story | Could have | 3 | S5 | Yessine Koubaa | 🟢 Terminée |  |
-| US-075 | Outbox transactionnelle pour les événements RabbitMQ | User story | Could have | 5 | S5 | Mohamed Triki | 🟣 En revue |  |
+| US-075 | Outbox transactionnelle pour les événements RabbitMQ | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 
 ## Tâches de chaque membre
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-42 éléments (25 individuels, 17 partagés) · 186 pts · 31 terminés
+42 éléments (25 individuels, 17 partagés) · 186 pts · 32 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -256,12 +256,12 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
-| US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟣 En revue |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
 | US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
-| US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟣 En revue |
+| US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
@@ -1493,6 +1493,8 @@ _En tant qu'employé, je veux échanger avec le service IT dans le fil de mon in
 
 **Dépend de :** US-065, US-066
 
+**Réalisation :** branche `feature/messaging`
+
 </details>
 
 <details><summary><b>US-070</b> — Portail employé : mes équipements, déclarer une panne, mes tickets</summary>
@@ -1583,9 +1585,9 @@ _En tant qu'équipe, nous voulons enregistrer chaque événement dans la même t
 
 **Critères d’acceptation**
 
-- [ ] Table outbox (Flyway) écrite dans la transaction métier (Asset et Maintenance)
-- [ ] Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ
-- [ ] Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu
+- [x] Table outbox (Flyway) écrite dans la transaction métier (Asset et Maintenance)
+- [x] Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ
+- [x] Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu
 
 **Dépend de :** US-066
 

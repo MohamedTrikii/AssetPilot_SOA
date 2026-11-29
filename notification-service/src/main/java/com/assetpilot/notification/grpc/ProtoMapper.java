@@ -1,5 +1,8 @@
 package com.assetpilot.notification.grpc;
 
+import com.assetpilot.notification.model.InterventionMessageEntity;
+import com.assetpilot.notification.proto.v1.InterventionMessage;
+
 import com.assetpilot.notification.model.NotificationEntity;
 import com.assetpilot.notification.proto.v1.Notification;
 import com.assetpilot.notification.proto.v1.NotificationCategory;
@@ -31,10 +34,23 @@ final class ProtoMapper {
         return builder.build();
     }
 
+    static InterventionMessage toProto(InterventionMessageEntity entity) {
+        return InterventionMessage.newBuilder()
+                .setId(entity.getId())
+                .setInterventionId(entity.getInterventionId())
+                .setAssetId(nullToEmpty(entity.getAssetId()))
+                .setAuthor(entity.getAuthor())
+                .setAuthorName(nullToEmpty(entity.getAuthorName()))
+                .setBody(entity.getBody())
+                .setCreatedAt(toTimestamp(entity.getCreatedAt()))
+                .build();
+    }
+
     static NotificationCategory toProto(com.assetpilot.notification.model.NotificationCategory category) {
         return switch (category) {
             case MAINTENANCE -> NotificationCategory.NOTIFICATION_CATEGORY_MAINTENANCE;
             case ASSIGNMENT -> NotificationCategory.NOTIFICATION_CATEGORY_ASSIGNMENT;
+            case MESSAGE -> NotificationCategory.NOTIFICATION_CATEGORY_MESSAGE;
         };
     }
 
