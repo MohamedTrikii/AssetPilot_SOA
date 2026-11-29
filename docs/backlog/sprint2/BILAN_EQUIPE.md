@@ -14,18 +14,30 @@
 | 🟡 En cours | 3 |
 | 🟢 Terminée | 60 |
 
-## Par membre
+## Travail minimum par membre
 
-| Membre | Rôle | Tâches terminées | Points terminés | Part réelle terminée | Innovation terminée (pts) | Reste à faire |
-|---|---|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 35 / 43 | 160 / 191 (84 %) | 125,8 | 68 | US-033, US-034, US-035, US-038, US-070, US-071, US-072, US-073 |
-| **Omar Ezzeddine** | API Gateway | 14 / 21 | 44 / 69 (64 %) | 22 | 0 | US-033, US-034, US-035, US-038, US-044, US-049, US-051 |
-| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 23 / 29 | 76 / 97 (78 %) | 45,8 | 5 | US-033, US-034, US-035, US-037, US-056, US-060 |
-| **Yessine Koubaa** | Asset Service (REST) | 22 / 26 | 78 / 95 (82 %) | 48,3 | 3 | US-033, US-034, US-035, US-060 |
+Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la documentation. Une tâche partagée est divisée entre ses membres.
 
-_Points terminés : chaque tâche partagée compte en entier pour chacun de ses membres._  
-_Part réelle : une tâche partagée est divisée entre ses membres (la somme des parts égale le total de l'équipe)._  
-_Innovation : tâches libres de l'épic EP-11, en plus du travail minimum._
+| Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Mohamed Triki** | Maintenance Service (gRPC) | 24 / 28 | 60,3 | 65,3 | 92 % | 35 % | US-033, US-034, US-035, US-038 |
+| **Omar Ezzeddine** | API Gateway | 14 / 21 | 22 | 35 | 63 % | 13 % | US-033, US-034, US-035, US-038, US-044, US-049, US-051 |
+| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 22 / 28 | 43,3 | 52,3 | 83 % | 25 % | US-033, US-034, US-035, US-037, US-056, US-060 |
+| **Yessine Koubaa** | Asset Service (REST) | 21 / 25 | 45,3 | 50,3 | 90 % | 27 % | US-033, US-034, US-035, US-060 |
+| **Équipe** | | 48 / 59 | 171 | 206 | 83 % | 100 % | |
+
+## Innovation par membre (en plus du travail minimum)
+
+Tâches libres de l'épic EP-11 : chacun choisit de les prendre, elles s'ajoutent à sa contribution sans entrer dans la comparaison ci-dessus.
+
+| Membre | Tâches terminées | Points faits | Tâches |
+|---|---:|---:|---|
+| **Mohamed Triki** | 11 / 15 | 65,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-075 |
+| **Omar Ezzeddine** | 0 / 0 | 0 | — |
+| **Ibrahim Ben Abdallah** | 1 / 1 | 2,5 | US-068 |
+| **Yessine Koubaa** | 1 / 1 | 3 | US-074 |
+
+_Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas un temps passé ni une note._
 
 ## Par sprint
 
