@@ -4,6 +4,8 @@
 |---|---|
 | [backlog.json](backlog.json) | **Source unique de vérité** : membres, sprints, épics, éléments. C'est le seul fichier à modifier. |
 | [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) | Product Backlog complet (généré). |
+| [BILAN_EQUIPE.md](BILAN_EQUIPE.md) | Tableau résumé : avancement global, par membre et par sprint, obligatoire restant (généré). |
+| [CONTRIBUTIONS.md](CONTRIBUTIONS.md) | Ce que chaque membre a fait et ce qu'il lui reste (généré). |
 | [sprints/S0.md … S5.md](sprints/) | Sprint Backlog de chaque sprint : engagement, répartition par membre, tableau, rétrospective (générés). |
 | [../../scripts/backlog/backlog.mjs](../../scripts/backlog/backlog.mjs) | Outil : `validate`, `render`, `add`, `add-member`, `sync`. |
 
@@ -35,7 +37,7 @@ node scripts/backlog/backlog.mjs set US-025 US-026 --add-assignee omar --sprint 
 ```
 
 Options : `--status`, `--assignee a,b` (remplace), `--add-assignee a`, `--sprint`, `--priority`, `--points`, `--title`, `--story`, `--ac` (ajoute un critère), `--branch`, `--commit` (ajoute un SHA), `--grading`, `--depends`.
-`set`, `add` et `add-member` régénèrent automatiquement `PRODUCT_BACKLOG.md` et `sprints/*.md` : il ne reste qu'à commiter.
+`set`, `add` et `add-member` régénèrent automatiquement `PRODUCT_BACKLOG.md`, `BILAN_EQUIPE.md`, `CONTRIBUTIONS.md` et `sprints/*.md` : il ne reste qu'à commiter.
 Les champs `branch` et `commits` relient chaque tâche au travail Git de son auteur (utile pour la note individuelle).
 
 ## Ajouter un membre, un sprint ou un épic
