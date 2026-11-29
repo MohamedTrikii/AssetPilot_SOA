@@ -38,9 +38,9 @@ assetpilot:
   events:
     enabled: ${EVENTS_ENABLED:false}
     exchange: assetpilot.events
-    # Outbox (US-075) : relais toutes les secondes, purge des événements publiés après 7 jours
+    # Outbox (US-075) : relais toutes les secondes (1000 ms), purge des événements publiés après 7 jours
     outbox:
-      poll-interval: 1s
+      poll-interval: 1000
       batch-size: 50
       retention: 7d
 
