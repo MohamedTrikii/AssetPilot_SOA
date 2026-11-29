@@ -1,3 +1,4 @@
+
 server:
   port: ${SERVER_PORT:8083}
 
@@ -11,12 +12,23 @@ spring:
         webmvc:
           http-client:
             connect-timeout: 3s
+            read-timeout: 5s
+
           routes:
             # Asset Service — API REST versionnée
             - id: asset-rest
               uri: ${ASSET_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/v1/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: assetService
+                    fallbackUri: forward:/fallback
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 504
 
             # Asset Service — documentation OpenAPI / Swagger UI
             - id: asset-openapi
@@ -29,41 +41,72 @@ spring:
               uri: ${WARRANTY_SERVICE_URL:http://localhost:8082}
               predicates:
                 - Path=/ws/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: warrantyService
+                    fallbackUri: forward:/fallback
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 504
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      assetService:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+      warrantyService:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
 
 assetpilot:
-  # Origines autorisées pour le front-end (séparées par des virgules)
+  # Origines autorisées pour le front-end
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200,http://localhost:5173}
-  # Authentification Keycloak (US-065) : désactivée par défaut, SECURITY_ENABLED=true pour l'activer
+
+  # Authentification Keycloak (US-065)
   security:
     enabled: ${SECURITY_ENABLED:false}
-    # Émetteur attendu (claim iss) : URL publique du realm, telle que la voit le navigateur
     issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/assetpilot}
-    # Clés de signature lues par la Gateway (en Docker : http://keycloak:8180/...)
     jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/assetpilot/protocol/openid-connect/certs}
     client-id: ${KEYCLOAK_CLIENT_ID:assetpilot-frontend}
 
 management:
-  # Traçage distribué (US-043) : export OTLP vers Jaeger activé dans Docker Compose (TRACING_EXPORT_ENABLED)
+  # Traçage distribué (US-043)
   tracing:
     sampling:
       probability: ${TRACING_SAMPLING:1.0}
     export:
       enabled: ${TRACING_EXPORT_ENABLED:false}
+
   opentelemetry:
     tracing:
       export:
         otlp:
           endpoint: ${OTLP_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
+
   endpoints:
     web:
       exposure:
         include: health,info,gateway,prometheus
+
   endpoint:
     health:
       probes:
         enabled: true
-  # Histogrammes de latence (quantiles p95/p99 calculés dans Prometheus)
+
+  # Histogrammes de latence
   metrics:
     distribution:
       percentiles-histogram:

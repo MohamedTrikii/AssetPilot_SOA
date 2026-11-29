@@ -78,4 +78,43 @@ String title = resolvedStatus != null
 
         return new ResponseEntity<>(problem, headers, status);
     }
+    @RequestMapping("/fallback")
+public ResponseEntity<ProblemDetail> handleFallback(
+        HttpServletRequest request) {
+
+    HttpStatus status = HttpStatus.SERVICE_UNAVAILABLE;
+
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            status,
+            "The requested service is temporarily unavailable."
+    );
+
+    problem.setType(URI.create("about:blank"));
+    problem.setTitle("Service Unavailable");
+
+    Object originalUri = request.getAttribute(
+            RequestDispatcher.FORWARD_REQUEST_URI
+    );
+
+    String instance = originalUri instanceof String
+            ? (String) originalUri
+            : request.getRequestURI();
+
+    problem.setInstance(URI.create(instance));
+
+    Object traceIdAttribute = request.getAttribute(
+            TraceIdResponseFilter.TRACE_ID_ATTRIBUTE
+    );
+
+    if (traceIdAttribute instanceof String traceId
+            && !traceId.isBlank()) {
+        problem.setProperty("traceId", traceId);
+    }
+
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_PROBLEM_JSON);
+
+    return new ResponseEntity<>(problem, headers, status);
+}
+    
 }
