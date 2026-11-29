@@ -1,5 +1,7 @@
 # Sprint 2 — Feuilles de route individuelles
 
+> **Bilan à jour de l'équipe :** [BILAN_EQUIPE.md](BILAN_EQUIPE.md) (tableau résumé) · [CONTRIBUTIONS.md](CONTRIBUTIONS.md) (ce que chacun a fait). Fichiers générés depuis le backlog.
+
 **Période :** 23/11/2026 → 29/11/2026 · **Livrable : Suivi 2** (remise le 29/11) — SOAP Fault, gRPC, appels réels entre services.
 
 Les 10 éléments du Sprint 2 sont terminés (voir [../sprints/S2.md](../sprints/S2.md)). Cette semaine sert donc à :
