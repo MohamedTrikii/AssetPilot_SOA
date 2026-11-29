@@ -15,6 +15,7 @@
 ## Mohamed Triki
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
+**En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
 **Travail minimum :** 24 / 28 tâches terminées · 60,3 / 65,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 11 tâche(s) terminée(s) · 65,5 points, en plus du travail minimum
 
@@ -81,6 +82,7 @@
 ## Omar Ezzeddine
 
 **Rôle :** API Gateway · GitHub @oyr1234  
+**En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
 **Travail minimum :** 14 / 21 tâches terminées · 22 / 35 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
@@ -120,6 +122,7 @@
 ## Ibrahim Ben Abdallah
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
+**En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne  
 **Travail minimum :** 22 / 28 tâches terminées · 43,3 / 52,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 2,5 points, en plus du travail minimum
 
@@ -172,6 +175,7 @@
 ## Yessine Koubaa
 
 **Rôle :** Asset Service (REST) · GitHub @yesinekoubaa  
+**En bref :** Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations  
 **Travail minimum :** 21 / 25 tâches terminées · 45,3 / 50,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 3 points, en plus du travail minimum
 
