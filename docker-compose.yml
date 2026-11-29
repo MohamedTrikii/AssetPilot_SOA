@@ -69,7 +69,7 @@ services:
       POSTGRES_USER: ${WARRANTY_DB_USERNAME:-warranty}
       POSTGRES_PASSWORD: ${WARRANTY_DB_PASSWORD:-warranty_pwd}
     ports:
-      - "5437:5432"
+      - "5434:5432"
     volumes:
       - warranty-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -233,13 +233,13 @@ services:
       MAINTENANCE_GRPC_ADDRESS: static://maintenance-service:9090
       NOTIFICATION_GRPC_ADDRESS: static://notification-service:9092
       GATEWAY_PUBLIC_URL: http://localhost:8083
-      ASSET_SERVICE_PUBLIC_URL: http://localhost:8086
+      ASSET_SERVICE_PUBLIC_URL: http://localhost:8081
       EVENTS_ENABLED: "true"
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
     ports:
-      - "8086:8081"
+      - "8081:8081"
     networks: [assetpilot-net]
     depends_on:
       asset-db:
