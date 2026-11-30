@@ -43,21 +43,24 @@
       "title": "Sprint 0 – Préparation",
       "start": "2026-10-27",
       "end": "2026-11-14",
-      "goal": "Dépôt GitHub organisé, branches initialisées, backlog et répartition validés, structures de base des composants."
+      "goal": "Dépôt GitHub organisé, branches initialisées, backlog et répartition validés, structures de base des composants.",
+      "review": "### Revue de sprint\n- **Objectif atteint (2/2).** Dépôt GitHub initialisé (un dossier par service), stratégie de branches `main` / `develop` / `feature/*` et règles de Pull Request définies.\n\n### Rétrospective\n- **Ce qui a bien marché :** découpage clair en quatre services, un par membre.\n- **À améliorer :** le backlog n'existait pas encore ; les tâches étaient suivies à l'oral.\n- **Actions :** créer un Product Backlog versionné et synchronisé avec GitHub (US-003)."
     },
     {
       "id": "S1",
       "title": "Sprint 1 – Architecture & REST",
       "start": "2026-11-15",
       "end": "2026-11-22",
-      "goal": "Architecture et configuration initiales ; Asset Service REST avec OpenAPI ; contrats XSD et .proto ; Gateway initialisée."
+      "goal": "Architecture et configuration initiales ; Asset Service REST avec OpenAPI ; contrats XSD et .proto ; Gateway initialisée.",
+      "review": "### Revue de sprint\n- **Objectif atteint (10/10).** Architecture et flux interservices définis ; contrats `.proto` (Maintenance) et XSD contract-first (Warranty) ; Asset Service REST (CRUD équipements, employés, affectations, validation et erreurs centralisées) avec OpenAPI exporté ; API Gateway initialisée ; Product Backlog versionné.\n- **Démontré :** CRUD via Swagger UI à travers la Gateway.\n\n### Rétrospective\n- **Ce qui a bien marché :** les contrats écrits d'abord ont permis de travailler en parallèle sans se bloquer.\n- **À améliorer :** des fusions tardives ont cassé `develop` (imports manquants, PR #6) ; les statuts du backlog n'étaient pas mis à jour au fil des PR.\n- **Actions :** tests et build avant chaque fusion ; mise à jour du backlog dans chaque PR (case du modèle de PR)."
     },
     {
       "id": "S2",
       "title": "Sprint 2 – SOAP, gRPC & appels",
       "start": "2026-11-23",
       "end": "2026-11-29",
-      "goal": "Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels."
+      "goal": "Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels.",
+      "review": "### Revue de sprint\n- **Objectif atteint (10/10).** Maintenance Service gRPC (RPC unaire, cycle de vie des interventions, streaming des statuts, codes d'erreur et deadlines) ; Warranty Service SOAP (CheckWarranty, GetWarrantyDetails, SOAP Faults métier) ; appels réels Asset → Warranty (SOAP) et Asset → Maintenance (gRPC) ; déclaration de panne de bout en bout.\n- **Livré en avance :** Resilience4j, PostgreSQL et Flyway, Prometheus et Grafana, front-end React, Keycloak, Notification Service gRPC et RabbitMQ, CI GitHub Actions, traçage Jaeger.\n- **Démontré :** déclaration de panne du front-end jusqu'au suivi en streaming, et panne simulée du Warranty Service (repli).\n\n### Rétrospective\n- **Ce qui a bien marché :** les trois protocoles fonctionnent ensemble ; la CI vérifie désormais chaque PR (5 services, front-end, images Docker).\n- **À améliorer :** des PR fusionnées sans relecture, une PR fusionnée dans la mauvaise branche (#28), le backlog en retard sur le code, une charge inégale entre les membres.\n- **Actions :** relecture obligatoire d'un autre membre avant fusion dans `develop` ; vérifier la branche cible ; mettre à jour le statut dans la PR ; rééquilibrer le Sprint 3 (tâches Gateway et Docker restantes)."
     },
     {
       "id": "S3",
