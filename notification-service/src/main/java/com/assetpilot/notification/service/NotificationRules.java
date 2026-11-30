@@ -108,14 +108,17 @@ public class NotificationRules {
             case EventTypes.WARRANTY_RENEWED -> {
                 String asset = required(event, "assetId");
                 String contractNumber = Optional.ofNullable(event.text("contractNumber")).orElse("N/C");
+                String equipmentId = Optional.ofNullable(event.number("equipmentId"))
+                        .map(String::valueOf)
+                        .orElse(contractNumber);
                 String endDate = Optional.ofNullable(event.text("endDate")).orElse("date inconnue");
                 String label = equipmentLabel(event, asset);
                 drafts.add(it(MAINTENANCE, "Garantie renouvelée",
                         "La garantie de " + label + " a été renouvelée (contrat " + contractNumber + ", expiration : " + endDate + ").",
-                        asset, contractNumber));
+                        asset, equipmentId));
                 holder.ifPresent(h -> drafts.add(employee(h, MAINTENANCE, "Garantie renouvelée",
                         "La garantie de votre équipement " + asset + " a été renouvelée jusqu'au " + endDate + ".",
-                        asset, contractNumber)));
+                        asset, equipmentId)));
             }
             default -> {
                 // Type non géré par ce service : aucune notification

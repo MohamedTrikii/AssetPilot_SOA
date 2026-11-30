@@ -42,7 +42,7 @@ const WINDOW_PRESETS = [
 export default function ExpiredWarrantiesPage() {
   const [days, setDays] = useState<number>(90)
   const [selectedWarranty, setSelectedWarranty] = useState<ExpiringWarrantyItem | null>(null)
-  const [renewSuccessMsg, setRenewSuccessMsg] = useState<string | null>(null)
+  const [renewMessage, setRenewMessage] = useState<{ severity: 'success' | 'error'; message: string } | null>(null)
 
   const { data: items = [], isPending, error, refetch, isFetching } = useExpiringWarranties(days)
   const equipments = useEquipments()
@@ -78,7 +78,7 @@ export default function ExpiredWarrantiesPage() {
 
   const handleOpenRenew = (item: ExpiringWarrantyItem) => {
     setSelectedWarranty(item)
-    setRenewSuccessMsg(null)
+    setRenewMessage(null)
   }
 
   const handleConfirmRenew = async (renewal: WarrantyRenewalRequest) => {
@@ -91,15 +91,13 @@ export default function ExpiredWarrantiesPage() {
         assetTag: selectedWarranty.assetId,
         renewal,
       })
-      setRenewSuccessMsg(
-        `Le renouvellement de garantie pour l'équipement ${selectedWarranty.assetId} a été enregistré avec succès !`,
-      )
+      setRenewMessage({
+        severity: 'success',
+        message: `Le renouvellement de garantie pour l'équipement ${selectedWarranty.assetId} a été enregistré avec succès !`,
+      })
       setSelectedWarranty(null)
-    } catch {
-      // En cas d'erreur de repli ou de réseau, afficher un message d'information
-      setRenewSuccessMsg(
-        `Demande de renouvellement soumise pour ${selectedWarranty.assetId}. (Vérification en cours auprès du Warranty Service)`,
-      )
+    } catch (error) {
+      setRenewMessage({ severity: 'error', message: errorMessage(error) })
       setSelectedWarranty(null)
     }
   }
@@ -224,9 +222,9 @@ export default function ExpiredWarrantiesPage() {
         }
       />
 
-      {renewSuccessMsg && (
-        <Alert severity="success" onClose={() => setRenewSuccessMsg(null)}>
-          {renewSuccessMsg}
+      {renewMessage && (
+        <Alert severity={renewMessage.severity} onClose={() => setRenewMessage(null)}>
+          {renewMessage.message}
         </Alert>
       )}
 

@@ -7,11 +7,22 @@ import com.assetpilot.warranty.soap.v1.CheckWarrantyResponse;
 import com.assetpilot.warranty.soap.v1.CoverageType;
 import com.assetpilot.warranty.soap.v1.GetWarrantyDetailsRequest;
 import com.assetpilot.warranty.soap.v1.GetWarrantyDetailsResponse;
+import com.assetpilot.warranty.soap.v1.ListExpiringWarrantiesRequest;
+import com.assetpilot.warranty.soap.v1.ListExpiringWarrantiesResponse;
+import com.assetpilot.warranty.soap.v1.RegisterWarrantyRequest;
+import com.assetpilot.warranty.soap.v1.RegisterWarrantyResponse;
+import com.assetpilot.warranty.soap.v1.RenewWarrantyRequest;
+import com.assetpilot.warranty.soap.v1.RenewWarrantyResponse;
 import com.assetpilot.warranty.soap.v1.WarrantyStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
+import javax.xml.datatype.DatatypeFactory;
+import javax.xml.datatype.XMLGregorianCalendar;
+import java.time.LocalDate;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -116,5 +127,60 @@ class WarrantyEndpointTest {
         assertThrows(InvalidContractException.class, () -> {
             warrantyEndpoint.getWarrantyDetails(request);
         });
+    }
+
+    @Test
+    @DisplayName("RenewWarranty : met à jour les dates et le contrat existants")
+    void testRenewWarrantyUpdatesExistingContract() throws Exception {
+        String assetId = "AST-RENEW-" + UUID.randomUUID().toString().substring(0, 8);
+        LocalDate today = LocalDate.now();
+
+        RegisterWarrantyRequest registration = new RegisterWarrantyRequest();
+        registration.setAssetId(assetId);
+        registration.setContractNumber("INITIAL-" + assetId);
+        registration.setProvider("Initial Provider");
+        registration.setStartDate(toXmlDate(today.minusDays(1)));
+        registration.setEndDate(toXmlDate(today.plusDays(30)));
+        registration.setCoverageType(CoverageType.STANDARD);
+        registration.setSlaLevel("NBD");
+        RegisterWarrantyResponse registered = warrantyEndpoint.registerWarranty(registration);
+
+        LocalDate renewedStartDate = today.plusDays(1);
+        LocalDate renewedEndDate = today.plusYears(2);
+        RenewWarrantyRequest renewal = new RenewWarrantyRequest();
+        renewal.setAssetId(assetId);
+        renewal.setContractNumber("RENEWED-" + assetId);
+        renewal.setProvider("Renewed Provider");
+        renewal.setStartDate(toXmlDate(renewedStartDate));
+        renewal.setEndDate(toXmlDate(renewedEndDate));
+        renewal.setCoverageType(CoverageType.PREMIUM);
+        renewal.setSlaLevel("4h On-site");
+        RenewWarrantyResponse renewed = warrantyEndpoint.renewWarranty(renewal);
+
+        assertEquals(registered.getWarranty().getId(), renewed.getWarranty().getId());
+        assertEquals(renewal.getContractNumber(), renewed.getWarranty().getContractNumber());
+        assertEquals(renewedStartDate.toString(), renewed.getWarranty().getStartDate().toXMLFormat());
+        assertEquals(renewedEndDate.toString(), renewed.getWarranty().getEndDate().toXMLFormat());
+        assertEquals(WarrantyStatus.PENDING, renewed.getWarranty().getStatus());
+
+        GetWarrantyDetailsRequest detailsRequest = new GetWarrantyDetailsRequest();
+        detailsRequest.setAssetId(assetId);
+        GetWarrantyDetailsResponse details = warrantyEndpoint.getWarrantyDetails(detailsRequest);
+        assertEquals(renewedEndDate.toString(), details.getWarranty().getEndDate().toXMLFormat());
+    }
+
+    @Test
+    @DisplayName("ListExpiringWarranties : inclut les garanties déjà expirées comme AST-002")
+    void testListExpiringWarrantiesIncludesExpiredWarranties() {
+        ListExpiringWarrantiesRequest request = new ListExpiringWarrantiesRequest();
+        request.setDays(30);
+
+        ListExpiringWarrantiesResponse response = warrantyEndpoint.listExpiringWarranties(request);
+
+        assertTrue(response.getWarranties().stream().anyMatch(warranty -> "AST-002".equals(warranty.getAssetId())));
+    }
+
+    private static XMLGregorianCalendar toXmlDate(LocalDate date) throws Exception {
+        return DatatypeFactory.newInstance().newXMLGregorianCalendar(date.toString());
     }
 }

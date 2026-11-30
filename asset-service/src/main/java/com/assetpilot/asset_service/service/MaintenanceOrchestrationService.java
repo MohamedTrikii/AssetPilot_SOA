@@ -93,7 +93,7 @@ public class MaintenanceOrchestrationService {
         String assetTag = equipment.getAssetTag();
         log.info("Renouvellement de la garantie pour l'équipement {} (id={})...", assetTag, equipment.getId());
 
-        WarrantyCoverage coverage = warrantyClient.registerWarrantyOrFallback(assetTag, request);
+        WarrantyCoverage coverage = warrantyClient.renewWarranty(assetTag, request);
 
         // Publier l'événement métier pour notifier le service IT et le détenteur
         try {

@@ -253,11 +253,11 @@ public class EquipmentController {
     // ------------------------------------------------------------------ US-121
     @GetMapping("/warranty-expiring")
     @Operation(
-            summary = "Lister les équipements dont la garantie expire bientôt (Warranty Service — SOAP ListExpiringWarranties)",
-            description = "Interroge le Warranty Service via SOAP puis enrichit chaque résultat avec le nom et le type de l'équipement. "
-                        + "Paramètre `days` : fenêtre de 1 à 365 jours (par défaut 30).")
+            summary = "Lister les garanties expirées ou expirant bientôt (Warranty Service — SOAP ListExpiringWarranties)",
+            description = "Inclut toutes les garanties déjà expirées et celles dont l'expiration survient dans la fenêtre `days`. "
+                        + "Enrichit chaque résultat avec le nom et le type de l'équipement.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Liste (peut être vide si aucune garantie n'expire dans la fenêtre)",
+            @ApiResponse(responseCode = "200", description = "Liste des garanties expirées et de celles arrivant à expiration dans la fenêtre",
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = ExpiringWarrantyItem.class)))),
             @ApiResponse(responseCode = "400", description = "days hors de [1, 365]",

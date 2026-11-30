@@ -64,6 +64,56 @@ public class WarrantyServiceImpl implements WarrantyService {
             WarrantyEntity.CoverageType coverageType, String slaLevel,
             String terms, String supportContact) {
 
+        validateWarrantyDetails(assetId, contractNumber, provider, startDate, endDate);
+        if (warrantyRepository.existsByAssetId(assetId.trim())) {
+            throw new DuplicateWarrantyException(assetId.trim());
+        }
+
+        WarrantyEntity entity = new WarrantyEntity(
+                UUID.randomUUID().toString(),
+                assetId.trim(),
+                contractNumber.trim(),
+                provider.trim(),
+                startDate,
+                endDate,
+                initialStatus(startDate),
+                coverageType,
+                slaLevel != null ? slaLevel.trim() : "",
+                terms,
+                supportContact
+        );
+        return warrantyRepository.save(entity);
+    }
+
+    @Override
+    public WarrantyEntity renewWarranty(String assetId, String contractNumber, String provider,
+            LocalDate startDate, LocalDate endDate,
+            WarrantyEntity.CoverageType coverageType, String slaLevel,
+            String terms, String supportContact) {
+
+        validateWarrantyDetails(assetId, contractNumber, provider, startDate, endDate);
+        WarrantyEntity entity = warrantyRepository.findByAssetId(assetId.trim())
+                .orElseThrow(() -> new WarrantyNotFoundException(assetId.trim()));
+        warrantyRepository.findByContractNumber(contractNumber.trim())
+                .filter(existing -> !existing.getId().equals(entity.getId()))
+                .ifPresent(existing -> {
+                    throw new InvalidContractException("Le numéro de contrat est déjà utilisé : " + contractNumber.trim());
+                });
+
+        entity.setContractNumber(contractNumber.trim());
+        entity.setProvider(provider.trim());
+        entity.setStartDate(startDate);
+        entity.setEndDate(endDate);
+        entity.setStatus(initialStatus(startDate));
+        entity.setCoverageType(coverageType);
+        entity.setSlaLevel(slaLevel != null ? slaLevel.trim() : "");
+        entity.setTerms(terms);
+        entity.setSupportContact(supportContact);
+        return warrantyRepository.save(entity);
+    }
+
+    private void validateWarrantyDetails(String assetId, String contractNumber, String provider,
+                                         LocalDate startDate, LocalDate endDate) {
         if (assetId == null || assetId.trim().isEmpty()) {
             throw new InvalidContractException("Le champ 'assetId' est obligatoire pour enregistrer une garantie.");
         }
@@ -80,30 +130,13 @@ public class WarrantyServiceImpl implements WarrantyService {
             throw new InvalidWarrantyDatesException(
                     "La date de fin (" + endDate + ") doit être strictement postérieure à la date de début (" + startDate + ").");
         }
-        if (warrantyRepository.existsByAssetId(assetId.trim())) {
-            throw new DuplicateWarrantyException(assetId.trim());
-        }
+    }
 
-        // Determine initial status: ACTIVE if already started, PENDING otherwise
+    private WarrantyEntity.WarrantyStatus initialStatus(LocalDate startDate) {
         LocalDate today = LocalDate.now();
-        WarrantyEntity.WarrantyStatus initialStatus = today.isBefore(startDate)
+        return today.isBefore(startDate)
                 ? WarrantyEntity.WarrantyStatus.PENDING
                 : WarrantyEntity.WarrantyStatus.ACTIVE;
-
-        WarrantyEntity entity = new WarrantyEntity(
-                UUID.randomUUID().toString(),
-                assetId.trim(),
-                contractNumber.trim(),
-                provider.trim(),
-                startDate,
-                endDate,
-                initialStatus,
-                coverageType,
-                slaLevel != null ? slaLevel.trim() : "",
-                terms,
-                supportContact
-        );
-        return warrantyRepository.save(entity);
     }
 
     @Override
@@ -113,9 +146,8 @@ public class WarrantyServiceImpl implements WarrantyService {
             throw new InvalidContractException(
                     "Le paramètre 'days' doit être strictement positif (reçu : " + days + ").");
         }
-        LocalDate from = LocalDate.now();
-        LocalDate to   = from.plusDays(days);
-        return warrantyRepository.findByEndDateBetween(from, to);
+        LocalDate to = LocalDate.now().plusDays(days);
+        return warrantyRepository.findByEndDateLessThanEqual(to);
     }
 }
 
