@@ -6,6 +6,7 @@ import com.assetpilot.asset_service.domain.EquipmentType;
 import com.assetpilot.asset_service.dto.ApiProblemResponse;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentResponse;
+import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
 import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.RecommendationsResponse;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.ExpiringWarrantyItem;
@@ -308,6 +309,54 @@ public class EquipmentController {
     })
     public WarrantyCoverage checkWarranty(@PathVariable Long id) {
         return orchestrationService.checkWarranty(id);
+    }
+
+    @PostMapping("/{id}/warranty")
+    @Operation(summary = "Renouveler la garantie d'un équipement (Warranty Service — SOAP RegisterWarranty)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Garantie renouvelée avec succès",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = WarrantyCoverage.class))),
+            @ApiResponse(responseCode = "400", description = "Corps de requête invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Réponse SOAP invalide ou faute distante",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "503", description = "Warranty Service indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "504", description = "Délai SOAP dépassé",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
+    public WarrantyCoverage renewWarranty(@PathVariable Long id, @Valid @RequestBody WarrantyRegistrationRequest request) {
+        return orchestrationService.renewWarranty(id, request);
+    }
+
+    @PostMapping("/warranty-renew")
+    @Operation(summary = "Renouveler la garantie via assetTag")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Garantie renouvelée avec succès",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = WarrantyCoverage.class))),
+            @ApiResponse(responseCode = "400", description = "Corps ou paramètre invalide",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Équipement introuvable",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
+    public WarrantyCoverage renewWarrantyByAssetTag(
+            @RequestParam String assetTag,
+            @Valid @RequestBody WarrantyRegistrationRequest request) {
+        return orchestrationService.renewWarrantyByAssetTag(assetTag, request);
     }
 
     @GetMapping("/{id}/warranty/details")
