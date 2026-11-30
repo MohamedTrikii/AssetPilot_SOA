@@ -51,17 +51,16 @@ export function useRenewWarranty() {
   return useMutation({
     mutationFn: ({
       equipmentId,
+      assetTag,
       renewal,
     }: {
       equipmentId?: number
       assetTag: string
       renewal: WarrantyRenewalRequest
     }) => {
-      // Pour les équipements existants, si un endpoint de renouvellement dédié est disponible
-      // ou en invoquant l'enregistrement de garantie SOAP via l'API Gateway / Asset Service
       const url = equipmentId
         ? `/equipments/${equipmentId}/warranty`
-        : `/equipments/warranty-renew`
+        : `/equipments/warranty-renew?assetTag=${encodeURIComponent(assetTag)}`
       return request<WarrantyCoverage>(url, {
         method: 'POST',
         body: JSON.stringify(renewal),

@@ -45,6 +45,11 @@ public class EquipmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Équipement", id));
     }
 
+    public Equipment findByAssetTag(String assetTag) {
+        return equipmentRepository.findByAssetTag(assetTag)
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement", assetTag));
+    }
+
     public Equipment create(EquipmentRequest request) {
         String assetTag = request.assetTag().trim();
         String serial = request.serialNumber().trim();
