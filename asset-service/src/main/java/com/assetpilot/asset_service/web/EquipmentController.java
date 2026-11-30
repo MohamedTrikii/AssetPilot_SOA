@@ -8,6 +8,7 @@ import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentResponse;
 import com.assetpilot.asset_service.dto.EquipmentRecommendationDtos.RecommendationsResponse;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
+import com.assetpilot.asset_service.dto.MaintenanceDtos.ExpiringWarrantyItem;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceTicket;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
@@ -247,6 +248,38 @@ public class EquipmentController {
     }
 
     // ----------------------------------------------------- Flux inter-services
+
+    // ------------------------------------------------------------------ US-121
+    @GetMapping("/warranty-expiring")
+    @Operation(
+            summary = "Lister les équipements dont la garantie expire bientôt (Warranty Service — SOAP ListExpiringWarranties)",
+            description = "Interroge le Warranty Service via SOAP puis enrichit chaque résultat avec le nom et le type de l'équipement. "
+                        + "Paramètre `days` : fenêtre de 1 à 365 jours (par défaut 30).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste (peut être vide si aucune garantie n'expire dans la fenêtre)",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = ExpiringWarrantyItem.class)))),
+            @ApiResponse(responseCode = "400", description = "days hors de [1, 365]",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Réponse SOAP invalide ou faute distante",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "503", description = "Warranty Service indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "504", description = "Délai SOAP dépassé",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
+    public List<ExpiringWarrantyItem> listWarrantyExpiring(
+            @Parameter(description = "Fenêtre en jours (1–365)", in = ParameterIn.QUERY, example = "30")
+            @RequestParam(defaultValue = "30") @Min(1) @Max(365) int days) {
+        return orchestrationService.listExpiringWarranties(days);
+    }
 
     @GetMapping("/{id}/warranty")
     @Operation(summary = "Vérifier la garantie (Warranty Service — SOAP CheckWarranty)")

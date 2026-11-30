@@ -5,10 +5,13 @@ import com.assetpilot.asset_service.client.warranty.soap.CheckWarrantyResponse;
 import com.assetpilot.asset_service.client.warranty.soap.CoverageType;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsRequest;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsResponse;
+import com.assetpilot.asset_service.client.warranty.soap.ListExpiringWarrantiesRequest;
+import com.assetpilot.asset_service.client.warranty.soap.ListExpiringWarrantiesResponse;
 import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyRequest;
 import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyResponse;
 import com.assetpilot.asset_service.client.warranty.soap.ServiceFault;
 import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
+import com.assetpilot.asset_service.dto.MaintenanceDtos.ExpiringWarrantyItem;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
@@ -35,6 +38,7 @@ import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.time.LocalDate;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * Client SOAP du Warranty Service (opérations CheckWarranty et GetWarrantyDetails).
@@ -218,6 +222,45 @@ public class WarrantySoapClient {
                     w.getStatus() != null ? w.getStatus().value() : null,
                     w.getCoverageType() != null ? w.getCoverageType().value() : null,
                     w.getSlaLevel(), w.getTerms(), w.getSupportContact());
+        } catch (SoapFaultClientException fault) {
+            throw translateFault(fault, extractServiceFault(fault));
+        } catch (WebServiceException e) {
+            throw translateTransport(e);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // US-121 : ListExpiringWarranties
+    // -------------------------------------------------------------------------
+
+    /**
+     * Appel SOAP ListExpiringWarranties vers le Warranty Service.
+     * Retourne la liste des contrats dont l'expiration tombe dans les {@code days} jours.
+     * Les pannes transitoires sont rejouées ; si le circuit est ouvert, l'appel échoue
+     * immédiatement avec HTTP 503.
+     *
+     * @param days fenêtre en jours (1–365)
+     * @return liste (peut être vide si aucune garantie n'expire dans la fenêtre)
+     */
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public List<ExpiringWarrantyItem> listExpiringWarranties(int days) {
+        ListExpiringWarrantiesRequest request = new ListExpiringWarrantiesRequest();
+        request.setDays(days);
+        try {
+            ListExpiringWarrantiesResponse response =
+                    (ListExpiringWarrantiesResponse) template.marshalSendAndReceive(request);
+            return response.getWarranties().stream()
+                    .map(w -> new ExpiringWarrantyItem(
+                            w.getAssetId(),
+                            w.getId(),
+                            w.getContractNumber(),
+                            w.getProvider(),
+                            toLocalDate(w.getEndDate()),
+                            w.getStatus() != null ? w.getStatus().value() : null,
+                            w.getCoverageType() != null ? w.getCoverageType().value() : null,
+                            w.getSlaLevel()))
+                    .toList();
         } catch (SoapFaultClientException fault) {
             throw translateFault(fault, extractServiceFault(fault));
         } catch (WebServiceException e) {
