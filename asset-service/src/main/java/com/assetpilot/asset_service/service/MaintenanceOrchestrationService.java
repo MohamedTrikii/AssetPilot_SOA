@@ -6,6 +6,7 @@ import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
+import com.assetpilot.asset_service.dto.MaintenanceDtos.ExpiringWarrantyItem;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionInfo;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionState;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceRequestInfo;
@@ -13,11 +14,14 @@ import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceTicket;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
+import com.assetpilot.asset_service.repository.EquipmentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Orchestration des appels inter-services :
@@ -35,12 +39,15 @@ public class MaintenanceOrchestrationService {
     private final EquipmentService equipmentService;
     private final WarrantySoapClient warrantyClient;
     private final MaintenanceGrpcClient maintenanceClient;
+    private final EquipmentRepository equipmentRepository;
 
     public MaintenanceOrchestrationService(EquipmentService equipmentService, WarrantySoapClient warrantyClient,
-                                           MaintenanceGrpcClient maintenanceClient) {
+                                           MaintenanceGrpcClient maintenanceClient,
+                                           EquipmentRepository equipmentRepository) {
         this.equipmentService = equipmentService;
         this.warrantyClient = warrantyClient;
         this.maintenanceClient = maintenanceClient;
+        this.equipmentRepository = equipmentRepository;
     }
 
     public WarrantyCoverage checkWarranty(Long equipmentId) {
@@ -60,6 +67,42 @@ public class MaintenanceOrchestrationService {
     public WarrantyCoverage registerWarranty(String assetTag, WarrantyRegistrationRequest request) {
         log.info("Enregistrement de la garantie pour l'équipement {}...", assetTag);
         return warrantyClient.registerWarrantyOrFallback(assetTag, request);
+    }
+
+    // -------------------------------------------------------------------------
+    // US-121 : ListExpiringWarranties
+    // -------------------------------------------------------------------------
+
+    /**
+     * Appelle le SOAP ListExpiringWarranties puis enrichit chaque résultat
+     * avec le nom et le type de l'équipement correspondant (lookup par assetTag).
+     *
+     * @param days fenêtre en jours (1–365, déjà validé par le contrôleur)
+     * @return liste triée par date d'expiration croissante
+     */
+    public List<ExpiringWarrantyItem> listExpiringWarranties(int days) {
+        log.info("Appel SOAP ListExpiringWarranties(days={})", days);
+        List<ExpiringWarrantyItem> raw = warrantyClient.listExpiringWarranties(days);
+
+        // Collecte les assetTags présents pour un seul aller-retour en base
+        List<String> assetTags = raw.stream().map(ExpiringWarrantyItem::assetId).toList();
+        Map<String, Equipment> byTag = equipmentRepository.findAllByAssetTagIn(assetTags)
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(Equipment::getAssetTag, e -> e));
+
+        return raw.stream()
+                .map(item -> {
+                    Equipment eq = byTag.get(item.assetId());
+                    return new ExpiringWarrantyItem(
+                            item.assetId(), item.warrantyId(), item.contractNumber(), item.provider(),
+                            item.endDate(), item.status(), item.coverageType(), item.slaLevel(),
+                            eq != null ? eq.getName() : null,
+                            eq != null ? eq.getType().name() : null);
+                })
+                .sorted(java.util.Comparator.comparing(
+                        ExpiringWarrantyItem::endDate,
+                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+                .toList();
     }
 
     public MaintenanceTicket openMaintenance(Long equipmentId, CreateMaintenanceRequest request) {
