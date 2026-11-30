@@ -65,6 +65,18 @@ export function notificationLink(notification: AppNotification): string | null {
   const event = notification.eventType?.toLowerCase() ?? ''
   const category = notification.category?.toUpperCase() ?? ''
 
+  if (event.startsWith('asset.warranty.')) {
+    const equipmentId = notification.referenceId
+    return equipmentId && /^\d+$/.test(equipmentId)
+      ? `/equipments/${encodeURIComponent(equipmentId)}?tab=warranty`
+      : '/warranties'
+  }
+
+  // Warranty renewal events also carry the MAINTENANCE category for compatibility.
+  if (category === 'WARRANTY' || event.startsWith('warranty.')) {
+    return '/warranties'
+  }
+
   // 1. Interventions spécifiques : renvoie vers la page détaillée de l'intervention
   if (event.startsWith('maintenance.intervention') && notification.referenceId) {
     return `/interventions/${encodeURIComponent(notification.referenceId)}`
@@ -88,17 +100,12 @@ export function notificationLink(notification: AppNotification): string | null {
     return '/assignments'
   }
 
-  // 4. Événements ou catégorie de garantie -> onglet Équipements
-  if (category === 'WARRANTY' || event.startsWith('warranty.')) {
-    return '/equipments'
-  }
-
-  // 5. Événements ou catégorie d'équipement -> onglet Équipements
+  // 4. Événements ou catégorie d'équipement -> onglet Équipements
   if (category === 'EQUIPMENT' || event.startsWith('asset.equipment.')) {
     return '/equipments'
   }
 
-  // 6. Événements ou catégorie d'employé -> onglet Employés
+  // 5. Événements ou catégorie d'employé -> onglet Employés
   if (category === 'EMPLOYEE' || event.startsWith('employee.')) {
     return '/employees'
   }

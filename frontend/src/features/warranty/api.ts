@@ -49,6 +49,7 @@ export function useExpiringWarranties(days = 30) {
 export function useRenewWarranty() {
   const queryClient = useQueryClient()
   return useMutation({
+    meta: { silent: true },
     mutationFn: ({
       equipmentId,
       assetTag,
@@ -63,7 +64,7 @@ export function useRenewWarranty() {
         : `/equipments/warranty-renew?assetTag=${encodeURIComponent(assetTag)}`
       return request<WarrantyCoverage>(url, {
         method: 'POST',
-        body: JSON.stringify(renewal),
+        body: renewal,
       })
     },
     onSuccess: (_, variables) => {
