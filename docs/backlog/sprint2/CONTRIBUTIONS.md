@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 24 / 28 tâches terminées · 60,3 / 65,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 25 / 28 tâches terminées · 61,8 / 65,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 11 tâche(s) terminée(s) · 65,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -46,6 +46,7 @@
 | US-032 | Ajouter un identifiant de corrélation dans les logs | 3 | seul | feature/distributed-tracing |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | 5 | seul | feature/database-postgresql |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Ibrahim | feature/database-postgresql |
+| US-038 | Tester les routes de la Gateway | 3 | avec Omar | — |
 | US-062 | Supervision des services avec Prometheus et Grafana | 7 | seul | feature/monitoring |
 
 ### Terminé — innovation (en plus du travail minimum)
@@ -71,7 +72,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
-| US-038 | Tester les routes de la Gateway | Must have | 🟡 En cours | Omar |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Could have | 🔵 À faire | — |
 | US-071 | Escalade automatique des tickets non pris en charge | Could have | 🔵 À faire | — |
 | US-072 | Alerte d’expiration de garantie et notifications par email | Could have | 🔵 À faire | — |
@@ -83,7 +83,7 @@
 
 **Rôle :** API Gateway · GitHub @oyr1234  
 **En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
-**Travail minimum :** 14 / 21 tâches terminées · 22 / 35 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 15 / 21 tâches terminées · 23,5 / 35 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -101,6 +101,7 @@
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Ibrahim, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
+| US-038 | Tester les routes de la Gateway | 3 | avec Mohamed | — |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | 5 | seul | feature/api-gateway |
 | US-047 | Réponses d'erreur homogènes de la Gateway | 3 | seul | feature/api-gateway |
 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | seul | feature/api-gateway |
@@ -112,7 +113,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Ibrahim, Yessine |
-| US-038 | Tester les routes de la Gateway | Must have | 🟡 En cours | Mohamed |
 | US-044 | Alléger les images Docker des services | Should have | 🔵 À faire | — |
 | US-049 | Durcir le docker-compose.yml | Should have | 🔵 À faire | — |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
