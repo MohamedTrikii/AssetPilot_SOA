@@ -34,7 +34,7 @@ Les chemins ci-dessous sont relatifs à `/api/v1`. Les exemples de réponse indi
 
 | Méthode et chemin | Paramètres | Corps | Réponse |
 |---|---|---|---|
-| `GET /equipments` | Facultatifs : `status`, `type` | Aucun | `200`, tableau d'équipements |
+| `GET /equipments` | Facultatifs : `status`, `type`, `q`, `page`, `size`, `sort` | Aucun | `200`, tableau d'équipements et en-têtes `X-Total-Count`, `X-Total-Pages` |
 | `GET /equipments/recommendations` | `type` obligatoire ; `limit` facultatif (défaut 10, de 1 à 50) | Aucun | `200`, recommandations classées, éventuellement vides |
 | `GET /equipments/{id}` | `id` dans le chemin | Aucun | `200`, équipement et en-tête `ETag` fort |
 | `POST /equipments` | Aucun | `EquipmentRequest` | `201`, équipement, `Location` et `ETag` |
@@ -42,6 +42,8 @@ Les chemins ci-dessous sont relatifs à `/api/v1`. Les exemples de réponse indi
 | `DELETE /equipments/{id}` | `id`; en-tête `If-Match` obligatoire | Aucun | `204`, aucun corps |
 
 `EquipmentRequest` : `assetTag`, `name`, `type`, `serialNumber` sont obligatoires. `brand`, `model`, `purchaseDate`, `status` sont facultatifs. La réponse contient ces champs ainsi que `id`.
+
+**Recherche, tri et pagination de la liste.** `q` cherche sans tenir compte de la casse dans l'étiquette, le nom, le numéro de série, la marque et le modèle (100 caractères au plus ; `%` et `_` sont cherchés tels quels). `sort` vaut `champ,asc` ou `champ,desc`, avec `champ` parmi `id`, `assetTag`, `name`, `type`, `status`, `purchaseDate` (défaut `id,asc`). Sans `page` ni `size`, toute la liste est renvoyée, comme avant. Avec `page` (à partir de 0) et/ou `size` (1 à 100, défaut 20), seule la page demandée est renvoyée. Dans les deux cas, `X-Total-Count` donne le nombre d'équipements qui correspondent aux filtres et `X-Total-Pages` le nombre de pages ; la Gateway expose ces deux en-têtes au navigateur. Une valeur invalide renvoie `400` (Problem Details). Exemple : `GET /equipments?status=AVAILABLE&q=dell&page=0&size=25&sort=assetTag,asc`.
 
 La recommandation ne renvoie que le type demandé au statut `AVAILABLE`. Elle classe les dates d'achat connues de la plus ancienne à la plus récente, puis les dates absentes, et départage les égalités par identifiant croissant. Ce choix favorise la rotation des équipements anciens ; il ne mesure ni qualité, ni état, ni usure. Chaque suggestion contient `rank`, les informations utiles de l'équipement et des motifs (`TYPE_MATCH`, `AVAILABLE`, `PURCHASE_DATE_KNOWN` ou `PURCHASE_DATE_UNKNOWN`). Une date absente est explicitement signalée. La consultation est en lecture seule : elle ne réserve rien, et le POST d'affectation revérifie la disponibilité.
 
