@@ -603,8 +603,10 @@
       "points": 3,
       "sprint": "S3",
       "component": "asset",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "in-review",
       "refs": [],
       "title": "Paginer et filtrer les listes d'équipements",
       "story": "En tant que gestionnaire du parc, je veux paginer et filtrer les équipements par statut ou type afin de retrouver rapidement un matériel.",
@@ -616,6 +618,10 @@
       ],
       "grading": [
         "C2"
+      ],
+      "branch": "feature/equipment-pagination",
+      "prs": [
+        138
       ]
     },
     {
@@ -2259,7 +2265,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-053"
@@ -2607,7 +2613,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2624,7 +2630,10 @@
         "Déclaration de panne depuis un équipement : intervention créée et service IT notifié",
         "Page « Mes tickets » avec statut et accès au fil de messages"
       ],
-      "branch": "feature/employee-portal"
+      "branch": "feature/employee-portal",
+      "prs": [
+        134
+      ]
     },
     {
       "id": "US-071",
@@ -2635,7 +2644,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2652,7 +2661,10 @@
         "Notification d’escalade envoyée aux agents IT et à l’administrateur",
         "Aucune escalade si le ticket a changé de statut entre-temps"
       ],
-      "branch": "feature/ticket-escalation"
+      "branch": "feature/ticket-escalation",
+      "prs": [
+        133
+      ]
     },
     {
       "id": "US-072",
@@ -2663,7 +2675,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2680,7 +2692,11 @@
         "Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo",
         "Préférences de notification par utilisateur (application, email)"
       ],
-      "branch": "feature/warranty-expiry-alerts"
+      "branch": "feature/warranty-expiry-alerts",
+      "prs": [
+        132,
+        135
+      ]
     },
     {
       "id": "US-073",
@@ -2691,7 +2707,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2708,7 +2724,10 @@
         "Identifiant de corrélation transmis dans les en-têtes des messages",
         "Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage"
       ],
-      "branch": "feature/rabbitmq-monitoring"
+      "branch": "feature/rabbitmq-monitoring",
+      "prs": [
+        130
+      ]
     },
     {
       "id": "US-074",

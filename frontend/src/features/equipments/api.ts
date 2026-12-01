@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, request, requestWithMeta } from '../../lib/api'
 import type {
   EquipmentRequest,
@@ -14,10 +14,25 @@ export interface EquipmentFilters {
   type?: EquipmentType | ''
 }
 
+/** Requête paginée côté serveur (US-012) : recherche, tri et page en plus des filtres. */
+export interface EquipmentPageQuery extends EquipmentFilters {
+  q?: string
+  page: number
+  size: number
+  /** `champ,asc` ou `champ,desc` */
+  sort?: string
+}
+
+export interface EquipmentPage {
+  items: EquipmentResponse[]
+  total: number
+}
+
 export const equipmentKeys = {
   all: ['equipments'] as const,
   lists: ['equipments', 'list'] as const,
   list: (filters: EquipmentFilters = {}) => ['equipments', 'list', filters] as const,
+  page: (query: EquipmentPageQuery) => ['equipments', 'list', 'page', query] as const,
   detail: (id: number) => ['equipments', 'detail', id] as const,
 }
 
@@ -133,4 +148,20 @@ export function toEquipmentRequest(
     status: manualStatus,
     ...changes,
   }
+}
+
+export async function fetchEquipmentPage(query: EquipmentPageQuery, signal?: AbortSignal): Promise<EquipmentPage> {
+  const { data, headers } = await requestWithMeta<EquipmentResponse[]>('/equipments', { query: { ...query }, signal })
+  const total = Number(headers.get('X-Total-Count'))
+  // Sans l'en-tête (CORS de la Gateway non à jour), on retombe sur la taille de la page reçue
+  return { items: data, total: Number.isFinite(total) && headers.has('X-Total-Count') ? total : data.length }
+}
+
+/** Une page d'équipements ; garde la page précédente affichée pendant le chargement de la suivante. */
+export function useEquipmentPage(query: EquipmentPageQuery) {
+  return useQuery({
+    queryKey: equipmentKeys.page(query),
+    queryFn: ({ signal }) => fetchEquipmentPage(query, signal),
+    placeholderData: keepPreviousData,
+  })
 }

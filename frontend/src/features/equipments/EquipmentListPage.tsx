@@ -7,8 +7,8 @@ import MenuItem from '@mui/material/MenuItem'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import { DataGrid, type GridColDef } from '@mui/x-data-grid'
-import { useMemo, useState } from 'react'
+import { DataGrid, type GridColDef, type GridPaginationModel, type GridSortModel } from '@mui/x-data-grid'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { PageHeader } from '../../components/PageHeader'
 import { StatusBadge } from '../../components/StatusBadge'
@@ -16,7 +16,7 @@ import { errorMessage } from '../../lib/errors'
 import { formatDate } from '../../lib/format'
 import { EQUIPMENT_STATUS, EQUIPMENT_TYPE_LABELS } from '../../lib/labels'
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type EquipmentResponse, type EquipmentStatus, type EquipmentType } from '../../types/api'
-import { useEquipments } from './api'
+import { useEquipmentPage } from './api'
 import { EquipmentFormDialog } from './EquipmentFormDialog'
 
 const columns: GridColDef<EquipmentResponse>[] = [
@@ -29,8 +29,9 @@ const columns: GridColDef<EquipmentResponse>[] = [
     flex: 1,
     valueFormatter: (value: EquipmentType) => EQUIPMENT_TYPE_LABELS[value],
   },
-  { field: 'brand', headerName: 'Marque', minWidth: 110, flex: 0.8 },
-  { field: 'serialNumber', headerName: 'N° de série', minWidth: 140, flex: 1 },
+  // Tri côté serveur (US-012) : seuls les champs acceptés par l'API sont triables
+  { field: 'brand', headerName: 'Marque', minWidth: 110, flex: 0.8, sortable: false },
+  { field: 'serialNumber', headerName: 'N° de série', minWidth: 140, flex: 1, sortable: false },
   {
     field: 'purchaseDate',
     headerName: "Date d'achat",
@@ -53,6 +54,18 @@ function isType(value: string | null): value is EquipmentType {
   return EQUIPMENT_TYPES.includes(value as EquipmentType)
 }
 
+const DEFAULT_SORT: GridSortModel = [{ field: 'assetTag', sort: 'asc' }]
+
+/** Valeur recopiée après `delay` ms sans changement : évite un appel à l'API par touche. */
+function useDebouncedValue<T>(value: T, delay = 300): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(timer)
+  }, [value, delay])
+  return debounced
+}
+
 export default function EquipmentListPage() {
   const navigate = useNavigate()
   // Filtres dans l'URL : la vue filtrée se partage et survit au rechargement
@@ -61,16 +74,19 @@ export default function EquipmentListPage() {
   const type = isType(params.get('type')) ? (params.get('type') as EquipmentType) : ''
   const [search, setSearch] = useState('')
   const [creating, setCreating] = useState(false)
+  const q = useDebouncedValue(search.trim())
+  const [sortModel, setSortModel] = useState<GridSortModel>(DEFAULT_SORT)
 
-  const query = useEquipments({ status, type })
+  // Retour à la première page quand les filtres ou la recherche changent
+  const filterKey = `${status}|${type}|${q}`
+  const [pager, setPager] = useState({ key: filterKey, page: 0, pageSize: 25 })
+  const paginationModel: GridPaginationModel = {
+    page: pager.key === filterKey ? pager.page : 0,
+    pageSize: pager.pageSize,
+  }
 
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    if (!term) return query.data ?? []
-    return (query.data ?? []).filter((e) =>
-      [e.assetTag, e.name, e.serialNumber, e.brand ?? '', e.model ?? ''].some((v) => v.toLowerCase().includes(term)),
-    )
-  }, [query.data, search])
+  const sort = sortModel[0]?.sort ? `${sortModel[0].field},${sortModel[0].sort}` : undefined
+  const query = useEquipmentPage({ status, type, q, sort, page: paginationModel.page, size: paginationModel.pageSize })
 
   const setFilter = (key: 'status' | 'type', value: string) => {
     const next = new URLSearchParams(params)
@@ -123,13 +139,20 @@ export default function EquipmentListPage() {
           </Alert>
         )}
         <DataGrid
-          rows={rows}
+          rows={query.data?.items ?? []}
+          rowCount={query.data?.total ?? 0}
           columns={columns}
-          loading={query.isPending}
+          loading={query.isFetching}
+          paginationMode="server"
+          sortingMode="server"
+          filterMode="server"
+          paginationModel={paginationModel}
+          onPaginationModelChange={(model) => setPager({ key: filterKey, ...model })}
+          sortModel={sortModel}
+          onSortModelChange={setSortModel}
           autoHeight
           disableRowSelectionOnClick
           onRowClick={({ row }) => void navigate(`/equipments/${row.id}`)}
-          initialState={{ pagination: { paginationModel: { pageSize: 25 } }, sorting: { sortModel: [{ field: 'assetTag', sort: 'asc' }] } }}
           pageSizeOptions={[10, 25, 50]}
           localeText={{ noRowsLabel: search || status || type ? 'Aucun équipement ne correspond aux filtres' : 'Aucun équipement' }}
           sx={{ border: 0, '& .MuiDataGrid-row': { cursor: 'pointer' } }}
