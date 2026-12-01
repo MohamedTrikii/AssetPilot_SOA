@@ -27,9 +27,10 @@ scrape_configs:
         labels:
           application: notification-service
 
-  # Broker RabbitMQ (plugin rabbitmq_prometheus) : files, messages en attente, consommateurs
+  # Broker RabbitMQ (plugin rabbitmq_prometheus) : files, messages en attente, consommateurs (US-073)
+  # /metrics/per-object donne une série par file (libellé queue) ; /metrics n'en donne que le total
   - job_name: rabbitmq
-    metrics_path: /metrics
+    metrics_path: /metrics/per-object
     static_configs:
       - targets: ["rabbitmq:15692"]
         labels:

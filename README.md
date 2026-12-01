@@ -122,6 +122,13 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 | Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
 | Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
 | Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
+| RabbitMQ — messages en attente par file | messages prêts et non acquittés de chaque file (`notification-service.events`, sa DLQ…), collectés par file sur `/metrics/per-object` |
+| RabbitMQ — débit et consommateurs | messages publiés et livrés par seconde, nombre de consommateurs de chaque file |
+
+**Démonstration de la résilience des notifications (US-073).** Le script arrête le Notification Service, déclare des pannes (elles réussissent quand même), montre les événements qui s'accumulent dans `notification-service.events`, redémarre le service puis vérifie que la file se vide et que les notifications du service IT sont bien arrivées. Aucun message n'est perdu : la file est durable et les services publient via l'outbox. Le contexte de trace (`traceparent`) voyage dans les en-têtes des messages, ce qui relie chaque notification à la requête d'origine dans Jaeger.
+
+- Linux / macOS / Git Bash : `./scripts/demo-notifications.sh` (`COUNT=5` pour déclarer 5 pannes)
+- Windows PowerShell : `.\scripts\demo-notifications.ps1 -Count 5`
 
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
