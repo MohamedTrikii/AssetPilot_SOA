@@ -159,6 +159,32 @@ export interface WarrantyDetails {
   supportContact: string | null
 }
 
+/** Garantie expirant ou expirée (US-121 / US-053). */
+export interface ExpiringWarrantyItem {
+  assetId: string
+  warrantyId: string
+  contractNumber: string
+  provider: string
+  endDate: string
+  status: Exclude<WarrantyStatus, 'NOT_FOUND' | 'UNKNOWN'>
+  coverageType: CoverageType
+  slaLevel: string | null
+  equipmentName: string | null
+  equipmentType: EquipmentType | null
+}
+
+/** Données pour le renouvellement / enregistrement d'une garantie. */
+export interface WarrantyRenewalRequest {
+  contractNumber: string
+  provider: string
+  startDate: string
+  endDate: string
+  coverageType: CoverageType
+  slaLevel?: string | null
+  terms?: string | null
+  supportContact?: string | null
+}
+
 // ------------------------------------------------------------------ maintenance (gRPC côté serveur)
 
 export interface CreateMaintenanceRequest {

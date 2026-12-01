@@ -75,6 +75,33 @@
     </xs:element>
 
     <!-- =================================================================== -->
+    <!-- Operations: RenewWarranty                                           -->
+    <!-- =================================================================== -->
+    <xs:element name="RenewWarrantyRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId"       type="xs:string"/>
+                <xs:element name="contractNumber" type="xs:string"/>
+                <xs:element name="provider"       type="xs:string"/>
+                <xs:element name="startDate"      type="xs:date"/>
+                <xs:element name="endDate"        type="xs:date"/>
+                <xs:element name="coverageType"   type="tns:CoverageType"/>
+                <xs:element name="slaLevel"       type="xs:string"/>
+                <xs:element name="terms"          type="xs:string" minOccurs="0"/>
+                <xs:element name="supportContact" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="RenewWarrantyResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranty" type="tns:WarrantyDetails"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
     <!-- Operations: ListExpiringWarranties                                 -->
     <!-- =================================================================== -->
     <xs:element name="ListExpiringWarrantiesRequest">

@@ -91,6 +91,19 @@ class NotificationServiceTest {
     }
 
     @Test
+    void warrantyRenewalNotificationReferencesTheUpdatedEquipment() {
+        String asset = newAssetId();
+        DomainEvent renewal = event("asset.warranty.renewed", "asset-service",
+                "assetId", asset, "equipmentId", 42L,
+                "contractNumber", "CONTRACT-RENEWED", "endDate", "2028-12-01");
+
+        assertThat(service.handle(renewal)).singleElement().satisfies(notification -> {
+            assertThat(notification.getAssetId()).isEqualTo(asset);
+            assertThat(notification.getReferenceId()).isEqualTo("42");
+        });
+    }
+
+    @Test
     void sameEventReceivedTwiceCreatesNotificationsOnce() {
         DomainEvent event = requestCreated(newAssetId());
 

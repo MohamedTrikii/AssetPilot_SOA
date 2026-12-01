@@ -154,6 +154,44 @@ public final class MaintenanceDtos {
     ) {
     }
 
+    // -------------------------------------------------------------------------
+    // US-121 : ListExpiringWarranties
+    // -------------------------------------------------------------------------
+
+    /**
+     * Un contrat de garantie dont l'expiration approche, enrichi des données de l'équipement.
+     */
+    @Schema(name = "ExpiringWarrantyItem",
+            description = "Garantie expirant bientôt (issue du SOAP ListExpiringWarranties)")
+    public record ExpiringWarrantyItem(
+            @Schema(description = "Identifiant Asset (assetTag)", example = "AST-001")
+            String assetId,
+            @Schema(description = "Identifiant interne de la garantie", example = "WAR-001")
+            String warrantyId,
+            @Schema(example = "CNT-001")
+            String contractNumber,
+            @Schema(example = "Dell Technologies Partner Care")
+            String provider,
+            @Schema(example = "2026-12-15", format = "date")
+            LocalDate endDate,
+            @Schema(example = "ACTIVE", allowableValues = {"ACTIVE", "EXPIRED", "VOIDED", "PENDING"})
+            String status,
+            @Schema(example = "PREMIUM", allowableValues = {"STANDARD", "PREMIUM", "EXTENDED", "PARTS_ONLY", "LABOR_ONLY"})
+            String coverageType,
+            @Schema(example = "24/7 4h On-site Support")
+            String slaLevel,
+            @Schema(description = "Nom de l'équipement (depuis Asset Service)", example = "Laptop Dell Latitude 5440")
+            String equipmentName,
+            @Schema(description = "Type d'équipement", example = "LAPTOP")
+            String equipmentType
+    ) {
+        /** Constructeur depuis le SOAP, sans enrichissement local (champs équipement null). */
+        public ExpiringWarrantyItem(String assetId, String warrantyId, String contractNumber, String provider,
+                                    LocalDate endDate, String status, String coverageType, String slaLevel) {
+            this(assetId, warrantyId, contractNumber, provider, endDate, status, coverageType, slaLevel, null, null);
+        }
+    }
+
     @Schema(name = "MaintenanceTicket",
             description = "Résultat du flux Asset → Warranty (SOAP) → Maintenance (gRPC)",
             example = """

@@ -15,6 +15,9 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
 
     Optional<Equipment> findByAssetTag(String assetTag);
 
+    /** Lookup batch utilisé pour enrichir les résultats ListExpiringWarranties (US-121). */
+    List<Equipment> findAllByAssetTagIn(List<String> assetTags);
+
     boolean existsByAssetTag(String assetTag);
 
     boolean existsBySerialNumber(String serialNumber);

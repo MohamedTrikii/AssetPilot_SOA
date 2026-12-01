@@ -116,12 +116,12 @@ describe('menu selon le rôle', () => {
   const labels = (user: AuthUser | null) => visibleNavigation(user).map((item) => item.label)
 
   it('sans sécurité ou pour le service IT : tout le menu', () => {
-    const all = ['Tableau de bord', 'Équipements', 'Employés', 'Affectations', 'Interventions']
+    const all = ['Tableau de bord', 'Équipements', 'Garanties', 'Employés', 'Affectations', 'Interventions']
     expect(labels(null)).toEqual(all)
     expect(labels(itAgent)).toEqual(all)
   })
 
   it('employé : ni la liste des employés ni les affectations', () => {
-    expect(labels(employee)).toEqual(['Tableau de bord', 'Équipements', 'Interventions'])
+    expect(labels(employee)).toEqual(['Tableau de bord', 'Équipements', 'Garanties', 'Interventions'])
   })
 })
