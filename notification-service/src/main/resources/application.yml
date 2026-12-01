@@ -51,6 +51,13 @@ assetpilot:
   notifications:
     # Fuseau utilisé pour écrire les dates dans le texte des notifications
     time-zone: ${NOTIFICATION_TIME_ZONE:Africa/Tunis}
+  # Copie des notifications par email (US-072). Désactivée par défaut ; en Docker Compose, envoi au
+  # serveur SMTP MailHog (spring.mail.host = mailhog) et lecture des emails sur http://localhost:8025
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:notifications@assetpilot.local}
+    # Adresse du service IT, utilisée tant qu'il n'a pas choisi la sienne (vide : pas d'email par défaut)
+    it-service-address: ${MAIL_IT_SERVICE_ADDRESS:}
 
 # Port HTTP d'administration (Actuator / healthcheck uniquement)
 server:

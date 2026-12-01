@@ -130,6 +130,18 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 - Linux / macOS / Git Bash : `./scripts/demo-notifications.sh` (`COUNT=5` pour déclarer 5 pannes)
 - Windows PowerShell : `.\scripts\demo-notifications.ps1 -Count 5`
 
+### Alertes d'expiration de garantie et emails (US-072)
+
+Chaque jour à 8 h, l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` et publie `asset.warranty.expiring` pour chaque garantie active qui expire sous 30 jours. Chaque garantie n'est signalée qu'une fois par date de fin. Le service IT et le détenteur de l'équipement sont notifiés. Le service IT reçoit aussi un email, visible dans MailHog : http://localhost:8025. Chacun choisit ses canaux (application, email) avec `GET` / `PUT /api/v1/notifications/preferences`. Détails : [docs/events](docs/events/README.md#alerte-dexpiration-de-garantie-et-emails-us-072).
+
+```bash
+# Lancer la tâche tout de suite (au lieu d'attendre 8 h), puis ouvrir MailHog
+curl -X POST http://localhost:8081/api/v1/equipments/warranty-expiring/alerts
+# Un employé reçoit aussi les emails, sur l'adresse de sa fiche
+curl -X PUT "http://localhost:8081/api/v1/notifications/preferences?recipient=employee:1" \
+  -H "Content-Type: application/json" -d '{"inApp":true,"email":true}'
+```
+
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
 ### Authentification (Keycloak)
@@ -252,6 +264,7 @@ mvn verify   # dans chaque dossier de service
 | Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
 | Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
 | Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
+| MailHog (Docker) | http://localhost:8025 (emails envoyés par le Notification Service) |
 
 ## Tester
 

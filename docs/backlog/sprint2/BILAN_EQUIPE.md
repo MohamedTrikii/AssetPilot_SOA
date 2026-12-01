@@ -10,9 +10,9 @@
 | Tâches terminées | 61 / 76 (80 %) |
 | Points terminés | 245 / 296 (83 %) |
 | ⚪ Backlog | 2 |
-| 🔵 À faire | 9 |
+| 🔵 À faire | 8 |
 | 🟡 En cours | 2 |
-| 🟣 En revue | 2 |
+| 🟣 En revue | 3 |
 | 🟢 Terminée | 61 |
 
 ## Ce que chacun a fait

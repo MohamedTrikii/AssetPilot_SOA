@@ -2661,7 +2661,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2677,7 +2677,8 @@
         "Tâche planifiée qui utilise ListExpiringWarranties et publie warranty.expiring",
         "Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo",
         "Préférences de notification par utilisateur (application, email)"
-      ]
+      ],
+      "branch": "feature/warranty-expiry-alerts"
     },
     {
       "id": "US-073",

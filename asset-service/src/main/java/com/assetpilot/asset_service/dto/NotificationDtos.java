@@ -45,4 +45,24 @@ public final class NotificationDtos {
     @Schema(name = "MarkAllAsReadResult")
     public record MarkAllAsReadResult(long updatedCount) {
     }
+
+    @Schema(name = "NotificationPreferences", description = "Canaux de notification de l'utilisateur courant (US-072)")
+    public record NotificationPreferencesView(
+            @Schema(description = "Destinataire", example = "employee:1") String recipient,
+            @Schema(description = "Notification dans l'application (cloche)", example = "true") boolean inApp,
+            @Schema(description = "Copie par email", example = "true") boolean email,
+            @Schema(description = "Adresse de réception, null si aucune", example = "sami.benali@assetpilot.tn",
+                    nullable = true) String emailAddress
+    ) {
+    }
+
+    @Schema(name = "UpdateNotificationPreferences")
+    public record UpdatePreferencesRequest(
+            @Schema(description = "Notification dans l'application", example = "true") boolean inApp,
+            @Schema(description = "Copie par email", example = "true") boolean email,
+            @Schema(description = "Adresse de réception ; vide : adresse de la fiche employé (ou du service IT)",
+                    example = "sami.benali@assetpilot.tn", nullable = true)
+            @jakarta.validation.constraints.Size(max = 254) String emailAddress
+    ) {
+    }
 }
