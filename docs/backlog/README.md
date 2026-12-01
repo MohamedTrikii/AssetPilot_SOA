@@ -56,7 +56,7 @@ node scripts/backlog/backlog.mjs validate
 node scripts/backlog/backlog.mjs render
 node scripts/backlog/backlog.mjs sync --dry-run      # affiche ce qui serait fait
 node scripts/backlog/backlog.mjs sync                # labels + milestones (sprints) + Issues
-node scripts/backlog/backlog.mjs sync --project 1    # ajoute aussi les Issues au tableau GitHub Projects n°1
+node scripts/backlog/backlog.mjs sync --project 6    # remplit aussi le tableau Kanban GitHub Projects n°6
 ```
 
 `sync` est **idempotent** : chaque Issue porte un marqueur `backlog-id` et est mise à jour (titre, corps, labels, assignés, milestone) au lieu d'être recréée. Un élément `done` ferme son Issue ; le repasser à un autre statut la rouvre.
@@ -72,6 +72,10 @@ Correspondance avec GitHub :
 | `assignees` + `members[].github` | Assignés de l'Issue |
 | `grading` (C1…C8, BONUS) | Labels `grading:*` — critères de la grille d'évaluation de l'énoncé |
 | `status: done` | Issue fermée |
+| `epic` | Sous-issue de l'Issue de l'épic (progression automatique) |
+| `depends_on` | Lien *Blocked by* entre Issues |
+| `branch`, `prs`, `commits` | Section « Réalisation » de l'Issue (liens vers la PR et les commits) et champ *Branch* du tableau |
+| `status`, `priority`, `points`, `sprint`, `type`, `component`, `epic` | Champs *Status*, *Priority*, *Story points*, *Sprint* (itération), *Item type*, *Component*, *Epic* du tableau (avec `--project 6`) |
 
 ## Cycle de vie d'un élément
 
