@@ -2,6 +2,7 @@ name: User story
 description: Nouvelle fonctionnalité pour le Product Backlog
 title: "[US-XXX] "
 labels: ["type:story", "status:backlog"]
+projects: ["MohamedTrikii/6"]
 body:
   - type: markdown
     attributes:

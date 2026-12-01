@@ -5,15 +5,15 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **60** terminés (242 pts, 82 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (11) · 🟡 En cours (3) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (60)
+- **76** éléments, **296** points — **61** terminés (245 pts, 83 %)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (10) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (61)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 35 | 125,8 | 19,0 | **144,8** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 14 | 22,0 | 13,0 | **35,0** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 36 | 127,3 | 17,5 | **144,8** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 23 | 45,8 | 9,0 | **54,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 22 | 48,3 | 5,0 | **53,3** |
 
@@ -43,7 +43,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 11/11 | ✅ |
-| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 8/10 | US-038, US-041 |
+| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 9/10 | US-041 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 10/15 | US-041, US-070, US-071, US-072, US-073 |
 
@@ -128,7 +128,7 @@ Composant : Asset Service (REST) · 5 éléments · 23 pts
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B11 |
 | US-022 | Déclarer une panne de bout en bout | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée | B11 |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | User story | Should have | 5 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire |  |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🟣 En revue |  |
 
 ### EP-07 — API Gateway
 
@@ -153,7 +153,7 @@ Composant : Infra / Docker / CI · 6 éléments · 21 pts
 | US-025 | Écrire les tests unitaires de chaque service | Tâche technique | Must have | 5 | S3 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B13 |
 | US-026 | Écrire au moins un test d'intégration par style de service | Tâche technique | Must have | 5 | S3 | Omar Ezzeddine, Mohamed Triki, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B13 |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Tâche technique | Must have | 2 | S3 | Omar Ezzeddine, Ibrahim Ben Abdallah | 🟢 Terminée | B13, B16 |
-| US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine, Mohamed Triki | 🟡 En cours | B13 |
+| US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine, Mohamed Triki | 🟢 Terminée | B13 |
 | US-050 | Exécuter automatiquement la collection Postman (Newman) | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | User story | Should have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
 
@@ -219,7 +219,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-43 éléments (24 individuels, 19 partagés) · 191 pts · 35 terminés
+43 éléments (24 individuels, 19 partagés) · 191 pts · 36 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -239,7 +239,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | API Gateway | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
-| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Omar Ezzeddine | 🟡 En cours |
+| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Conteneurisation et résilience | S4 | 3 | — | 🟢 Terminée |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
@@ -269,7 +269,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Omar Ezzeddine — API Gateway
 
-21 éléments (7 individuels, 14 partagés) · 69 pts · 14 terminés
+21 éléments (7 individuels, 14 partagés) · 69 pts · 15 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -283,7 +283,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Qualité et tests | S3 | 2 | Ibrahim Ben Abdallah | 🟢 Terminée |
-| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Mohamed Triki | 🟡 En cours |
+| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Mohamed Triki | 🟢 Terminée |
 | US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | API Gateway | S4 | 5 | — | 🟢 Terminée |
 | US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
@@ -324,7 +324,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🔵 À faire |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟣 En revue |
 | US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
@@ -357,7 +357,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🔵 À faire |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🟣 En revue |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -402,6 +402,8 @@ _En tant qu'équipe, nous voulons une stratégie Git Flow simplifiée afin de ga
 - [x] Conventions de nommage des branches et des commits documentées
 - [x] Intégration dans develop uniquement par Pull Request relue par au moins un membre
 
+**Réalisation :** branche `docs/scrum-ceremonies` · PR [#43](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/43) · [`53f5d60`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/53f5d60)
+
 </details>
 
 <details><summary><b>US-003</b> — Mettre en place le Product Backlog et le tableau GitHub Projects</summary>
@@ -417,7 +419,7 @@ _En tant qu'équipe, nous voulons un backlog versionné et synchronisé avec Git
 - [x] Tableau GitHub Projects avec les colonnes Backlog / À faire / En cours / En revue / Terminée / Bloquée
 - [x] Modèles d'Issues (story, tâche, bug) disponibles
 
-**Réalisation :** branche `docs/product-backlog`
+**Réalisation :** branche `docs/product-backlog` · PR [#8](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/8) · [`5b608b1`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5b608b1)
 
 </details>
 
@@ -432,6 +434,8 @@ _En tant qu'équipe, nous voulons une architecture documentée afin de partager 
 - [x] Schéma d'architecture avec au moins 3 services et la Gateway
 - [x] Flux Asset → Warranty (SOAP) et Asset → Maintenance (gRPC) décrits
 - [x] Ports, bases de données et configuration documentés (docs/architecture-configuration.md)
+
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -448,7 +452,7 @@ _En tant que développeur du Asset Service, je veux un contrat .proto versionné
 - [x] Génération du code via le plugin Maven protobuf
 - [x] Évolution du contrat pensée : champs réservés (reserved), pas de renumérotation, nouvelle version = nouveau package v2
 
-**Réalisation :** branche `feature/maintenance-grpc` · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/maintenance-grpc` · PR [#1](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/1), [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -465,6 +469,8 @@ _En tant que partenaire, je veux un contrat XSD défini en premier afin que le W
 - [x] Types de fautes définis dans le contrat
 - [x] WSDL généré exporté dans le dépôt (docs/contracts) et validé
 
+**Réalisation :** branche `feature/warranty-soap` · PR [#2](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/2) · [`d904207`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d904207)
+
 </details>
 
 <details><summary><b>US-007</b> — Exporter et versionner la spécification OpenAPI</summary>
@@ -480,7 +486,7 @@ _En tant que consommateur de l'API, je veux une spécification OpenAPI versionn�
 - [x] Descriptions, exemples et codes d'erreur renseignés
 - [x] Spécification à jour avec le code (régénérée à chaque changement d'API)
 
-**Réalisation :** branche `feature/services-integration` · [`07bf25d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/07bf25d)
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`07bf25d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/07bf25d)
 
 </details>
 
@@ -496,6 +502,8 @@ _En tant que gestionnaire du parc, je veux créer, consulter, modifier et suppri
 - [x] Numéro de série unique, statut (AVAILABLE, ASSIGNED, IN_MAINTENANCE, RETIRED)
 - [x] Codes HTTP corrects (201, 204, 404, 409)
 
+**Réalisation :** branche `feature/asset-service` · PR [#5](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/5) · [`9aabd25`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/9aabd25)
+
 </details>
 
 <details><summary><b>US-009</b> — Gérer les employés (CRUD Employee)</summary>
@@ -509,6 +517,8 @@ _En tant que gestionnaire du parc, je veux gérer les employés afin de pouvoir 
 - [x] Endpoints CRUD sous /api/v1/employees
 - [x] Email unique et validé
 - [x] Suppression refusée si l'employé a une affectation active
+
+**Réalisation :** branche `feature/asset-service` · PR [#5](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/5) · [`9aabd25`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/9aabd25)
 
 </details>
 
@@ -524,6 +534,8 @@ _En tant que gestionnaire du parc, je veux affecter un équipement à un employ�
 - [x] Restitution qui clôture l'affectation et remet l'équipement à AVAILABLE
 - [x] Historique des affectations consultable par équipement et par employé
 
+**Réalisation :** branche `feature/asset-service` · PR [#5](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/5) · [`9aabd25`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/9aabd25)
+
 </details>
 
 <details><summary><b>US-011</b> — Valider les entrées et centraliser la gestion des erreurs</summary>
@@ -537,6 +549,8 @@ _En tant que client de l'API, je veux des erreurs homogènes et explicites afin 
 - [x] Bean Validation sur les DTO
 - [x] @RestControllerAdvice renvoyant un format d'erreur unique (ProblemDetail)
 - [x] Erreurs 400 / 404 / 409 / 503 documentées dans OpenAPI
+
+**Réalisation :** branche `feature/asset-service` · PR [#5](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/5) · [`9aabd25`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/9aabd25)
 
 </details>
 
@@ -567,7 +581,7 @@ _En tant que Asset Service, je veux créer une demande de maintenance via gRPC a
 - [x] Validation des champs → INVALID_ARGUMENT
 - [x] Demande persistée dans la base propre au service
 
-**Réalisation :** branche `feature/maintenance-grpc` · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/maintenance-grpc` · PR [#1](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/1), [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -583,7 +597,7 @@ _En tant que technicien, je veux planifier une intervention et faire évoluer so
 - [x] Transitions autorisées contrôlées (ex. COMPLETED non modifiable) → FAILED_PRECONDITION
 - [x] Ressource inconnue → NOT_FOUND
 
-**Réalisation :** branche `feature/maintenance-grpc` · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/maintenance-grpc` · PR [#1](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/1), [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -599,7 +613,7 @@ _En tant que client, je veux m'abonner aux changements de statut d'une intervent
 - [x] Chaque changement de statut est poussé aux abonnés
 - [x] Le flux se termine quand l'intervention est COMPLETED ou CANCELLED
 
-**Réalisation :** branche `feature/maintenance-grpc` · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/maintenance-grpc` · PR [#1](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/1), [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -616,7 +630,7 @@ _En tant que service appelant, je veux des codes gRPC explicites et des deadline
 - [x] DEADLINE_EXCEEDED / UNAVAILABLE gérés côté appelant
 - [x] Deadline aussi sur le RPC en streaming
 
-**Réalisation :** branche `feature/maintenance-grpc` · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/maintenance-grpc` · PR [#1](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/1), [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`ac60f7b`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ac60f7b), [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -632,6 +646,8 @@ _En tant que Asset Service, je veux savoir si un équipement est couvert afin de
 - [x] Réponse : couvert / non couvert, date de fin
 - [x] Testée via SoapUI / Postman
 
+**Réalisation :** branche `feature/warranty-soap` · PR [#2](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/2) · [`d904207`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d904207)
+
 </details>
 
 <details><summary><b>US-018</b> — Consulter les détails d'une garantie (GetWarrantyDetails)</summary>
@@ -644,6 +660,8 @@ _En tant que gestionnaire du parc, je veux consulter les détails d'une garantie
 
 - [x] Opération SOAP GetWarrantyDetails conforme au XSD
 - [x] Données de garanties simulées (partenaire externe)
+
+**Réalisation :** branche `feature/warranty-soap` · PR [#2](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/2) · [`d904207`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d904207)
 
 </details>
 
@@ -658,6 +676,8 @@ _En tant que client SOAP, je veux des SOAP Faults explicites afin de distinguer 
 - [x] Fault WARRANTY_NOT_FOUND
 - [x] Fault pour requête invalide
 - [x] Détail de la faute structuré et documenté
+
+**Réalisation :** branche `feature/warranty-soap` · PR [#2](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/2) · [`d904207`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d904207)
 
 </details>
 
@@ -675,7 +695,7 @@ _En tant que Asset Service, je veux vérifier la garantie via SOAP avant une int
 
 **Dépend de :** US-017, US-019
 
-**Réalisation :** branche `feature/services-integration` · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -693,7 +713,7 @@ _En tant que Asset Service, je veux créer et planifier une intervention via gRP
 
 **Dépend de :** US-013, US-014, US-016
 
-**Réalisation :** branche `feature/services-integration` · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -711,7 +731,7 @@ _En tant que gestionnaire du parc, je veux déclarer une panne sur un équipemen
 
 **Dépend de :** US-020, US-021
 
-**Réalisation :** branche `feature/services-integration` · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -726,6 +746,8 @@ _En tant que client, je veux un point d'entrée unique afin de ne pas connaître
 - [x] Projet Gateway Spring Boot 3.3.x
 - [x] Route /api/v1/** → Asset Service
 - [x] Route /ws/** → Warranty Service
+
+**Réalisation :** branche `feature/api-gateway` · PR [#4](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/4) · [`787d013`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/787d013)
 
 </details>
 
@@ -744,7 +766,7 @@ _En tant que front-end, je veux accéder à toutes les API et à leur documentat
 
 **Dépend de :** US-023
 
-**Réalisation :** [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5), [`07bf25d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/07bf25d)
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5), [`07bf25d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/07bf25d)
 
 </details>
 
@@ -759,6 +781,8 @@ _En tant qu'équipe, nous voulons des tests unitaires sur la logique métier afi
 - [x] Tests des services / règles métier de chaque microservice
 - [x] mvn test passe pour chaque module
 - [x] Répartition : chacun teste la logique métier de son service — Mohamed → Maintenance · Omar → Gateway · Ibrahim → Warranty · Yessine → Asset
+
+**Réalisation :** branche `feature/asset-service` · PR [#10](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/10), [#20](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/20), [#32](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/32) · [`1acc6b8`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/1acc6b8), [`6013b28`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/6013b28), [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd)
 
 </details>
 
@@ -775,7 +799,7 @@ _En tant qu'équipe, nous voulons valider chaque protocole de bout en bout afin 
 - [x] Test d'intégration SOAP (MockWebServiceClient)
 - [x] Test du flux interservices
 
-**Réalisation :** [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/resilience4j` · PR [#10](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/10), [#20](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/20) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5), [`1acc6b8`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/1acc6b8), [`6013b28`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/6013b28)
 
 </details>
 
@@ -790,7 +814,7 @@ _En tant qu'évaluateur, je veux une collection de tests prête à l'emploi afin
 - [x] Collection Postman couvrant REST, SOAP et le flux principal
 - [x] Exemples grpcurl pour le Maintenance Service
 
-**Réalisation :** [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/warranty-soap` · PR [#16](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/16), [#19](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/19), [#21](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/21) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5), [`28bfb5d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/28bfb5d), [`6956d33`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/6956d33), [`e620bb2`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/e620bb2)
 
 </details>
 
@@ -806,7 +830,7 @@ _En tant qu'équipe, nous voulons des images légères et reproductibles afin de
 - [x] Utilisateur non-root
 - [x] Image construite sans dépendance locale
 
-**Réalisation :** branche `feature/services-integration` · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
+**Réalisation :** branche `feature/services-integration` · PR [#9](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/9) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5)
 
 </details>
 
@@ -826,7 +850,7 @@ _En tant qu'évaluateur, je veux lancer toute la plateforme en une commande afin
 
 **Dépend de :** US-028
 
-**Réalisation :** branche `feature/database-postgresql` · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5), [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
+**Réalisation :** branche `feature/database-postgresql` · PR [#7](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/7) · [`becc8d5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/becc8d5), [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
 
 </details>
 
@@ -845,7 +869,7 @@ _En tant qu'opérateur, je veux configurer les services par variables d'environn
 - [x] /actuator/health exposé sur chaque service et utilisé par les healthchecks
 - [x] Répartition : chacun vérifie son service (variables d'environnement, aucun secret en dur, Actuator, logs sur stdout)
 
-**Réalisation :** branche `feature/database-postgresql` · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
+**Réalisation :** branche `feature/database-postgresql` · PR [#7](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/7) · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
 
 </details>
 
@@ -866,7 +890,7 @@ _En tant qu'utilisateur, je veux que la plateforme reste utilisable quand un ser
 
 **Dépend de :** US-020, US-021
 
-**Réalisation :** branche `feature/resilience4j` · [`ab299ae`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ab299ae), [`1acc6b8`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/1acc6b8), [`5ec991d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5ec991d), [`d145cfb`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d145cfb)
+**Réalisation :** branche `feature/resilience4j` · PR [#10](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/10) · [`ab299ae`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ab299ae), [`1acc6b8`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/1acc6b8), [`5ec991d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5ec991d), [`d145cfb`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d145cfb)
 
 </details>
 
@@ -883,7 +907,7 @@ _En tant que développeur, je veux suivre une requête à travers les services a
 - [x] L'identifiant est propagé aux appels sortants : en-tête HTTP du SOAP (WebServiceTemplate) et métadonnée gRPC
 - [x] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
-**Réalisation :** branche `feature/distributed-tracing`
+**Réalisation :** branche `feature/distributed-tracing` · PR [#29](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/29) · [`addf085`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/addf085)
 
 </details>
 
@@ -951,7 +975,7 @@ _En tant qu'équipe, nous voulons une base PostgreSQL par service afin de persis
 - [x] URL, utilisateur et mot de passe externalisés par variables d'environnement
 - [x] depends_on: condition: service_healthy entre chaque service et sa base
 
-**Réalisation :** branche `feature/database-postgresql` · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c), [`2ceb2fe`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/2ceb2fe)
+**Réalisation :** branche `feature/database-postgresql` · PR [#7](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/7) · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c), [`2ceb2fe`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/2ceb2fe)
 
 </details>
 
@@ -965,7 +989,7 @@ _Dans docker-compose, warranty-service utilise H2 en mémoire avec ddl-auto=crea
 
 - [x] Données de garanties persistées entre deux redémarrages (volume ou PostgreSQL)
 
-**Réalisation :** branche `feature/database-postgresql` · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
+**Réalisation :** branche `feature/database-postgresql` · PR [#7](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/7) · [`422407c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/422407c)
 
 </details>
 
@@ -991,9 +1015,9 @@ _En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de gar
 
 **Critères d’acceptation**
 
-- [ ] Test des routes /api/v1/**, /ws/**, /swagger-ui/**
-- [ ] Test de la configuration CORS
-- [ ] Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; reste le test CORS
+- [x] Test des routes /api/v1/**, /ws/**, /swagger-ui/**
+- [x] Test de la configuration CORS
+- [x] Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; CORS testé par GatewayCorsTest (preflight sans jeton, origines refusées, en-têtes exposés ETag / Location / X-Trace-Id)
 
 </details>
 
@@ -1010,7 +1034,7 @@ _En tant qu'équipe, nous voulons une CI qui construit et teste chaque service �
 - [x] Badge de statut dans le README
 - [x] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
-**Réalisation :** branche `feature/ci-pipeline`
+**Réalisation :** branche `feature/ci-pipeline` · PR [#28](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/28) · [`8111ce6`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/8111ce6)
 
 </details>
 
@@ -1027,7 +1051,7 @@ _En tant qu'administrateur, je veux que seules les requêtes authentifiées pass
 - [x] Démontré avec Postman (401 sans jeton, 200 avec)
 - [x] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
-**Réalisation :** branche `feature/keycloak-auth`
+**Réalisation :** branche `feature/keycloak-auth` · PR [#26](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/26) · [`859687a`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/859687a), [`11be3a6`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/11be3a6)
 
 </details>
 
@@ -1059,7 +1083,7 @@ _En tant que Asset Service, je veux être notifié de façon asynchrone de la fi
 - [x] Événement publié par Maintenance et consommé par Asset
 - [x] Démontré en soutenance
 
-**Réalisation :** branche `feature/notification-service`
+**Réalisation :** branche `feature/notification-service` · PR [#24](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/24) · [`9ae5f19`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/9ae5f19), [`824fac5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/824fac5)
 
 </details>
 
@@ -1078,7 +1102,7 @@ _En tant que développeur, je veux visualiser une requête à travers la Gateway
 
 **Dépend de :** US-032
 
-**Réalisation :** branche `feature/distributed-tracing`
+**Réalisation :** branche `feature/distributed-tracing` · PR [#29](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/29) · [`addf085`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/addf085), [`e24f4ba`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/e24f4ba)
 
 </details>
 
@@ -1111,7 +1135,7 @@ _En tant qu'équipe, je veux un script qui simule la panne du Warranty Service a
 
 **Dépend de :** US-031
 
-**Réalisation :** branche `feature/demo-resilience`
+**Réalisation :** branche `feature/demo-resilience` · PR [#15](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/15) · [`4bbe4f3`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/4bbe4f3)
 
 </details>
 
@@ -1128,7 +1152,7 @@ _En tant que client de l'API, je veux une réponse rapide et explicite quand un 
 - [x] Repli : réponse Problem Details 503 indiquant le service indisponible
 - [x] Démontré en arrêtant asset-service ou warranty-service
 
-**Réalisation :** branche `feature/api-gateway` · [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd), [`158a19c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/158a19c)
+**Réalisation :** branche `feature/api-gateway` · PR [#32](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/32) · [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd), [`158a19c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/158a19c)
 
 </details>
 
@@ -1144,7 +1168,7 @@ _En tant que développeur front-end, je veux que les erreurs de la Gateway aient
 - [x] Corps au format Problem Details (RFC 7807), comme l'Asset Service
 - [x] Cas couverts par des tests
 
-**Réalisation :** branche `feature/api-gateway` · [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd), [`158a19c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/158a19c)
+**Réalisation :** branche `feature/api-gateway` · PR [#32](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/32) · [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd), [`158a19c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/158a19c)
 
 </details>
 
@@ -1159,7 +1183,7 @@ _En tant qu'exploitant, je veux voir chaque requête dans les logs de la Gateway
 - [x] Une ligne par requête sur stdout : méthode, chemin, route, statut, durée
 - [x] Aucune donnée sensible journalisée (en-tête Authorization masqué)
 
-**Réalisation :** branche `feature/api-gateway` · [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd), [`158a19c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/158a19c)
+**Réalisation :** branche `feature/api-gateway` · PR [#32](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/32) · [`7450ebd`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7450ebd), [`158a19c`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/158a19c)
 
 </details>
 
@@ -1189,7 +1213,7 @@ _En tant qu'équipe, je veux lancer tous les scénarios Postman en une commande 
 - [x] Rapport lisible en sortie ; code de retour non nul en cas d'échec
 - [x] Commande documentée dans le README
 
-**Réalisation :** branche `feature/newman`
+**Réalisation :** branche `feature/newman` · PR [#16](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/16) · [`e620bb2`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/e620bb2)
 
 </details>
 
@@ -1219,7 +1243,7 @@ _En tant que gestionnaire de parc, je veux enregistrer la garantie d'un nouvel �
 - [x] SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES
 - [x] Tests de l'endpoint (succès et faults)
 
-**Réalisation :** branche `feature/warranty-soap`
+**Réalisation :** branche `feature/warranty-soap` · PR [#13](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/13) · [`c1a166e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/c1a166e)
 
 </details>
 
@@ -1235,7 +1259,7 @@ _En tant que gestionnaire de parc, je veux connaître les garanties qui expirent
 - [x] SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0
 - [x] Tests de l'endpoint
 
-**Réalisation :** branche `feature/warranty-soap`
+**Réalisation :** branche `feature/warranty-soap` · PR [#13](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/13) · [`c1a166e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/c1a166e)
 
 </details>
 
@@ -1251,7 +1275,7 @@ _En tant qu'exploitant, je veux que tout message SOAP non conforme au XSD soit r
 - [x] Message invalide → SOAP Fault client explicite
 - [x] Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout
 
-**Réalisation :** branche `feature/warranty-soap`
+**Réalisation :** branche `feature/warranty-soap` · PR [#14](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/14) · [`e7af24e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/e7af24e)
 
 </details>
 
@@ -1270,7 +1294,7 @@ _En tant que gestionnaire de parc, je veux saisir la garantie en même temps que
 
 **Dépend de :** US-052
 
-**Réalisation :** branche `feature/asset-register-warranty`
+**Réalisation :** branche `feature/asset-register-warranty` · PR [#17](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/17) · [`ef0e827`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ef0e827)
 
 </details>
 
@@ -1302,6 +1326,8 @@ _En tant que gestionnaire de parc, je veux être averti si quelqu'un a modifié 
 - [x] Version obsolète → 412 Precondition Failed (ou 409) en Problem Details
 - [x] Tests des cas concurrents
 
+**Réalisation :** branche `feature/asset-service` · PR [#19](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/19) · [`83a47cf`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/83a47cf), [`dc4ee87`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/dc4ee87)
+
 </details>
 
 <details><summary><b>US-058</b> — Compléter la documentation OpenAPI</summary>
@@ -1316,7 +1342,7 @@ _En tant que développeur front-end, je veux une spécification OpenAPI complèt
 - [x] Exemples de requêtes et schéma ProblemDetail documenté
 - [x] docs/openapi/openapi.json et .yaml régénérés et à jour
 
-**Réalisation :** branche `feature/asset-service`
+**Réalisation :** branche `feature/asset-service` · PR [#19](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/19) · [`0cace74`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/0cace74), [`6956d33`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/6956d33)
 
 </details>
 
@@ -1332,7 +1358,7 @@ _En tant que gestionnaire de parc, je veux voir l'historique des affectations d'
 - [x] Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas
 - [x] Tests et documentation OpenAPI
 
-**Réalisation :** branche `feature/asset-service`
+**Réalisation :** branche `feature/asset-service` · PR [#19](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/19) · [`0cace74`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/0cace74)
 
 </details>
 
@@ -1351,6 +1377,8 @@ _En tant que gestionnaire de parc, je veux la liste des équipements dont la gar
 
 **Dépend de :** US-053
 
+**Réalisation :** branche `feature/warranty-expiring-list` · PR [#127](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/127) · [`747d12e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/747d12e)
+
 </details>
 
 <details><summary><b>US-061</b> — Tester la couche web de l'Asset Service (@WebMvcTest)</summary>
@@ -1364,7 +1392,7 @@ _En tant qu'équipe, je veux des tests rapides des contrôleurs afin de garantir
 - [x] @WebMvcTest pour chaque contrôleur, services simulés
 - [x] Codes HTTP, validation des entrées et Problem Details vérifiés
 
-**Réalisation :** branche `feature/asset-service`
+**Réalisation :** branche `feature/asset-service` · PR [#20](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/20) · [`6013b28`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/6013b28)
 
 </details>
 
@@ -1381,7 +1409,7 @@ _En tant qu'exploitant, je veux suivre l'état et les métriques de tous les ser
 - [x] Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers
 - [x] Démontré pendant la panne simulée (circuit OPEN visible)
 
-**Réalisation :** [`ca8e1b0`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ca8e1b0)
+**Réalisation :** branche `feature/monitoring` · PR [#18](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/18) · [`ca8e1b0`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/ca8e1b0), [`50ab360`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/50ab360), [`68d1af0`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/68d1af0)
 
 </details>
 
@@ -1397,7 +1425,7 @@ _En tant que développeur front-end, je veux un guide de l'API afin de l'intégr
 - [x] Exemples curl des scénarios principaux (via la Gateway)
 - [x] Intégré au README et relu par un autre membre
 
-**Réalisation :** branche `feature/asset-service`
+**Réalisation :** branche `feature/asset-service` · PR [#20](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/20) · [`41a095f`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/41a095f)
 
 </details>
 
@@ -1414,7 +1442,7 @@ _En tant qu'utilisateur du parc, je veux une interface web afin de gérer équip
 - [x] ETag / If-Match respecté, erreurs Problem Details affichées clairement
 - [x] npm run build, npm run lint et npm test passent ; README du front
 
-**Réalisation :** branche `feature/frontend`
+**Réalisation :** branche `feature/frontend` · PR [#22](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/22) · [`cc965c2`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/cc965c2), [`d5820ac`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/d5820ac)
 
 </details>
 
@@ -1432,7 +1460,7 @@ _En tant qu'utilisateur, je veux me connecter avec un compte employé ou service
 - [x] Le frontend se connecte via OIDC et adapte les menus au rôle
 - [x] Sans jeton : 401 ; rôle insuffisant : 403 (Problem Details)
 
-**Réalisation :** branche `feature/keycloak-auth`
+**Réalisation :** branche `feature/keycloak-auth` · PR [#26](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/26) · [`859687a`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/859687a), [`11be3a6`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/11be3a6), [`b7ad07a`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/b7ad07a)
 
 </details>
 
@@ -1449,7 +1477,7 @@ _En tant que plateforme AssetPilot, je veux un service dédié aux notifications
 - [x] Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus
 - [x] Tests unitaires et d’intégration (Testcontainers)
 
-**Réalisation :** branche `feature/notification-service`
+**Réalisation :** branche `feature/notification-service` · PR [#24](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/24) · [`401f9a7`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/401f9a7), [`df25e95`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/df25e95)
 
 </details>
 
@@ -1468,7 +1496,7 @@ _En tant qu'employé ou agent IT, je veux être notifié des événements qui me
 
 **Dépend de :** US-042, US-066
 
-**Réalisation :** branche `feature/notification-service`
+**Réalisation :** branche `feature/notification-service` · PR [#24](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/24) · [`824fac5`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/824fac5), [`33ab72e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/33ab72e)
 
 </details>
 
@@ -1486,7 +1514,7 @@ _En tant qu'utilisateur connecté, je veux voir mes notifications en temps réel
 
 **Dépend de :** US-065, US-067
 
-**Réalisation :** branche `feature/notifications-frontend` · [`643c392`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/643c392)
+**Réalisation :** branche `feature/notifications-frontend` · PR [#27](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/27), [#31](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/31) · [`643c392`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/643c392), [`7869397`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7869397), [`32d39e6`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/32d39e6)
 
 </details>
 
@@ -1505,7 +1533,7 @@ _En tant qu'employé, je veux échanger avec le service IT dans le fil de mon in
 
 **Dépend de :** US-065, US-066
 
-**Réalisation :** branche `feature/messaging`
+**Réalisation :** branche `feature/messaging` · PR [#33](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/33) · [`cb7943f`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/cb7943f)
 
 </details>
 
@@ -1585,7 +1613,7 @@ _En tant qu'agent IT, je veux des suggestions d'équipements disponibles du bon 
 - [x] Suggestions affichées dans la boîte d'affectation du front-end
 - [x] Tests unitaires et WebMvc
 
-**Réalisation :** branche `feature/asset-service` · [`683388e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/683388e)
+**Réalisation :** branche `feature/asset-service` · PR [#25](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/25) · [`683388e`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/683388e)
 
 </details>
 
@@ -1603,7 +1631,7 @@ _En tant qu'équipe, nous voulons enregistrer chaque événement dans la même t
 
 **Dépend de :** US-066
 
-**Réalisation :** branche `feature/transactional-outbox`
+**Réalisation :** branche `feature/transactional-outbox` · PR [#30](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/30) · [`5592bdc`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5592bdc)
 
 </details>
 

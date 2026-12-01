@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 24 / 28 tâches terminées · 60,3 / 65,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 25 / 28 tâches terminées · 61,8 / 65,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 11 tâche(s) terminée(s) · 65,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -24,9 +24,9 @@
 | ID | Tâche | Pts | Réalisée | Branche |
 |---|---|---:|---|---|
 | US-001 | Initialiser le dépôt GitHub | 2 | avec Omar, Ibrahim, Yessine | main |
-| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Omar, Ibrahim, Yessine | — |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Omar, Ibrahim, Yessine | docs/scrum-ceremonies |
 | US-003 | Mettre en place le Product Backlog et le tableau GitHub Projects | 3 | seul | docs/product-backlog |
-| US-004 | Définir l'architecture et les flux interservices | 3 | avec Omar, Ibrahim, Yessine | — |
+| US-004 | Définir l'architecture et les flux interservices | 3 | avec Omar, Ibrahim, Yessine | feature/services-integration |
 | US-005 | Définir le contrat .proto versionné du Maintenance Service | 3 | seul | feature/maintenance-grpc |
 | US-007 | Exporter et versionner la spécification OpenAPI | 2 | avec Yessine | feature/services-integration |
 | US-013 | Créer une demande de maintenance (RPC unaire) | 3 | seul | feature/maintenance-grpc |
@@ -36,9 +36,9 @@
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | 5 | avec Yessine, Ibrahim | feature/services-integration |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | 5 | avec Yessine | feature/services-integration |
 | US-022 | Déclarer une panne de bout en bout | 5 | avec Yessine, Ibrahim | feature/services-integration |
-| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | 3 | avec Omar | — |
-| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Omar, Ibrahim, Yessine | — |
-| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Omar, Ibrahim, Yessine | — |
+| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | 3 | avec Omar | feature/services-integration |
+| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Omar, Ibrahim, Yessine | feature/asset-service |
+| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Omar, Ibrahim, Yessine | feature/resilience4j |
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Omar, Ibrahim, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Omar, Ibrahim, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Omar, Ibrahim, Yessine | feature/database-postgresql |
@@ -46,7 +46,8 @@
 | US-032 | Ajouter un identifiant de corrélation dans les logs | 3 | seul | feature/distributed-tracing |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | 5 | seul | feature/database-postgresql |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Ibrahim | feature/database-postgresql |
-| US-062 | Supervision des services avec Prometheus et Grafana | 7 | seul | — |
+| US-038 | Tester les routes de la Gateway | 3 | avec Omar | — |
+| US-062 | Supervision des services avec Prometheus et Grafana | 7 | seul | feature/monitoring |
 
 ### Terminé — innovation (en plus du travail minimum)
 
@@ -71,7 +72,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
-| US-038 | Tester les routes de la Gateway | Must have | 🟡 En cours | Omar |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Could have | 🔵 À faire | — |
 | US-071 | Escalade automatique des tickets non pris en charge | Could have | 🔵 À faire | — |
 | US-072 | Alerte d’expiration de garantie et notifications par email | Could have | 🔵 À faire | — |
@@ -83,7 +83,7 @@
 
 **Rôle :** API Gateway · GitHub @oyr1234  
 **En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
-**Travail minimum :** 14 / 21 tâches terminées · 22 / 35 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 15 / 21 tâches terminées · 23,5 / 35 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -91,16 +91,17 @@
 | ID | Tâche | Pts | Réalisée | Branche |
 |---|---|---:|---|---|
 | US-001 | Initialiser le dépôt GitHub | 2 | avec Mohamed, Ibrahim, Yessine | main |
-| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Mohamed, Ibrahim, Yessine | — |
-| US-004 | Définir l'architecture et les flux interservices | 3 | avec Mohamed, Ibrahim, Yessine | — |
-| US-023 | Initialiser Spring Cloud Gateway et les premières routes | 3 | seul | — |
-| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | 3 | avec Mohamed | — |
-| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Mohamed, Ibrahim, Yessine | — |
-| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Mohamed, Ibrahim, Yessine | — |
-| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | 2 | avec Ibrahim | — |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Mohamed, Ibrahim, Yessine | docs/scrum-ceremonies |
+| US-004 | Définir l'architecture et les flux interservices | 3 | avec Mohamed, Ibrahim, Yessine | feature/services-integration |
+| US-023 | Initialiser Spring Cloud Gateway et les premières routes | 3 | seul | feature/api-gateway |
+| US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | 3 | avec Mohamed | feature/services-integration |
+| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Mohamed, Ibrahim, Yessine | feature/asset-service |
+| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Mohamed, Ibrahim, Yessine | feature/resilience4j |
+| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | 2 | avec Ibrahim | feature/warranty-soap |
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Ibrahim, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
+| US-038 | Tester les routes de la Gateway | 3 | avec Mohamed | — |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | 5 | seul | feature/api-gateway |
 | US-047 | Réponses d'erreur homogènes de la Gateway | 3 | seul | feature/api-gateway |
 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | seul | feature/api-gateway |
@@ -112,7 +113,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Ibrahim, Yessine |
-| US-038 | Tester les routes de la Gateway | Must have | 🟡 En cours | Mohamed |
 | US-044 | Alléger les images Docker des services | Should have | 🔵 À faire | — |
 | US-049 | Durcir le docker-compose.yml | Should have | 🔵 À faire | — |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
@@ -131,17 +131,17 @@
 | ID | Tâche | Pts | Réalisée | Branche |
 |---|---|---:|---|---|
 | US-001 | Initialiser le dépôt GitHub | 2 | avec Mohamed, Omar, Yessine | main |
-| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Mohamed, Omar, Yessine | — |
-| US-004 | Définir l'architecture et les flux interservices | 3 | avec Mohamed, Omar, Yessine | — |
-| US-006 | Définir le contrat XSD contract-first du Warranty Service | 3 | seul | — |
-| US-017 | Vérifier la couverture d'une garantie (CheckWarranty) | 3 | seul | — |
-| US-018 | Consulter les détails d'une garantie (GetWarrantyDetails) | 3 | seul | — |
-| US-019 | Renvoyer des SOAP Faults métier | 3 | seul | — |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Mohamed, Omar, Yessine | docs/scrum-ceremonies |
+| US-004 | Définir l'architecture et les flux interservices | 3 | avec Mohamed, Omar, Yessine | feature/services-integration |
+| US-006 | Définir le contrat XSD contract-first du Warranty Service | 3 | seul | feature/warranty-soap |
+| US-017 | Vérifier la couverture d'une garantie (CheckWarranty) | 3 | seul | feature/warranty-soap |
+| US-018 | Consulter les détails d'une garantie (GetWarrantyDetails) | 3 | seul | feature/warranty-soap |
+| US-019 | Renvoyer des SOAP Faults métier | 3 | seul | feature/warranty-soap |
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | 5 | avec Yessine, Mohamed | feature/services-integration |
 | US-022 | Déclarer une panne de bout en bout | 5 | avec Yessine, Mohamed | feature/services-integration |
-| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Mohamed, Omar, Yessine | — |
-| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Omar, Mohamed, Yessine | — |
-| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | 2 | avec Omar | — |
+| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Mohamed, Omar, Yessine | feature/asset-service |
+| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Omar, Mohamed, Yessine | feature/resilience4j |
+| US-027 | Fournir une collection Postman et des scripts curl / grpcurl | 2 | avec Omar | feature/warranty-soap |
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Omar, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Omar, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Omar, Yessine | feature/database-postgresql |
@@ -168,7 +168,7 @@
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Yessine |
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Must have | 🔵 À faire | — |
 | US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🔵 À faire | Yessine |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🟣 En revue | Yessine |
 
 <a id="yessine"></a>
 
@@ -184,22 +184,22 @@
 | ID | Tâche | Pts | Réalisée | Branche |
 |---|---|---:|---|---|
 | US-001 | Initialiser le dépôt GitHub | 2 | avec Mohamed, Omar, Ibrahim | main |
-| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Mohamed, Omar, Ibrahim | — |
-| US-004 | Définir l'architecture et les flux interservices | 3 | avec Mohamed, Omar, Ibrahim | — |
+| US-002 | Définir la stratégie de branches et les règles de Pull Request | 2 | avec Mohamed, Omar, Ibrahim | docs/scrum-ceremonies |
+| US-004 | Définir l'architecture et les flux interservices | 3 | avec Mohamed, Omar, Ibrahim | feature/services-integration |
 | US-007 | Exporter et versionner la spécification OpenAPI | 2 | avec Mohamed | feature/services-integration |
-| US-008 | Gérer les équipements (CRUD Equipment) | 5 | seul | — |
-| US-009 | Gérer les employés (CRUD Employee) | 3 | seul | — |
-| US-010 | Affecter et restituer un équipement (Assignment) | 5 | seul | — |
-| US-011 | Valider les entrées et centraliser la gestion des erreurs | 3 | seul | — |
+| US-008 | Gérer les équipements (CRUD Equipment) | 5 | seul | feature/asset-service |
+| US-009 | Gérer les employés (CRUD Employee) | 3 | seul | feature/asset-service |
+| US-010 | Affecter et restituer un équipement (Assignment) | 5 | seul | feature/asset-service |
+| US-011 | Valider les entrées et centraliser la gestion des erreurs | 3 | seul | feature/asset-service |
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | 5 | avec Ibrahim, Mohamed | feature/services-integration |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | 5 | avec Mohamed | feature/services-integration |
 | US-022 | Déclarer une panne de bout en bout | 5 | avec Mohamed, Ibrahim | feature/services-integration |
-| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Mohamed, Omar, Ibrahim | — |
-| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Omar, Mohamed, Ibrahim | — |
+| US-025 | Écrire les tests unitaires de chaque service | 5 | avec Mohamed, Omar, Ibrahim | feature/asset-service |
+| US-026 | Écrire au moins un test d'intégration par style de service | 5 | avec Omar, Mohamed, Ibrahim | feature/resilience4j |
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Omar, Ibrahim | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Omar, Ibrahim | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Omar, Ibrahim | feature/database-postgresql |
-| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | 5 | seul | — |
+| US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | 5 | seul | feature/asset-service |
 | US-058 | Compléter la documentation OpenAPI | 3 | seul | feature/asset-service |
 | US-059 | Consulter l'historique des affectations | 3 | seul | feature/asset-service |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | 3 | seul | feature/asset-service |
@@ -218,7 +218,7 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🔵 À faire | Ibrahim |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🟣 En revue | Ibrahim |
 
 ## Tâches sans responsable
 
