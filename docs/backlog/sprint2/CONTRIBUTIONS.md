@@ -17,7 +17,7 @@
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
 **Travail minimum :** 25 / 28 tâches terminées · 61,8 / 65,3 points (part réelle, tâches partagées divisées)  
-**Innovation :** 11 tâche(s) terminée(s) · 65,5 points, en plus du travail minimum
+**Innovation :** 15 tâche(s) terminée(s) · 79,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -63,6 +63,10 @@
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | 5 | seul | feature/notification-service |
 | US-068 | Notifications en temps réel dans le frontend | 5 | avec Ibrahim | feature/notifications-frontend |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | 8 | seul | feature/messaging |
+| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | 5 | seul | feature/employee-portal |
+| US-071 | Escalade automatique des tickets non pris en charge | 3 | seul | feature/ticket-escalation |
+| US-072 | Alerte d’expiration de garantie et notifications par email | 3 | seul | feature/warranty-expiry-alerts |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | 3 | seul | feature/rabbitmq-monitoring |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | 5 | seul | feature/transactional-outbox |
 
 ### Reste à faire
@@ -72,10 +76,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
-| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Could have | 🟣 En revue | — |
-| US-071 | Escalade automatique des tickets non pris en charge | Could have | 🟣 En revue | — |
-| US-072 | Alerte d’expiration de garantie et notifications par email | Could have | 🟣 En revue | — |
-| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Could have | 🟣 En revue | — |
 
 <a id="omar"></a>
 
