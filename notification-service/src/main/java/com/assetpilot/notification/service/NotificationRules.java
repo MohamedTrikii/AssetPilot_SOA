@@ -120,6 +120,18 @@ public class NotificationRules {
                         "La garantie de votre équipement " + asset + " a été renouvelée jusqu'au " + endDate + ".",
                         asset, equipmentId)));
             }
+            case EventTypes.REQUEST_ESCALATED -> {
+                // Service IT : boîte lue par les agents IT et par l'administrateur (rôles IT_AGENT et ADMIN)
+                String asset = required(event, "assetId");
+                String ref = required(event, "maintenanceRequestId");
+                Long waited = event.number("waitedMinutes");
+                String since = waited == null ? "" : " depuis " + waited + " min";
+                String description = Optional.ofNullable(event.text("description")).orElse("sans description");
+                drafts.add(it(MAINTENANCE, "Demande non prise en charge",
+                        "La demande pour l'équipement " + asset + " (" + description + ") attend" + since
+                                + " sans intervention planifiée. Escaladée aux agents IT et à l'administrateur.",
+                        asset, ref));
+            }
             case EventTypes.WARRANTY_EXPIRING -> {
                 String asset = required(event, "assetId");
                 String endDate = required(event, "endDate");

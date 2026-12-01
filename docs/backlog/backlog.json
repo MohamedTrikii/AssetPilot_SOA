@@ -2634,7 +2634,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2650,7 +2650,8 @@
         "Délai configurable ; message différé RabbitMQ (TTL + dead-letter exchange)",
         "Notification d’escalade envoyée aux agents IT et à l’administrateur",
         "Aucune escalade si le ticket a changé de statut entre-temps"
-      ]
+      ],
+      "branch": "feature/ticket-escalation"
     },
     {
       "id": "US-072",
