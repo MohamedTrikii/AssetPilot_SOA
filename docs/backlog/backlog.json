@@ -1570,7 +1570,7 @@
         "omar",
         "mohamed"
       ],
-      "status": "in-progress",
+      "status": "done",
       "grading": [
         "C7"
       ],
@@ -1579,7 +1579,7 @@
       "acceptance": [
         "Test des routes /api/v1/**, /ws/**, /swagger-ui/**",
         "Test de la configuration CORS",
-        "Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; reste le test CORS"
+        "Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; CORS testé par GatewayCorsTest (preflight sans jeton, origines refusées, en-têtes exposés ETag / Location / X-Trace-Id)"
       ]
     },
     {

@@ -5,15 +5,15 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **60** terminés (242 pts, 82 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (10) · 🟡 En cours (3) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (60)
+- **76** éléments, **296** points — **61** terminés (245 pts, 83 %)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (10) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (61)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 35 | 125,8 | 19,0 | **144,8** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 14 | 22,0 | 13,0 | **35,0** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 36 | 127,3 | 17,5 | **144,8** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 23 | 45,8 | 9,0 | **54,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 22 | 48,3 | 5,0 | **53,3** |
 
@@ -43,7 +43,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 11/11 | ✅ |
-| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 8/10 | US-038, US-041 |
+| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 9/10 | US-041 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 10/15 | US-041, US-070, US-071, US-072, US-073 |
 
@@ -153,7 +153,7 @@ Composant : Infra / Docker / CI · 6 éléments · 21 pts
 | US-025 | Écrire les tests unitaires de chaque service | Tâche technique | Must have | 5 | S3 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B13 |
 | US-026 | Écrire au moins un test d'intégration par style de service | Tâche technique | Must have | 5 | S3 | Omar Ezzeddine, Mohamed Triki, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B13 |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Tâche technique | Must have | 2 | S3 | Omar Ezzeddine, Ibrahim Ben Abdallah | 🟢 Terminée | B13, B16 |
-| US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine, Mohamed Triki | 🟡 En cours | B13 |
+| US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine, Mohamed Triki | 🟢 Terminée | B13 |
 | US-050 | Exécuter automatiquement la collection Postman (Newman) | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | User story | Should have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
 
@@ -219,7 +219,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-43 éléments (24 individuels, 19 partagés) · 191 pts · 35 terminés
+43 éléments (24 individuels, 19 partagés) · 191 pts · 36 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -239,7 +239,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | API Gateway | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
-| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Omar Ezzeddine | 🟡 En cours |
+| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | Conteneurisation et résilience | S4 | 8 | — | 🟢 Terminée |
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Conteneurisation et résilience | S4 | 3 | — | 🟢 Terminée |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | Conteneurisation et résilience | S4 | 5 | — | 🟢 Terminée |
@@ -269,7 +269,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Omar Ezzeddine — API Gateway
 
-21 éléments (7 individuels, 14 partagés) · 69 pts · 14 terminés
+21 éléments (7 individuels, 14 partagés) · 69 pts · 15 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -283,7 +283,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Qualité et tests | S3 | 2 | Ibrahim Ben Abdallah | 🟢 Terminée |
-| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Mohamed Triki | 🟡 En cours |
+| US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Mohamed Triki | 🟢 Terminée |
 | US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | API Gateway | S4 | 5 | — | 🟢 Terminée |
 | US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
@@ -1015,9 +1015,9 @@ _En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de gar
 
 **Critères d’acceptation**
 
-- [ ] Test des routes /api/v1/**, /ws/**, /swagger-ui/**
-- [ ] Test de la configuration CORS
-- [ ] Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; reste le test CORS
+- [x] Test des routes /api/v1/**, /ws/**, /swagger-ui/**
+- [x] Test de la configuration CORS
+- [x] Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; CORS testé par GatewayCorsTest (preflight sans jeton, origines refusées, en-têtes exposés ETag / Location / X-Trace-Id)
 
 </details>
 
