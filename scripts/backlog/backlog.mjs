@@ -7,7 +7,9 @@
 //   node scripts/backlog/backlog.mjs set US-031 [--status done --commit sha ...]   Modifie un élément
 //   node scripts/backlog/backlog.mjs add-member [options]     Ajoute un collaborateur
 //   node scripts/backlog/backlog.mjs sync [--dry-run] [--repo owner/name] [--project N --owner LOGIN]
-//                                                             Crée / met à jour labels, milestones et Issues GitHub
+//                                                             Crée / met à jour labels, milestones et Issues GitHub,
+//                                                             sous-issues (épic) et dépendances ; avec --project,
+//                                                             remplit aussi les champs du tableau GitHub Projects
 //
 // Voir docs/backlog/README.md pour le détail.
 
@@ -81,6 +83,7 @@ function validate(data) {
     check(it.points === undefined || it.points === null || Number.isInteger(it.points), `${p} : points doit être un entier`);
     for (const a of it.assignees || []) check(members.has(a), `${p} : membre inconnu "${a}"`);
     for (const g of it.grading || []) check(grading.has(g), `${p} : critère de grille inconnu "${g}"`);
+    for (const n of it.prs || []) check(Number.isInteger(n) && n > 0, `${p} : numéro de Pull Request invalide "${n}"`);
     check(it.status === 'backlog' || (it.assignees || []).length > 0, `${p} : un élément planifié doit avoir au moins un responsable`);
   }
   for (const it of data.items) for (const d of it.depends_on || []) check(ids.has(d), `${it.id} : dépendance inconnue "${d}"`);
@@ -193,7 +196,14 @@ function render(data) {
       L.push('');
     }
     if ((i.depends_on || []).length) L.push(`**Dépend de :** ${i.depends_on.join(', ')}`, '');
-    if (i.branch || (i.commits || []).length) L.push(`**Réalisation :** ${i.branch ? `branche \`${i.branch}\`` : ''}${i.branch && (i.commits || []).length ? ' · ' : ''}${(i.commits || []).map((c) => (data.project.repo ? `[\`${c}\`](https://github.com/${data.project.repo}/commit/${c})` : `\`${c}\``)).join(', ')}`, '');
+    if (i.branch || (i.commits || []).length || (i.prs || []).length) {
+      const parts = [
+        ...(i.branch ? [`branche \`${i.branch}\``] : []),
+        ...((i.prs || []).length ? [`PR ${i.prs.map((n) => (data.project.repo ? `[#${n}](https://github.com/${data.project.repo}/pull/${n})` : `#${n}`)).join(', ')}`] : []),
+        ...((i.commits || []).length ? [(i.commits || []).map((c) => (data.project.repo ? `[\`${c}\`](https://github.com/${data.project.repo}/commit/${c})` : `\`${c}\``)).join(', ')] : []),
+      ];
+      L.push(`**Réalisation :** ${parts.join(' · ')}`, '');
+    }
     L.push('</details>', '');
   }
 
@@ -286,7 +296,7 @@ function cmdAdd(args) {
 function cmdSet(args) {
   const data = load();
   const ids = args._.slice(1);
-  if (!ids.length) die('usage : set US-031 [US-032 ...] [--status done] [--assignee a,b | --add-assignee a] [--sprint S4] [--priority must] [--points 5] [--title "..."] [--story "..."] [--ac "critère ajouté"] [--branch feature/x] [--commit sha] [--grading C6] [--depends US-008]');
+  if (!ids.length) die('usage : set US-031 [US-032 ...] [--status done] [--assignee a,b | --add-assignee a] [--sprint S4] [--priority must] [--points 5] [--title "..."] [--story "..."] [--ac "critère ajouté"] [--branch feature/x] [--commit sha] [--pr 42] [--grading C6] [--depends US-008]');
   const scalar = { status: 'status', sprint: 'sprint', priority: 'priority', title: 'title', story: 'story', component: 'component', epic: 'epic', type: 'type', branch: 'branch' };
   for (const id of ids) {
     const it = data.items.find((i) => i.id === id);
@@ -299,6 +309,7 @@ function cmdSet(args) {
     if (args.grading !== undefined) it.grading = list(args.grading);
     if (args.depends !== undefined) it.depends_on = list(args.depends);
     for (const c of list(args.commit)) if (!(it.commits ||= []).includes(c)) it.commits.push(c);
+    for (const n of list(args.pr).map(Number)) if (!(it.prs ||= []).includes(n)) it.prs.push(n);
     console.log(`✔ ${id} mis à jour (${E(data, it)})`);
   }
   validateOrDie(data);
@@ -493,7 +504,7 @@ function issueBody(data, it, numbers) {
     B.push('');
   }
   if ((it.depends_on || []).length) B.push('### Dépendances', '', ...it.depends_on.map((d) => `- ${ref(d)}`), '');
-  if (it.branch || (it.commits || []).length) B.push('### Réalisation', '', ...(it.branch ? [`- Branche : \`${it.branch}\``] : []), ...(it.commits || []).map((c) => `- Commit ${c}`), '');
+  if (it.branch || (it.commits || []).length || (it.prs || []).length) B.push('### Réalisation', '', ...(it.branch ? [`- Branche : \`${it.branch}\``] : []), ...(it.prs || []).map((n) => `- Pull request #${n}`), ...(it.commits || []).map((c) => `- Commit ${c}`), '');
   B.push(`<!-- ${MARKER}: ${it.id} — généré depuis docs/backlog/backlog.json ; modifier ce fichier plutôt que l'Issue -->`);
   return B.join('\n');
 }
@@ -504,6 +515,230 @@ function epicBody(data, e, numbers) {
   for (const c of children) B.push(`- [${c.status === 'done' ? 'x' : ' '}] ${numbers[c.id] ? `#${numbers[c.id]}` : c.id} ${c.id} — ${c.title}`);
   B.push('', `<!-- ${MARKER}: ${e.id} — généré depuis docs/backlog/backlog.json -->`);
   return B.join('\n');
+}
+
+// ---------------------------------------------------------------- GitHub : relations et Projects
+
+/** Appel GraphQL via `gh api graphql --input` (le corps passe par un fichier : pas de souci d'échappement). */
+function makeGql(gh, dryRun) {
+  const dir = mkdtempSync(join(tmpdir(), 'backlog-gql-'));
+  let n = 0;
+  return (query, variables = {}, { mutate = /^\s*mutation/.test(query) } = {}) => {
+    if (dryRun && mutate) { console.log(`  [dry-run] graphql ${query.replace(/\s+/g, ' ').slice(0, 90)}…`); return null; }
+    const f = join(dir, `q${n++}.json`);
+    writeFileSync(f, JSON.stringify({ query, variables }), 'utf8');
+    let res;
+    for (let attempt = 1; ; attempt++) {
+      try { res = JSON.parse(gh(['api', 'graphql', '--input', f], { mutate: false })); break; }
+      catch (e) {
+        // 502 / limite secondaire de GitHub : on réessaie avec un délai croissant
+        if (attempt >= 4) throw e;
+        console.log(`  … GitHub a répondu une erreur (${String(e.stderr || e.message).trim().split('\n')[0]}), nouvel essai ${attempt + 1}/4`);
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000 * attempt);
+      }
+    }
+    if (res.errors) die(`GraphQL : ${JSON.stringify(res.errors)}`);
+    return res.data;
+  };
+}
+
+/** Index des Issues du dépôt : numéro → identifiant REST (pour sous-issues et dépendances). */
+function restIds(gh, repo) {
+  const out = gh(['api', '--paginate', `repos/${repo}/issues?state=all&per_page=100`, '--jq', '.[] | "\\(.number) \\(.id)"'], { mutate: false });
+  return Object.fromEntries(out.split('\n').filter(Boolean).map((l) => l.split(' ').map(Number)));
+}
+
+function syncRelations(gh, data, repo, numbers, dryRun) {
+  const ids = restIds(gh, repo);
+  const sub = (num) => JSON.parse(gh(['api', `repos/${repo}/issues/${num}/sub_issues?per_page=100`], { mutate: false }) || '[]').map((i) => i.number);
+
+  console.log('→ Sous-issues (épic → éléments)');
+  for (const e of data.epics) {
+    const parent = numbers[e.id];
+    if (!parent) continue;
+    const have = new Set(sub(parent));
+    for (const it of data.items.filter((i) => i.epic === e.id)) {
+      const child = numbers[it.id];
+      if (!child || have.has(child)) continue;
+      gh(['api', '-X', 'POST', `repos/${repo}/issues/${parent}/sub_issues`, '-F', `sub_issue_id=${ids[child]}`, '-F', 'replace_parent=true', '--silent']);
+      console.log(`  + #${child} ${it.id} sous ${e.id} (#${parent})`);
+    }
+  }
+
+  console.log('→ Dépendances (bloqué par)');
+  for (const it of data.items.filter((i) => (i.depends_on || []).length)) {
+    const num = numbers[it.id];
+    if (!num) continue;
+    const have = new Set(JSON.parse(gh(['api', `repos/${repo}/issues/${num}/dependencies/blocked_by?per_page=100`], { mutate: false }) || '[]').map((i) => i.number));
+    for (const d of it.depends_on) {
+      const dn = numbers[d];
+      if (!dn || have.has(dn)) continue;
+      gh(['api', '-X', 'POST', `repos/${repo}/issues/${num}/dependencies/blocked_by`, '-F', `issue_id=${ids[dn]}`, '--silent']);
+      console.log(`  + #${num} ${it.id} bloqué par #${dn} ${d}`);
+    }
+  }
+}
+
+const PROJECT_STATUS = {
+  backlog: ['Backlog', 'GRAY', 'Pas encore planifié'],
+  todo: ['Todo', 'BLUE', 'Planifié dans le sprint, pas commencé'],
+  'in-progress': ['In Progress', 'YELLOW', 'En cours de réalisation'],
+  'in-review': ['In Review', 'PURPLE', 'Pull Request ouverte, en relecture'],
+  blocked: ['Blocked', 'RED', 'Bloqué : voir les dépendances'],
+  done: ['Done', 'GREEN', 'Intégré dans develop, DoD respectée'],
+};
+
+/** Champs du tableau, dérivés de backlog.json. */
+function projectFields(data) {
+  const C = ['BLUE', 'GREEN', 'PURPLE', 'ORANGE', 'GRAY', 'PINK', 'RED', 'YELLOW'];
+  const opts = (pairs) => pairs.map(([name, color, description], i) => ({ name, color: color || C[i % C.length], description: description || '' }));
+  return [
+    { name: 'Status', type: 'SINGLE_SELECT', options: opts(Object.values(PROJECT_STATUS)) },
+    { name: 'Priority', type: 'SINGLE_SELECT', options: opts(Object.entries(data.enums.priority).map(([k, v]) => [v, { must: 'RED', should: 'YELLOW', could: 'GREEN', wont: 'GRAY' }[k]])) },
+    { name: 'Story points', type: 'NUMBER' },
+    { name: 'Sprint', type: 'ITERATION' },
+    { name: 'Item type', type: 'SINGLE_SELECT', options: opts(Object.entries(data.enums.type).map(([k, v]) => [v, { epic: 'PURPLE', story: 'BLUE', task: 'GRAY', bug: 'RED', spike: 'ORANGE' }[k]])) },
+    { name: 'Component', type: 'SINGLE_SELECT', options: opts(Object.values(data.enums.component).map((c) => [c.label])) },
+    { name: 'Epic', type: 'SINGLE_SELECT', options: opts(data.epics.map((e) => [`${e.id} ${e.title}`.slice(0, 60)])) },
+    { name: 'Branch', type: 'TEXT' },
+  ];
+}
+
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
+
+function syncProject(gh, data, repo, owner, number, numbers, dryRun) {
+  const gql = makeGql(gh, dryRun);
+  console.log(`→ GitHub Projects #${number} (${owner})`);
+  const FIELDS_Q = `fields(first:50){nodes{
+    ... on ProjectV2FieldCommon{id name dataType}
+    ... on ProjectV2SingleSelectField{options{id name}}
+    ... on ProjectV2IterationField{configuration{iterations{id title startDate duration} completedIterations{id title startDate duration}}}}}`;
+  const ownerQ = (q) => `query($login:String!,$n:Int!){user(login:$login){projectV2(number:$n){id ${q}}}}`;
+  const getProject = () => gql(ownerQ(FIELDS_Q), { login: owner, n: number }).user.projectV2;
+  let project = getProject();
+  const pid = project.id;
+
+  // 4a. Champs : création ou mise à jour des options
+  for (const f of projectFields(data)) {
+    const cur = project.fields.nodes.find((x) => x.name === f.name);
+    if (f.type === 'ITERATION') {
+      const iterations = data.sprints.map((s) => ({ title: s.title, startDate: s.start, duration: daysBetween(s.start, s.end) }));
+      const config = { startDate: data.sprints[0].start, duration: 7, iterations };
+      const have = cur ? [...cur.configuration.iterations, ...cur.configuration.completedIterations].map((i) => `${i.title}|${i.startDate}|${i.duration}`).sort().join() : null;
+      if (!cur) { gql('mutation($i:CreateProjectV2FieldInput!){createProjectV2Field(input:$i){clientMutationId}}', { i: { projectId: pid, dataType: 'ITERATION', name: f.name, iterationConfiguration: config } }); console.log(`  + champ ${f.name}`); }
+      else if (have !== iterations.map((i) => `${i.title}|${i.startDate}|${i.duration}`).sort().join()) { gql('mutation($i:UpdateProjectV2FieldInput!){updateProjectV2Field(input:$i){clientMutationId}}', { i: { fieldId: cur.id, iterationConfiguration: config } }); console.log(`  ~ champ ${f.name}`); }
+      continue;
+    }
+    if (!cur) {
+      gql('mutation($i:CreateProjectV2FieldInput!){createProjectV2Field(input:$i){clientMutationId}}', { i: { projectId: pid, dataType: f.type, name: f.name, ...(f.options ? { singleSelectOptions: f.options } : {}) } });
+      console.log(`  + champ ${f.name}`);
+    } else if (f.options && cur.options.map((o) => o.name).join('|') !== f.options.map((o) => o.name).join('|')) {
+      gql('mutation($i:UpdateProjectV2FieldInput!){updateProjectV2Field(input:$i){clientMutationId}}', { i: { fieldId: cur.id, singleSelectOptions: f.options } });
+      console.log(`  ~ champ ${f.name} (options)`);
+    }
+  }
+  if (dryRun) return;
+  project = getProject();
+  const field = Object.fromEntries(project.fields.nodes.filter((x) => x.name).map((x) => [x.name, x]));
+  const opt = (fname, oname) => field[fname].options.find((o) => o.name === oname)?.id;
+  const iterId = (title) => [...field.Sprint.configuration.iterations, ...field.Sprint.configuration.completedIterations].find((i) => i.title === title)?.id;
+
+  // 4b. Vues (créées si absentes ; le regroupement et le tri se règlent dans l'interface)
+  const VIEWS = [
+    { name: 'Kanban', layout: 'BOARD_LAYOUT', filter: '-label:"type:epic"', fields: ['Title', 'Assignees', 'Priority', 'Story points', 'Sprint', 'Component', 'Linked pull requests'] },
+    { name: 'Sprint courant', layout: 'BOARD_LAYOUT', filter: 'sprint:@current -label:"type:epic"', fields: ['Title', 'Assignees', 'Priority', 'Story points', 'Component', 'Linked pull requests'] },
+    { name: 'Product Backlog', layout: 'TABLE_LAYOUT', filter: '-label:"type:epic"', fields: ['Title', 'Status', 'Priority', 'Story points', 'Sprint', 'Epic', 'Component', 'Assignees', 'Branch', 'Linked pull requests'] },
+    { name: 'Roadmap', layout: 'ROADMAP_LAYOUT', filter: '-label:"type:epic"', fields: [] },
+    { name: 'Épics', layout: 'TABLE_LAYOUT', filter: 'label:"type:epic"', fields: ['Title', 'Status', 'Sub-issues progress', 'Priority', 'Component'] },
+    { name: 'Mes tâches', layout: 'TABLE_LAYOUT', filter: 'assignee:@me -is:closed', fields: ['Title', 'Status', 'Priority', 'Story points', 'Sprint', 'Branch', 'Linked pull requests'] },
+  ];
+  const views = gql(ownerQ('views(first:30){nodes{id name number}}'), { login: owner, n: number }).user.projectV2.views.nodes;
+  for (const v of VIEWS) {
+    if (views.some((x) => x.name === v.name)) continue;
+    const configuration = v.fields.length ? { visibleFieldIds: v.fields.map((f) => field[f]?.id).filter(Boolean) } : undefined;
+    // La vue par défaut « View 1 » d'un tableau neuf devient la première vue.
+    const blank = views.find((x) => /^View \d+$/.test(x.name));
+    if (blank) { views.splice(views.indexOf(blank), 1); gql('mutation($i:UpdateProjectV2ViewInput!){updateProjectV2View(input:$i){clientMutationId}}', { i: { viewId: blank.id, name: v.name, layout: v.layout, filter: v.filter, configuration } }); }
+    else {
+      const r = gql('mutation($i:CreateProjectV2ViewInput!){createProjectV2View(input:$i){projectV2View{id}}}', { i: { projectId: pid, name: v.name, layout: v.layout, configuration } });
+      gql('mutation($i:UpdateProjectV2ViewInput!){updateProjectV2View(input:$i){clientMutationId}}', { i: { viewId: r.createProjectV2View.projectV2View.id, filter: v.filter } });
+    }
+    console.log(`  + vue ${v.name}`);
+  }
+
+  // 4c. Éléments présents dans le tableau
+  const items = {};
+  for (let after = null; ;) {
+    const page = gql(ownerQ(`items(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id content{... on Issue{number repository{nameWithOwner}}}
+      fieldValues(first:30){nodes{
+        ... on ProjectV2ItemFieldSingleSelectValue{optionId field{... on ProjectV2FieldCommon{name}}}
+        ... on ProjectV2ItemFieldNumberValue{number field{... on ProjectV2FieldCommon{name}}}
+        ... on ProjectV2ItemFieldTextValue{text field{... on ProjectV2FieldCommon{name}}}
+        ... on ProjectV2ItemFieldIterationValue{iterationId field{... on ProjectV2FieldCommon{name}}}}}}}`).replace('$n:Int!', '$n:Int!,$after:String'), { login: owner, n: number, after }).user.projectV2.items;
+    for (const it of page.nodes) {
+      if (it.content?.repository?.nameWithOwner !== repo) continue;
+      const vals = {};
+      for (const v of it.fieldValues.nodes) if (v.field?.name) vals[v.field.name] = v.optionId ?? v.number ?? v.text ?? v.iterationId;
+      items[it.content.number] = { id: it.id, vals };
+    }
+    if (!page.pageInfo.hasNextPage) break;
+    after = page.pageInfo.endCursor;
+  }
+
+  const nodeIds = Object.fromEntries(JSON.parse(gh(['issue', 'list', '-R', repo, '--state', 'all', '--limit', '1000', '--json', 'number,id'], { mutate: false })).map((i) => [i.number, i.id]));
+  let added = 0;
+  for (const num of Object.values(numbers)) {
+    if (items[num]) continue;
+    const r = gql('mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}', { p: pid, c: nodeIds[num] });
+    items[num] = { id: r.addProjectV2ItemById.item.id, vals: {} };
+    added++;
+  }
+  console.log(`  + ${added} Issue(s) ajoutée(s) au tableau`);
+
+  // 4d. Valeurs attendues pour chaque élément
+  const epicStatus = (e) => {
+    const ch = data.items.filter((i) => i.epic === e.id);
+    if (ch.length && ch.every((i) => i.status === 'done')) return 'done';
+    if (ch.some((i) => ['in-progress', 'in-review', 'done'].includes(i.status))) return 'in-progress';
+    return ch.some((i) => i.status === 'todo') ? 'todo' : 'backlog';
+  };
+  const epicOpt = (id) => field.Epic.options.find((o) => o.name.startsWith(`${id} `))?.id;
+  const wanted = [];
+  const want = (num, fname, kind, value) => {
+    if (value === undefined || value === null || !field[fname]) return;
+    const it = items[num];
+    if (it.vals[fname] === value) return;
+    wanted.push({ item: it.id, field: field[fname].id, value: { [kind]: value } });
+  };
+  for (const it of data.items) {
+    const num = numbers[it.id];
+    if (!num) continue;
+    want(num, 'Status', 'singleSelectOptionId', opt('Status', PROJECT_STATUS[it.status][0]));
+    want(num, 'Priority', 'singleSelectOptionId', opt('Priority', data.enums.priority[it.priority]));
+    want(num, 'Story points', 'number', it.points ?? null);
+    want(num, 'Sprint', 'iterationId', it.sprint ? iterId(data.sprints.find((s) => s.id === it.sprint).title) : null);
+    want(num, 'Item type', 'singleSelectOptionId', opt('Item type', data.enums.type[it.type]));
+    want(num, 'Component', 'singleSelectOptionId', opt('Component', data.enums.component[it.component].label));
+    want(num, 'Epic', 'singleSelectOptionId', epicOpt(it.epic));
+    want(num, 'Branch', 'text', it.branch || null);
+  }
+  for (const e of data.epics) {
+    const num = numbers[e.id];
+    if (!num) continue;
+    want(num, 'Status', 'singleSelectOptionId', opt('Status', PROJECT_STATUS[epicStatus(e)][0]));
+    want(num, 'Priority', 'singleSelectOptionId', opt('Priority', data.enums.priority[e.priority]));
+    want(num, 'Item type', 'singleSelectOptionId', opt('Item type', data.enums.type.epic));
+    want(num, 'Component', 'singleSelectOptionId', opt('Component', data.enums.component[e.component].label));
+    want(num, 'Epic', 'singleSelectOptionId', epicOpt(e.id));
+  }
+
+  // 4e. Mise à jour groupée (10 champs par requête : au-delà, GitHub renvoie parfois 502)
+  for (let i = 0; i < wanted.length; i += 10) {
+    const chunk = wanted.slice(i, i + 10);
+    const body = chunk.map((w, k) => `m${k}:updateProjectV2ItemFieldValue(input:{projectId:"${pid}",itemId:"${w.item}",fieldId:"${w.field}",value:${JSON.stringify(w.value).replace(/"(\w+)":/g, '$1:')}}){clientMutationId}`).join('\n');
+    gql(`mutation{\n${body}\n}`);
+  }
+  console.log(`  ~ ${wanted.length} valeur(s) de champ mise(s) à jour`);
 }
 
 function cmdSync(args) {
@@ -603,15 +838,11 @@ function cmdSync(args) {
       }
     }
 
-    // 4. Ajout optionnel au tableau GitHub Projects
-    if (args.project) {
-      const owner = args.owner || repo.split('/')[0];
-      console.log(`→ GitHub Projects #${args.project} (${owner})`);
-      for (const en of entries) {
-        const num = numbers[en.id];
-        if (num) gh(['project', 'item-add', String(args.project), '--owner', owner, '--url', `https://github.com/${repo}/issues/${num}`]);
-      }
-    }
+    // 4. Hiérarchie : chaque élément devient sous-issue de son épic ; dépendances « bloqué par »
+    syncRelations(gh, data, repo, numbers, dryRun);
+
+    // 5. Tableau GitHub Projects : ajout des Issues et remplissage des champs
+    if (args.project) syncProject(gh, data, repo, args.owner || repo.split('/')[0], Number(args.project), numbers, dryRun);
     console.log('✔ Synchronisation terminée');
   } finally {
     rmSync(tmp, { recursive: true, force: true });

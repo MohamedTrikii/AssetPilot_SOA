@@ -2,6 +2,7 @@ name: Tâche technique
 description: Tâche technique, configuration, documentation ou test
 title: "[US-XXX] "
 labels: ["type:task", "status:backlog"]
+projects: ["MohamedTrikii/6"]
 body:
   - type: textarea
     id: description
