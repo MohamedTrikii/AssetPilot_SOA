@@ -1,13 +1,14 @@
 # Contribuer à AssetPilot — notre Scrum
 
 Équipe de quatre : Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa.
-Le backlog est versionné dans [docs/backlog/backlog.json](docs/backlog/backlog.json) et publié sur GitHub (Issues, milestones, labels).
+Le backlog est versionné dans [docs/backlog/backlog.json](docs/backlog/backlog.json) et publié sur GitHub (Issues, milestones, labels) et sur le tableau Kanban [AssetPilot SOA — Scrum](https://github.com/users/MohamedTrikii/projects/6).
 
 ## Artefacts
 
 | Artefact | Où |
 |---|---|
-| Product Backlog | [docs/backlog/PRODUCT_BACKLOG.md](docs/backlog/PRODUCT_BACKLOG.md) et les Issues GitHub |
+| Product Backlog | [docs/backlog/PRODUCT_BACKLOG.md](docs/backlog/PRODUCT_BACKLOG.md), les Issues GitHub et la vue *Product Backlog* du [tableau](https://github.com/users/MohamedTrikii/projects/6) |
+| Tableau Kanban | [GitHub Projects n°6](https://github.com/users/MohamedTrikii/projects/6) : colonnes Backlog → Todo → In Progress → In Review → Done (+ Blocked) |
 | Sprint Backlog | [docs/backlog/sprints/](docs/backlog/sprints/) et un milestone GitHub par sprint |
 | Incrément | la branche `develop`, puis un commit « Sprint N » sur `main` à la fin de chaque sprint |
 | Bilan de l'équipe | [docs/backlog/sprint2/BILAN_EQUIPE.md](docs/backlog/sprint2/BILAN_EQUIPE.md) et [CONTRIBUTIONS.md](docs/backlog/sprint2/CONTRIBUTIONS.md) |
@@ -21,6 +22,14 @@ Le backlog est versionné dans [docs/backlog/backlog.json](docs/backlog/backlog.
 | Revue de sprint | fin de sprint | démontrer l'incrément ; écrire la revue dans le champ `review` du sprint |
 | Rétrospective | après la revue | ce qui a marché, ce qui est à améliorer, actions ; dans le même champ `review` |
 
+## Tableau Kanban (GitHub Projects)
+
+- **Une carte = une Issue.** Chaque user story ou tâche est une *sous-issue* de son épic : la barre de progression de l'épic se remplit toute seule.
+- **Champs** : Status, Priority (MoSCoW), Story points, Sprint (itération), Item type, Component, Epic, Branch. Les dépendances sont des liens *Blocked by* entre Issues.
+- **Vues** : Kanban (par statut), Sprint courant (par membre), Product Backlog (par priorité), Roadmap (par sprint), Épics, Mes tâches.
+- **Limite de travail en cours (WIP)** : 2 cartes *In Progress* par personne au maximum.
+- Les champs sont remplis par `node scripts/backlog/backlog.mjs sync --project 6` à partir de `backlog.json` : changer le statut dans le JSON plutôt que de déplacer la carte à la main (sinon le prochain `sync` la remettra à sa place).
+
 ## Cycle d'une tâche
 
 1. Prendre une Issue du sprint et se l'affecter ; passer le statut à `in-progress` :
@@ -28,7 +37,7 @@ Le backlog est versionné dans [docs/backlog/backlog.json](docs/backlog/backlog.
 2. Créer la branche depuis `develop` : `feature/…`, `fix/…`, `docs/…` ou `test/…`.
 3. Ouvrir une Pull Request **vers `develop`** avec `Closes #<numéro>` (modèle de PR) ; statut `in-review`.
 4. La CI doit être verte et un autre membre relit la PR.
-5. Après fusion : statut `done`, puis `render` et `sync` pour mettre à jour les fichiers et les Issues.
+5. Après fusion : statut `done` (et `--pr <numéro>` pour garder le lien), puis `render` et `sync --project 6` pour mettre à jour les fichiers, les Issues et le tableau.
 
 ## Définition de « terminé » (Definition of Done)
 

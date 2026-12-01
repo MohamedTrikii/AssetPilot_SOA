@@ -278,6 +278,13 @@
       ],
       "grading": [
         "C7"
+      ],
+      "branch": "docs/scrum-ceremonies",
+      "commits": [
+        "53f5d60"
+      ],
+      "prs": [
+        43
       ]
     },
     {
@@ -307,7 +314,13 @@
       "grading": [
         "C7"
       ],
-      "branch": "docs/product-backlog"
+      "branch": "docs/product-backlog",
+      "commits": [
+        "5b608b1"
+      ],
+      "prs": [
+        8
+      ]
     },
     {
       "id": "US-004",
@@ -336,6 +349,13 @@
       ],
       "grading": [
         "C1"
+      ],
+      "branch": "feature/services-integration",
+      "commits": [
+        "becc8d5"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -368,6 +388,10 @@
       "commits": [
         "ac60f7b",
         "becc8d5"
+      ],
+      "prs": [
+        1,
+        9
       ]
     },
     {
@@ -395,6 +419,13 @@
       ],
       "grading": [
         "C4"
+      ],
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "d904207"
+      ],
+      "prs": [
+        2
       ]
     },
     {
@@ -427,6 +458,9 @@
       "branch": "feature/services-integration",
       "commits": [
         "07bf25d"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -453,6 +487,13 @@
       ],
       "grading": [
         "C2"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "9aabd25"
+      ],
+      "prs": [
+        5
       ]
     },
     {
@@ -479,6 +520,13 @@
       ],
       "grading": [
         "C2"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "9aabd25"
+      ],
+      "prs": [
+        5
       ]
     },
     {
@@ -505,6 +553,13 @@
       ],
       "grading": [
         "C2"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "9aabd25"
+      ],
+      "prs": [
+        5
       ]
     },
     {
@@ -531,6 +586,13 @@
       ],
       "grading": [
         "C2"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "9aabd25"
+      ],
+      "prs": [
+        5
       ]
     },
     {
@@ -585,6 +647,10 @@
       "commits": [
         "ac60f7b",
         "becc8d5"
+      ],
+      "prs": [
+        1,
+        9
       ]
     },
     {
@@ -616,6 +682,10 @@
       "commits": [
         "ac60f7b",
         "becc8d5"
+      ],
+      "prs": [
+        1,
+        9
       ]
     },
     {
@@ -647,6 +717,10 @@
       "commits": [
         "ac60f7b",
         "becc8d5"
+      ],
+      "prs": [
+        1,
+        9
       ]
     },
     {
@@ -679,6 +753,10 @@
       "commits": [
         "ac60f7b",
         "becc8d5"
+      ],
+      "prs": [
+        1,
+        9
       ]
     },
     {
@@ -705,6 +783,13 @@
       ],
       "grading": [
         "C4"
+      ],
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "d904207"
+      ],
+      "prs": [
+        2
       ]
     },
     {
@@ -730,6 +815,13 @@
       ],
       "grading": [
         "C4"
+      ],
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "d904207"
+      ],
+      "prs": [
+        2
       ]
     },
     {
@@ -756,6 +848,13 @@
       ],
       "grading": [
         "C4"
+      ],
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "d904207"
+      ],
+      "prs": [
+        2
       ]
     },
     {
@@ -793,6 +892,9 @@
       "branch": "feature/services-integration",
       "commits": [
         "becc8d5"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -830,6 +932,9 @@
       "branch": "feature/services-integration",
       "commits": [
         "becc8d5"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -866,6 +971,9 @@
       "branch": "feature/services-integration",
       "commits": [
         "becc8d5"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -892,6 +1000,13 @@
       ],
       "grading": [
         "C1"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "787d013"
+      ],
+      "prs": [
+        4
       ]
     },
     {
@@ -924,9 +1039,13 @@
       "grading": [
         "C1"
       ],
+      "branch": "feature/services-integration",
       "commits": [
         "becc8d5",
         "07bf25d"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -956,6 +1075,17 @@
       ],
       "grading": [
         "C7"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "1acc6b8",
+        "6013b28",
+        "7450ebd"
+      ],
+      "prs": [
+        10,
+        20,
+        32
       ]
     },
     {
@@ -987,8 +1117,15 @@
       "grading": [
         "C7"
       ],
+      "branch": "feature/resilience4j",
       "commits": [
-        "becc8d5"
+        "becc8d5",
+        "1acc6b8",
+        "6013b28"
+      ],
+      "prs": [
+        10,
+        20
       ]
     },
     {
@@ -1017,8 +1154,17 @@
       "grading": [
         "C8"
       ],
+      "branch": "feature/warranty-soap",
       "commits": [
-        "becc8d5"
+        "becc8d5",
+        "28bfb5d",
+        "6956d33",
+        "e620bb2"
+      ],
+      "prs": [
+        16,
+        19,
+        21
       ]
     },
     {
@@ -1052,6 +1198,9 @@
       "branch": "feature/services-integration",
       "commits": [
         "becc8d5"
+      ],
+      "prs": [
+        9
       ]
     },
     {
@@ -1091,6 +1240,9 @@
       "commits": [
         "becc8d5",
         "422407c"
+      ],
+      "prs": [
+        7
       ]
     },
     {
@@ -1127,6 +1279,9 @@
       "branch": "feature/database-postgresql",
       "commits": [
         "422407c"
+      ],
+      "prs": [
+        7
       ]
     },
     {
@@ -1167,6 +1322,9 @@
         "1acc6b8",
         "5ec991d",
         "d145cfb"
+      ],
+      "prs": [
+        10
       ]
     },
     {
@@ -1195,7 +1353,13 @@
       "grading": [
         "C6"
       ],
-      "branch": "feature/distributed-tracing"
+      "branch": "feature/distributed-tracing",
+      "commits": [
+        "addf085"
+      ],
+      "prs": [
+        29
+      ]
     },
     {
       "id": "US-033",
@@ -1326,6 +1490,9 @@
       "commits": [
         "422407c",
         "2ceb2fe"
+      ],
+      "prs": [
+        7
       ]
     },
     {
@@ -1354,6 +1521,9 @@
       "branch": "feature/database-postgresql",
       "commits": [
         "422407c"
+      ],
+      "prs": [
+        7
       ]
     },
     {
@@ -1438,7 +1608,13 @@
         "Badge de statut dans le README",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
-      "branch": "feature/ci-pipeline"
+      "branch": "feature/ci-pipeline",
+      "commits": [
+        "8111ce6"
+      ],
+      "prs": [
+        28
+      ]
     },
     {
       "depends_on": [],
@@ -1465,7 +1641,14 @@
         "Démontré avec Postman (401 sans jeton, 200 avec)",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
-      "branch": "feature/keycloak-auth"
+      "branch": "feature/keycloak-auth",
+      "commits": [
+        "859687a",
+        "11be3a6"
+      ],
+      "prs": [
+        26
+      ]
     },
     {
       "depends_on": [
@@ -1517,7 +1700,14 @@
         "Événement publié par Maintenance et consommé par Asset",
         "Démontré en soutenance"
       ],
-      "branch": "feature/notification-service"
+      "branch": "feature/notification-service",
+      "commits": [
+        "9ae5f19",
+        "824fac5"
+      ],
+      "prs": [
+        24
+      ]
     },
     {
       "depends_on": [
@@ -1547,7 +1737,14 @@
         "Trace complète Gateway → Asset → Warranty / Maintenance démontrée",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
       ],
-      "branch": "feature/distributed-tracing"
+      "branch": "feature/distributed-tracing",
+      "commits": [
+        "addf085",
+        "e24f4ba"
+      ],
+      "prs": [
+        29
+      ]
     },
     {
       "id": "US-044",
@@ -1601,7 +1798,13 @@
         "Affichage de l'état du circuit breaker (CLOSED → OPEN → HALF_OPEN → CLOSED)",
         "Redémarrage du Warranty Service et retour à la normale vérifié"
       ],
-      "branch": "feature/demo-resilience"
+      "branch": "feature/demo-resilience",
+      "commits": [
+        "4bbe4f3"
+      ],
+      "prs": [
+        15
+      ]
     },
     {
       "id": "US-046",
@@ -1632,6 +1835,9 @@
       "commits": [
         "7450ebd",
         "158a19c"
+      ],
+      "prs": [
+        32
       ]
     },
     {
@@ -1662,6 +1868,9 @@
       "commits": [
         "7450ebd",
         "158a19c"
+      ],
+      "prs": [
+        32
       ]
     },
     {
@@ -1691,6 +1900,9 @@
       "commits": [
         "7450ebd",
         "158a19c"
+      ],
+      "prs": [
+        32
       ]
     },
     {
@@ -1743,7 +1955,13 @@
         "Rapport lisible en sortie ; code de retour non nul en cas d'échec",
         "Commande documentée dans le README"
       ],
-      "branch": "feature/newman"
+      "branch": "feature/newman",
+      "commits": [
+        "e620bb2"
+      ],
+      "prs": [
+        16
+      ]
     },
     {
       "id": "US-051",
@@ -1795,7 +2013,13 @@
         "SOAP Faults : DUPLICATE_WARRANTY, INVALID_WARRANTY_DATES",
         "Tests de l'endpoint (succès et faults)"
       ],
-      "branch": "feature/warranty-soap"
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "c1a166e"
+      ],
+      "prs": [
+        13
+      ]
     },
     {
       "id": "US-053",
@@ -1821,7 +2045,13 @@
         "SOAP Fault INVALID_WARRANTY_REQUEST si days <= 0",
         "Tests de l'endpoint"
       ],
-      "branch": "feature/warranty-soap"
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "c1a166e"
+      ],
+      "prs": [
+        13
+      ]
     },
     {
       "id": "US-054",
@@ -1847,7 +2077,13 @@
         "Message invalide → SOAP Fault client explicite",
         "Journalisation de chaque opération (nom, assetId, durée, résultat) sur stdout"
       ],
-      "branch": "feature/warranty-soap"
+      "branch": "feature/warranty-soap",
+      "commits": [
+        "e7af24e"
+      ],
+      "prs": [
+        14
+      ]
     },
     {
       "id": "US-055",
@@ -1877,7 +2113,13 @@
         "Retry et circuit breaker « warranty » réutilisés ; repli : équipement créé, garantie marquée à enregistrer",
         "Test d'intégration avec MockWebServiceServer"
       ],
-      "branch": "feature/asset-register-warranty"
+      "branch": "feature/asset-register-warranty",
+      "commits": [
+        "ef0e827"
+      ],
+      "prs": [
+        17
+      ]
     },
     {
       "id": "US-056",
@@ -1930,6 +2172,14 @@
         "En-tête ETag sur GET ; If-Match accepté sur PUT",
         "Version obsolète → 412 Precondition Failed (ou 409) en Problem Details",
         "Tests des cas concurrents"
+      ],
+      "branch": "feature/asset-service",
+      "commits": [
+        "83a47cf",
+        "dc4ee87"
+      ],
+      "prs": [
+        19
       ]
     },
     {
@@ -1956,7 +2206,14 @@
         "Exemples de requêtes et schéma ProblemDetail documenté",
         "docs/openapi/openapi.json et .yaml régénérés et à jour"
       ],
-      "branch": "feature/asset-service"
+      "branch": "feature/asset-service",
+      "commits": [
+        "0cace74",
+        "6956d33"
+      ],
+      "prs": [
+        19
+      ]
     },
     {
       "id": "US-059",
@@ -1982,7 +2239,13 @@
         "Tri par date décroissante ; 404 si l'employé ou l'équipement n'existe pas",
         "Tests et documentation OpenAPI"
       ],
-      "branch": "feature/asset-service"
+      "branch": "feature/asset-service",
+      "commits": [
+        "0cace74"
+      ],
+      "prs": [
+        19
+      ]
     },
     {
       "id": "US-060",
@@ -1996,7 +2259,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "depends_on": [
         "US-053"
@@ -2011,6 +2274,13 @@
         "Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements",
         "503 explicite si le Warranty Service est indisponible ; test d'intégration",
         "Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests"
+      ],
+      "branch": "feature/warranty-expiring-list",
+      "commits": [
+        "747d12e"
+      ],
+      "prs": [
+        127
       ]
     },
     {
@@ -2036,7 +2306,13 @@
         "@WebMvcTest pour chaque contrôleur, services simulés",
         "Codes HTTP, validation des entrées et Problem Details vérifiés"
       ],
-      "branch": "feature/asset-service"
+      "branch": "feature/asset-service",
+      "commits": [
+        "6013b28"
+      ],
+      "prs": [
+        20
+      ]
     },
     {
       "id": "US-062",
@@ -2063,8 +2339,14 @@
         "Tableau de bord provisionné : requêtes, erreurs, latence, état des circuit breakers",
         "Démontré pendant la panne simulée (circuit OPEN visible)"
       ],
+      "branch": "feature/monitoring",
       "commits": [
-        "ca8e1b0"
+        "ca8e1b0",
+        "50ab360",
+        "68d1af0"
+      ],
+      "prs": [
+        18
       ]
     },
     {
@@ -2092,7 +2374,13 @@
         "Exemples curl des scénarios principaux (via la Gateway)",
         "Intégré au README et relu par un autre membre"
       ],
-      "branch": "feature/asset-service"
+      "branch": "feature/asset-service",
+      "commits": [
+        "41a095f"
+      ],
+      "prs": [
+        20
+      ]
     },
     {
       "id": "US-064",
@@ -2119,7 +2407,14 @@
         "ETag / If-Match respecté, erreurs Problem Details affichées clairement",
         "npm run build, npm run lint et npm test passent ; README du front"
       ],
-      "branch": "feature/frontend"
+      "branch": "feature/frontend",
+      "commits": [
+        "cc965c2",
+        "d5820ac"
+      ],
+      "prs": [
+        22
+      ]
     },
     {
       "id": "US-065",
@@ -2147,7 +2442,15 @@
         "Le frontend se connecte via OIDC et adapte les menus au rôle",
         "Sans jeton : 401 ; rôle insuffisant : 403 (Problem Details)"
       ],
-      "branch": "feature/keycloak-auth"
+      "branch": "feature/keycloak-auth",
+      "commits": [
+        "859687a",
+        "11be3a6",
+        "b7ad07a"
+      ],
+      "prs": [
+        26
+      ]
     },
     {
       "id": "US-066",
@@ -2174,7 +2477,14 @@
         "Service ajouté à docker-compose, aux scripts start/stop et à la supervision Prometheus",
         "Tests unitaires et d’intégration (Testcontainers)"
       ],
-      "branch": "feature/notification-service"
+      "branch": "feature/notification-service",
+      "commits": [
+        "401f9a7",
+        "df25e95"
+      ],
+      "prs": [
+        24
+      ]
     },
     {
       "id": "US-067",
@@ -2204,7 +2514,14 @@
         "File d’erreurs (dead-letter queue), messages idempotents (identifiant d’événement) et nouvelles tentatives",
         "Si notification-service est arrêté, les événements restent dans RabbitMQ et sont livrés au redémarrage"
       ],
-      "branch": "feature/notification-service"
+      "branch": "feature/notification-service",
+      "commits": [
+        "824fac5",
+        "33ab72e"
+      ],
+      "prs": [
+        24
+      ]
     },
     {
       "id": "US-068",
@@ -2236,7 +2553,13 @@
       ],
       "branch": "feature/notifications-frontend",
       "commits": [
-        "643c392"
+        "643c392",
+        "7869397",
+        "32d39e6"
+      ],
+      "prs": [
+        27,
+        31
       ]
     },
     {
@@ -2267,7 +2590,13 @@
         "Chaque nouveau message notifie l’autre partie en temps réel",
         "Fil de discussion visible sur la page détail de l’intervention"
       ],
-      "branch": "feature/messaging"
+      "branch": "feature/messaging",
+      "commits": [
+        "cb7943f"
+      ],
+      "prs": [
+        33
+      ]
     },
     {
       "id": "US-070",
@@ -2402,6 +2731,9 @@
       "branch": "feature/asset-service",
       "commits": [
         "683388e"
+      ],
+      "prs": [
+        25
       ]
     },
     {
@@ -2431,7 +2763,13 @@
         "Relais planifié qui publie puis marque l'événement comme envoyé, avec reprise après une panne RabbitMQ",
         "Test d'intégration : RabbitMQ arrêté puis relancé, aucun événement perdu"
       ],
-      "branch": "feature/transactional-outbox"
+      "branch": "feature/transactional-outbox",
+      "commits": [
+        "5592bdc"
+      ],
+      "prs": [
+        30
+      ]
     }
   ],
   "grading": [
