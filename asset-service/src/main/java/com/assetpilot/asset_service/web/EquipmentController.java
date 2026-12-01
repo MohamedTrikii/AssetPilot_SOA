@@ -18,6 +18,7 @@ import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
 import com.assetpilot.asset_service.service.WarrantyExpiryAlertService;
+import com.assetpilot.asset_service.service.EmployeePortalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -61,14 +62,16 @@ public class EquipmentController {
     private final MaintenanceOrchestrationService orchestrationService;
     private final EquipmentRecommendationService recommendationService;
     private final WarrantyExpiryAlertService warrantyAlertService;
+    private final EmployeePortalService portalService;
 
     public EquipmentController(EquipmentService equipmentService, MaintenanceOrchestrationService orchestrationService,
                                EquipmentRecommendationService recommendationService,
-                               WarrantyExpiryAlertService warrantyAlertService) {
+                               WarrantyExpiryAlertService warrantyAlertService, EmployeePortalService portalService) {
         this.equipmentService = equipmentService;
         this.orchestrationService = orchestrationService;
         this.recommendationService = recommendationService;
         this.warrantyAlertService = warrantyAlertService;
+        this.portalService = portalService;
     }
 
     @GetMapping
@@ -440,7 +443,17 @@ public class EquipmentController {
                     content = @Content(mediaType = "application/problem+json",
                             schema = @Schema(implementation = ApiProblemResponse.class)))
     })
-    public MaintenanceTicket openMaintenance(@PathVariable Long id, @Valid @RequestBody CreateMaintenanceRequest request) {
-        return orchestrationService.openMaintenance(id, request);
+    public MaintenanceTicket openMaintenance(
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @Parameter(hidden = true) @RequestHeader(value = "X-Employee-Id", required = false) String employeeId,
+            @PathVariable Long id, @Valid @RequestBody CreateMaintenanceRequest request) {
+        // Service IT, ou sécurité désactivée : toute panne ; employé : seulement sur ses équipements (US-070)
+        boolean itStaff = roles == null || java.util.Arrays.stream(roles.split(",")).map(String::trim)
+                .anyMatch(r -> r.equals("IT_AGENT") || r.equals("ADMIN"));
+        if (itStaff) {
+            return orchestrationService.openMaintenance(id, request);
+        }
+        return portalService.declareBreakdown(EmployeePortalController.currentEmployee(roles, employeeId, null), id,
+                request);
     }
 }

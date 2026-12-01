@@ -151,6 +151,11 @@ public class MaintenanceOrchestrationService {
     }
 
     public MaintenanceTicket openMaintenance(Long equipmentId, CreateMaintenanceRequest request) {
+        return openMaintenance(equipmentId, request, null);
+    }
+
+    /** @param requestedBy auteur de la demande ("employee:&lt;id&gt;"), {@code null} pour le service IT (US-070) */
+    public MaintenanceTicket openMaintenance(Long equipmentId, CreateMaintenanceRequest request, String requestedBy) {
         Equipment equipment = equipmentService.findById(equipmentId);
         if (equipment.getStatus() == EquipmentStatus.RETIRED) {
             throw new BusinessRuleException("L'équipement " + equipment.getAssetTag() + " est retiré du parc");
@@ -166,7 +171,7 @@ public class MaintenanceOrchestrationService {
         if (!warranty.covered()) {
             description += " [Hors garantie : " + warranty.status() + "]";
         }
-        MaintenanceRequestInfo maintenanceRequest = maintenanceClient.createMaintenanceRequest(assetTag, description);
+        MaintenanceRequestInfo maintenanceRequest = maintenanceClient.createMaintenanceRequest(assetTag, description, requestedBy);
 
         // 3. gRPC unaire (optionnel) : planification de l'intervention
         InterventionInfo intervention = null;

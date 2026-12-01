@@ -53,7 +53,7 @@ Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommate
 
 | Type | Émetteur | `data` | Consommateurs |
 |---|---|---|---|
-| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description` | notification |
+| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description`, `requestedBy` (`employee:<id>`, si un employé l'a déclarée) | notification, escalade (US-071) |
 | `maintenance.intervention.scheduled` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `scheduledAt` | notification |
 | `maintenance.intervention.status-changed` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `previousStatus`, `status` (ex. `IN_PROGRESS`) | notification |
 | `maintenance.intervention.completed` | maintenance-service | idem, `status` = `COMPLETED` | notification, **asset** |
