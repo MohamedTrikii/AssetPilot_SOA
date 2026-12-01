@@ -122,6 +122,12 @@
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
 
+        <!-- Copie des notifications par email (US-072) : SMTP MailHog en Docker Compose -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Tests de base -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

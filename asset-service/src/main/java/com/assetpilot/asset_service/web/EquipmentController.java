@@ -17,6 +17,7 @@ import com.assetpilot.asset_service.service.EquipmentRecommendationService;
 import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
+import com.assetpilot.asset_service.service.WarrantyExpiryAlertService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -59,12 +60,15 @@ public class EquipmentController {
     private final EquipmentService equipmentService;
     private final MaintenanceOrchestrationService orchestrationService;
     private final EquipmentRecommendationService recommendationService;
+    private final WarrantyExpiryAlertService warrantyAlertService;
 
     public EquipmentController(EquipmentService equipmentService, MaintenanceOrchestrationService orchestrationService,
-                               EquipmentRecommendationService recommendationService) {
+                               EquipmentRecommendationService recommendationService,
+                               WarrantyExpiryAlertService warrantyAlertService) {
         this.equipmentService = equipmentService;
         this.orchestrationService = orchestrationService;
         this.recommendationService = recommendationService;
+        this.warrantyAlertService = warrantyAlertService;
     }
 
     @GetMapping
@@ -280,6 +284,25 @@ public class EquipmentController {
             @Parameter(description = "Fenêtre en jours (1–365)", in = ParameterIn.QUERY, example = "30")
             @RequestParam(defaultValue = "30") @Min(1) @Max(365) int days) {
         return orchestrationService.listExpiringWarranties(days);
+    }
+
+    // ------------------------------------------------------------------ US-072
+    @PostMapping("/warranty-expiring/alerts")
+    @Operation(
+            summary = "Envoyer maintenant les alertes d'expiration de garantie (US-072)",
+            description = "Lance la tâche planifiée quotidienne : chaque garantie ACTIVE qui expire dans la fenêtre "
+                        + "configurée (30 jours par défaut) produit un événement asset.warranty.expiring, une seule fois "
+                        + "par garantie et par date de fin. Le service IT est prévenu dans l'application et par email.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Garanties signalées par cet appel (vide si déjà toutes signalées)",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = ExpiringWarrantyItem.class)))),
+            @ApiResponse(responseCode = "503", description = "Warranty Service indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
+    public List<ExpiringWarrantyItem> sendWarrantyExpiryAlerts() {
+        return warrantyAlertService.sendAlerts();
     }
 
     @GetMapping("/{id}/warranty")
