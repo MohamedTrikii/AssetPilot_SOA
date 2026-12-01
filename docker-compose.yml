@@ -169,6 +169,9 @@ services:
       MAINTENANCE_DB_URL: jdbc:postgresql://maintenance-db:5432/maintenancedb
       MAINTENANCE_DB_USERNAME: ${MAINTENANCE_DB_USERNAME:-maintenance}
       MAINTENANCE_DB_PASSWORD: ${MAINTENANCE_DB_PASSWORD:-maintenance_pwd}
+      # Escalade d'une demande encore OPEN après ce délai (US-071) ; ex. ESCALATION_DELAY=1m dans .env
+      # pour la démo (supprimer alors la file maintenance-service.escalation.wait si elle existe déjà)
+      ESCALATION_DELAY: ${ESCALATION_DELAY:-30m}
       EVENTS_ENABLED: "true"
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}

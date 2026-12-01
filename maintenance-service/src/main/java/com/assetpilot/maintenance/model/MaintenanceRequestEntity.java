@@ -65,4 +65,16 @@ public class MaintenanceRequestEntity {
     public void setStatus(MaintenanceRequestStatus status) {
         this.status = status;
     }
+
+    /** Date d'escalade au service IT et à l'administrateur (US-071), {@code null} si jamais escaladée */
+    @Column(name = "escalated_at")
+    private Instant escalatedAt;
+
+    public Instant getEscalatedAt() {
+        return escalatedAt;
+    }
+
+    public void markEscalated(Instant when) {
+        this.escalatedAt = when;
+    }
 }
