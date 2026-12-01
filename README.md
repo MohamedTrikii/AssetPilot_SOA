@@ -57,7 +57,7 @@ Les services publient leurs événements métier sur **RabbitMQ** (affectations,
 
 Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
 
-Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Contrats : [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd), OpenAPI généré (`/v3/api-docs`). L'Asset Service embarque une copie de ces deux contrats pour générer ses clients (à resynchroniser en cas de modification).
+Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Les contrats sont regroupés dans [docs/contracts](docs/contracts) pour être consultés sans lancer les services : [OpenAPI](docs/contracts/openapi.yaml), [gRPC](docs/contracts/maintenance.proto), [XSD](docs/contracts/warranty.xsd) et [WSDL](docs/contracts/warranty.wsdl). Les sources maintenues sont [OpenAPI](docs/openapi/openapi.yaml), [proto](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto) et [XSD](warranty-service/src/main/resources/xsd/warranty.xsd) ; les copies proto et XSD embarquées dans l'Asset Service doivent rester synchronisées avec ces originaux.
 
 ### Flux principal : déclarer une panne
 
