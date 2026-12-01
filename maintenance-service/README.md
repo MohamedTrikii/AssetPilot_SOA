@@ -1,101 +1,115 @@
 # AssetPilot — Maintenance Service (gRPC)
 
-Microservice de la plateforme **AssetPilot** chargé de la gestion de la maintenance du parc informatique :
+Microservice d'AssetPilot chargé de la maintenance du parc informatique :
 
-1. les demandes de maintenance des équipements ;
-2. la planification des interventions ;
-3. le suivi des statuts des interventions.
+1. les **demandes de maintenance** des équipements (déclarations de panne) ;
+2. la **planification des interventions** et le **suivi de leur statut**, y compris en temps réel ;
+3. l'**escalade** des demandes que personne ne prend en charge (US-071).
 
-La communication se fait exclusivement via **gRPC / Protocol Buffers**. Le principal client est l'Asset Service, qui crée et planifie des interventions après avoir vérifié la garantie auprès du Warranty Service (SOAP).
+Il ne parle qu'en **gRPC / Protocol Buffers**. Son client principal est l'Asset Service, qui crée et planifie les interventions après avoir vérifié la garantie auprès du Warranty Service (SOAP). Chaque changement est aussi publié sur **RabbitMQ** pour le Notification Service et l'Asset Service.
 
 Responsable : Mohamed Triki
 
-## Stack technique
-
-| Élément | Version |
+| Port | Rôle |
 |---|---|
-| Java (cible de compilation) | 17 |
-| Spring Boot | 3.3.13 |
-| Maven | 3.9+ |
-| gRPC Java | 1.65.1 |
-| Protocol Buffers | 3.25.8 |
-| grpc-server-spring-boot-starter (net.devh) | 3.1.0.RELEASE |
-
-## Structure
-
-```
-maintenance-service/
-├── pom.xml
-├── README.md
-└── src/
-    ├── main/
-    │   ├── java/com/assetpilot/maintenance/
-    │   │   └── MaintenanceApplication.java
-    │   ├── proto/assetpilot/maintenance/v1/
-    │   │   └── maintenance.proto          # contrat gRPC versionné
-    │   └── resources/
-    │       └── application.yml
-    └── test/java/com/assetpilot/maintenance/
-        └── MaintenanceApplicationTests.java
-```
-
-Packages prévus pour les sprints suivants :
-
-| Package | Rôle |
-|---|---|
-| `com.assetpilot.maintenance.grpc` | Couche de communication : implémentations des services gRPC, conversion messages proto ↔ modèle métier |
-| `com.assetpilot.maintenance.service` | Logique métier (création, planification, transitions de statut) |
-| `com.assetpilot.maintenance.model` | Objets métier, indépendants de protobuf |
-| `com.assetpilot.maintenance.repository` | Persistance |
-| `com.assetpilot.maintenance.config` | Configuration Spring / gRPC |
-| `com.assetpilot.maintenance.proto.v1` | **Classes générées** depuis le `.proto` (dans `target/`, ne jamais modifier) |
+| 9090 | gRPC (réflexion activée pour grpcurl / Postman) |
+| 8084 | HTTP d'administration : `/actuator/health`, `/actuator/prometheus` |
 
 ## Contrat gRPC
 
-Fichier : [`src/main/proto/assetpilot/maintenance/v1/maintenance.proto`](src/main/proto/assetpilot/maintenance/v1/maintenance.proto)
-Package : `assetpilot.maintenance.v1`
+Fichier : [`src/main/proto/assetpilot/maintenance/v1/maintenance.proto`](src/main/proto/assetpilot/maintenance/v1/maintenance.proto) — package `assetpilot.maintenance.v1`. L'Asset Service en embarque une copie identique pour générer son client : toute modification doit être reportée dans `asset-service/src/main/proto`.
 
-| RPC | Type | Description |
+| RPC | Type | Rôle |
 |---|---|---|
-| `CreateMaintenanceRequest` | Unaire | Crée une demande de maintenance pour un équipement |
-| `ScheduleIntervention` | Unaire | Planifie une intervention pour une demande existante |
-| `TrackInterventionStatus` | Server streaming | Flux des changements de statut d'une intervention (statut courant puis chaque changement ; fin à COMPLETED/CANCELLED) |
-| `GetIntervention` | Unaire | Consulte une intervention |
-| `UpdateInterventionStatus` | Unaire | Fait évoluer le statut (transitions contrôlées, diffusées au flux) |
-
-Erreurs : `INVALID_ARGUMENT` (champ manquant, date passée), `NOT_FOUND` (demande/intervention inconnue), `FAILED_PRECONDITION` (transition interdite, demande non ouverte). Les clients doivent fixer un deadline (`withDeadlineAfter`).
-
-Ports : gRPC `9090`, HTTP d'administration `8084` (`/actuator/health`). Base H2 propre (`maintenancedb`).
+| `CreateMaintenanceRequest` | unaire | crée une demande pour un équipement ; `requested_by` facultatif (`employee:<id>`, portail employé) |
+| `ScheduleIntervention` | unaire | planifie une intervention (date future) pour une demande ouverte |
+| `GetIntervention` | unaire | consulte une intervention |
+| `UpdateInterventionStatus` | unaire | fait évoluer le statut d'une intervention (transitions contrôlées) |
+| `TrackInterventionStatus` | server streaming | statut courant, puis chaque changement ; le flux se termine à `COMPLETED` ou `CANCELLED` |
+| `ListMaintenanceRequests` | unaire | demandes déclarées par un employé ou portant sur ses équipements, avec leur dernière intervention (US-070) |
 
 Statuts :
 
-- `MaintenanceRequestStatus` : `OPEN` → `SCHEDULED` → `RESOLVED`, ou `CANCELLED`
-- `InterventionStatus` : `SCHEDULED` → `IN_PROGRESS` → `COMPLETED`, ou `CANCELLED`
+- `MaintenanceRequestStatus` : `OPEN` → `SCHEDULED` → `RESOLVED`, ou `CANCELLED`. Une intervention annulée rouvre la demande (`OPEN`) pour qu'elle soit replanifiée.
+- `InterventionStatus` : `SCHEDULED` → `IN_PROGRESS` → `COMPLETED`, ou `CANCELLED` depuis `SCHEDULED` / `IN_PROGRESS`.
 
-Règles d'évolution du contrat : ne jamais réutiliser un numéro de champ, déclarer `reserved` les champs supprimés, créer un package `v2` en cas de rupture de compatibilité.
+Erreurs gRPC : `INVALID_ARGUMENT` (champ manquant ou mal formé, date passée, `limit` hors bornes), `NOT_FOUND` (demande ou intervention inconnue), `FAILED_PRECONDITION` (transition interdite, demande non ouverte). L'Asset Service les traduit en 400, 404 et 409. Les clients fixent un deadline (3 s pour l'Asset Service).
 
-## Génération du code
+Règles d'évolution : ne jamais réutiliser ni renuméroter un numéro de champ, déclarer `reserved` un champ supprimé, créer un package `v2` en cas de rupture. Les ajouts de US-070 (`requested_by`, `ListMaintenanceRequests`) n'ajoutent que de nouveaux numéros : les anciens clients continuent de fonctionner.
 
-La génération est automatique à chaque build Maven (`protobuf-maven-plugin`) :
+```bash
+grpcurl -plaintext localhost:9090 list
+grpcurl -plaintext -d '{"asset_id":"AST-001","description":"Écran qui clignote"}' \
+  localhost:9090 assetpilot.maintenance.v1.MaintenanceService/CreateMaintenanceRequest
+grpcurl -plaintext -d '{"maintenance_request_id":"<id>","scheduled_at":"2026-12-20T08:30:00Z"}' \
+  localhost:9090 assetpilot.maintenance.v1.MaintenanceService/ScheduleIntervention
+grpcurl -plaintext -d '{"intervention_id":"<id>"}' \
+  localhost:9090 assetpilot.maintenance.v1.MaintenanceService/TrackInterventionStatus
+grpcurl -plaintext -d '{"intervention_id":"<id>","status":"INTERVENTION_STATUS_IN_PROGRESS"}' \
+  localhost:9090 assetpilot.maintenance.v1.MaintenanceService/UpdateInterventionStatus
+grpcurl -plaintext -d '{"requested_by":"employee:1","asset_ids":["AST-001"]}' \
+  localhost:9090 assetpilot.maintenance.v1.MaintenanceService/ListMaintenanceRequests
+```
 
-- `protobuf:compile` → messages et énumérations dans `target/generated-sources/protobuf/java`
-- `protobuf:compile-custom` → stubs gRPC (`MaintenanceServiceGrpc`) dans `target/generated-sources/protobuf/grpc-java`
+## Événements RabbitMQ
 
-Le binaire `protoc` adapté à l'OS est téléchargé automatiquement (`os-maven-plugin`).
+Publiés sur l'exchange topic `assetpilot.events` (catalogue : [docs/events](../docs/events/README.md)) :
 
-## Build
+| Routing key | Quand |
+|---|---|
+| `maintenance.request.created` | demande créée (`requestedBy` si un employé l'a déclarée) |
+| `maintenance.intervention.scheduled` | intervention planifiée |
+| `maintenance.intervention.status-changed` | intervention passée à `IN_PROGRESS` |
+| `maintenance.intervention.completed` / `cancelled` | fin d'intervention, consommée aussi par l'Asset Service (l'équipement sort de maintenance) |
+| `maintenance.request.escalated` | demande restée sans prise en charge (US-071) |
+
+- **Outbox transactionnelle (US-075).** L'événement est écrit dans la table `outbox_event`, dans la même transaction que la donnée métier. `OutboxRelay` le publie ensuite toutes les secondes, avec confirmation du broker. Si RabbitMQ est indisponible, rien n'est perdu : la publication reprend dès son retour.
+- **Escalade (US-071).** La file `maintenance-service.escalation.wait` reçoit une copie de chaque `maintenance.request.created`, sans consommateur, avec un TTL égal à `ESCALATION_DELAY`. À l'expiration, le message arrive dans `maintenance-service.escalation.due`. Le service escalade alors la demande seulement si elle est toujours `OPEN`, qu'aucune intervention n'a été planifiée (même annulée depuis) et qu'elle n'a pas déjà été escaladée (`escalated_at`). Pour changer le délai sur un broker existant, supprimer d'abord la file d'attente : RabbitMQ refuse de redéclarer une file avec un autre TTL.
+
+## Structure
+
+| Package | Rôle |
+|---|---|
+| `grpc` | implémentation du service gRPC, conversion proto ↔ modèle (`ProtoMapper`), erreurs → statuts gRPC (`GrpcExceptionAdvice`), métriques et traces |
+| `service` | règles métier (`MaintenanceBusinessService`), lecture pour le portail (`MaintenanceQueryService`), escalade (`EscalationService`), diffusion des changements de statut au flux (`InterventionStatusPublisher`) |
+| `model` | entités JPA et énumérations métier, indépendantes de protobuf (`InterventionStatus` porte les transitions autorisées) |
+| `repository` | Spring Data JPA |
+| `events` | événements, outbox et relais RabbitMQ, topologie de l'escalade |
+| `proto.v1` | **classes générées** depuis le `.proto` (dans `target/`, ne jamais modifier) |
+
+Base de données : PostgreSQL `maintenancedb` en Docker, H2 en mémoire en local et en test. Schéma versionné par Flyway :
+
+| Migration | Contenu |
+|---|---|
+| `V1__init_schema.sql` | demandes et interventions |
+| `V2__create_outbox_event.sql` | outbox des événements |
+| `V3__request_escalation.sql` | date d'escalade |
+| `V4__request_requested_by.sql` | auteur de la demande |
+
+## Configuration
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `GRPC_PORT`, `SERVER_PORT` | `9090`, `8084` | ports |
+| `MAINTENANCE_DB_URL`, `_USERNAME`, `_PASSWORD` | H2 en mémoire | base de données |
+| `EVENTS_ENABLED` | `false` | publication RabbitMQ et escalade (`true` dans Docker Compose) |
+| `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | `localhost`, `5672`, `guest` | broker |
+| `ESCALATION_ENABLED`, `ESCALATION_DELAY` | `true`, `30m` | escalade des demandes non prises en charge |
+| `MANAGEMENT_OTLP_TRACING_ENDPOINT` | — | envoi des traces à Jaeger (Docker Compose) |
+
+## Build et tests
 
 ```bash
 mvn clean verify
 ```
 
-`JAVA_HOME` doit pointer vers un JDK 17 (ou plus récent, jusqu'à 21) ; le code est compilé avec `--release 17`.
+Le code est compilé avec `--release 17` (JDK 17 à 21). Le `.proto` est compilé à chaque build par `protobuf-maven-plugin` : messages dans `target/generated-sources/protobuf/java`, stubs gRPC dans `target/generated-sources/protobuf/grpc-java`. Le binaire `protoc` adapté à l'OS est téléchargé automatiquement.
 
-## Configuration
-
-`src/main/resources/application.yml` :
-
-| Propriété | Valeur | Description |
-|---|---|---|
-| `spring.application.name` | `maintenance-service` | Nom du service |
-| `grpc.server.port` | `9090` | Port du serveur gRPC |
+| Test | Ce qu'il vérifie |
+|---|---|
+| `MaintenanceGrpcIntegrationTest` | RPC unaires et streaming en in-process, statuts d'erreur, deadline |
+| `InterventionStatusTest` | transitions de statut autorisées et interdites |
+| `MaintenanceEventsTest` | un événement par changement, routing key et contenu |
+| `EscalationServiceTest` | escalade unique d'une demande ouverte ; pas d'escalade si planifiée, annulée puis rouverte, ou inconnue |
+| `EscalationTopologyTest` | file à TTL, dead-letter vers la file d'échéance, listener enregistré |
+| `MaintenanceQueryServiceTest` | tickets d'un employé, dernière intervention, validation des critères |
