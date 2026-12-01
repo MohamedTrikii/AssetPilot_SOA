@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 25 / 28 tâches terminées · 61,8 / 65,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 25 / 29 tâches terminées · 61,8 / 68,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 15 tâche(s) terminée(s) · 79,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -73,6 +73,7 @@
 
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
+| US-012 | Paginer et filtrer les listes d'équipements | Could have | 🟣 En revue | — |
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
@@ -224,5 +225,4 @@
 
 | ID | Tâche | Priorité | Pts |
 |---|---|---|---:|
-| US-012 | Paginer et filtrer les listes d'équipements | Could have | 3 |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | Could have | 5 |
