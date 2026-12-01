@@ -58,6 +58,8 @@ Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommate
 | `maintenance.intervention.cancelled` | maintenance-service | idem, `status` = `CANCELLED` | notification, **asset** |
 | `asset.equipment.assigned` | asset-service | `assignmentId`, `equipmentId`, `assetId`, `equipmentName`, `employeeId`, `employeeName` | notification |
 | `asset.equipment.returned` | asset-service | idem | notification |
+| `asset.warranty.renewed` | asset-service | `assetId`, `equipmentId`, `equipmentName`, `contractNumber`, `provider`, `startDate`, `endDate`, `coverageType` | notification |
+| `asset.warranty.expiring` | asset-service (tâche planifiée, US-072) | `assetId`, `equipmentId`, `equipmentName`, `warrantyId`, `contractNumber`, `provider`, `coverageType`, `endDate`, `daysLeft` | notification |
 
 ## Qui est notifié
 
@@ -69,6 +71,14 @@ Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommate
 | Intervention terminée ou annulée | ✔ | détenteur |
 | Équipement affecté | — | l'employé affecté |
 | Équipement rendu | ✔ | l'employé qui l'a rendu |
+| Garantie renouvelée | ✔ | détenteur |
+| Garantie bientôt expirée | ✔ | détenteur |
+
+### Alerte d'expiration de garantie et emails (US-072)
+
+- **Détection.** Chaque jour à 8 h (`assetpilot.warranty-alerts.cron`), l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` (fenêtre `assetpilot.warranty-alerts.days`, 30 jours par défaut). Il publie `asset.warranty.expiring` pour chaque garantie `ACTIVE` qui n'a pas encore expiré. La table `warranty_alert` garantit **une seule alerte par garantie et par date de fin** : relancer la tâche ne renvoie rien, mais une garantie renouvelée pourra être signalée à nouveau. Pour la démo : `POST /api/v1/equipments/warranty-expiring/alerts` (IT ou admin) lance la tâche tout de suite.
+- **Canaux.** Chaque destinataire choisit ses canaux : application (cloche) et/ou email, via `GET` / `PUT /api/v1/notifications/preferences` (gRPC `GetPreferences` / `UpdatePreferences`). Par défaut, tout le monde reçoit les notifications dans l'application. L'email est activé seulement pour le service IT, vers `MAIL_IT_SERVICE_ADDRESS`. Sans adresse précisée, un employé reçoit les emails sur l'adresse de sa fiche.
+- **Email.** Le Notification Service envoie la copie après le commit (pas de doublon si le message est rejoué). Un échec SMTP est journalisé mais ne bloque pas la notification. En Docker Compose, les emails partent vers **MailHog** : http://localhost:8025.
 
 Le Notification Service connaît le détenteur de chaque équipement grâce aux événements `asset.equipment.assigned` et `returned` (table `asset_holders`). Il n'interroge donc pas l'Asset Service. Les affectations du jeu de démonstration produisent ces événements au premier démarrage.
 
