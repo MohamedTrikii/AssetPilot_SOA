@@ -43,6 +43,11 @@ service MaintenanceService {
   // Chaque changement est diffusé aux clients de TrackInterventionStatus.
   rpc UpdateInterventionStatus(UpdateInterventionStatusRequest)
       returns (UpdateInterventionStatusResponse);
+
+  // Unaire : demandes déclarées par un employé ou portant sur ses équipements, les plus
+  // récentes d'abord, avec leur dernière intervention (portail employé, US-070).
+  rpc ListMaintenanceRequests(ListMaintenanceRequestsRequest)
+      returns (ListMaintenanceRequestsResponse);
 }
 
 // ============================================================
@@ -91,6 +96,8 @@ message MaintenanceRequest {
   google.protobuf.Timestamp created_at = 4;
   // Statut courant de la demande.
   MaintenanceRequestStatus status = 5;
+  // Auteur de la demande ("employee:<id>"), vide si inconnu (US-070).
+  string requested_by = 6;
 }
 
 // Intervention de maintenance planifiée pour une demande.
@@ -116,6 +123,8 @@ message CreateMaintenanceRequestRequest {
   string asset_id = 1;
   // Description du problème.
   string description = 2;
+  // Facultatif : auteur de la demande ("employee:<id>"), pour le portail employé (US-070).
+  string requested_by = 3;
 }
 
 message CreateMaintenanceRequestResponse {
@@ -171,4 +180,23 @@ message UpdateInterventionStatusRequest {
 message UpdateInterventionStatusResponse {
   // Intervention après mise à jour.
   Intervention intervention = 1;
+}
+
+message ListMaintenanceRequestsRequest {
+  // Demandes déclarées par cet auteur ("employee:<id>")...
+  string requested_by = 1;
+  // ... ou portant sur l'un de ces équipements. Au moins l'un des deux critères est obligatoire.
+  repeated string asset_ids = 2;
+  // Nombre maximum de résultats (1 à 100, 50 par défaut).
+  int32 limit = 3;
+}
+
+// Demande avec sa dernière intervention (absente si aucune n'a encore été planifiée).
+message MaintenanceRequestSummary {
+  MaintenanceRequest maintenance_request = 1;
+  Intervention latest_intervention = 2;
+}
+
+message ListMaintenanceRequestsResponse {
+  repeated MaintenanceRequestSummary maintenance_requests = 1;
 }
