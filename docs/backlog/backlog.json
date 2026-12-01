@@ -2688,7 +2688,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2704,7 +2704,8 @@
         "Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files",
         "Identifiant de corrélation transmis dans les en-têtes des messages",
         "Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage"
-      ]
+      ],
+      "branch": "feature/rabbitmq-monitoring"
     },
     {
       "id": "US-074",
