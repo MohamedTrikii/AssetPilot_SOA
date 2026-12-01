@@ -314,7 +314,7 @@ Base URL : `http://localhost:8083/api/v1` — JSON. Le CORS est configuré sur l
 
 | Méthode | Endpoint | Description |
 |---|---|---|
-| GET / POST | `/equipments` (`?status=&type=`) | Liste / création |
+| GET / POST | `/equipments` (`?status=&type=&q=&page=&size=&sort=`) | Liste filtrée, recherche, tri et pagination (total dans `X-Total-Count`) / création |
 | GET / PUT / DELETE | `/equipments/{id}` | Détail / mise à jour / suppression |
 | GET / POST | `/employees` | Liste / création |
 | GET / PUT / DELETE | `/employees/{id}` | Détail / mise à jour / suppression |
