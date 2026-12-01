@@ -48,6 +48,8 @@ export interface ApiResponse<T> {
   data: T
   /** En-tête ETag, s'il est présent (équipements) */
   etag: string | null
+  /** Tous les en-têtes de la réponse (par exemple X-Total-Count pour une liste paginée) */
+  headers: Headers
 }
 
 /** Fournit le jeton d'accès courant (null si la sécurité est désactivée ou l'utilisateur déconnecté). */
@@ -128,9 +130,10 @@ export async function requestWithMeta<T>(path: string, options: RequestOptions =
   if (!response.ok) throw new ApiError(await readProblem(response))
 
   const etag = response.headers.get('ETag')
-  if (response.status === 204) return { data: undefined as T, etag }
+  const responseHeaders = response.headers
+  if (response.status === 204) return { data: undefined as T, etag, headers: responseHeaders }
   const text = await response.text()
-  return { data: (text ? JSON.parse(text) : undefined) as T, etag }
+  return { data: (text ? JSON.parse(text) : undefined) as T, etag, headers: responseHeaders }
 }
 
 /** Appel à l'API qui renvoie seulement le corps. */

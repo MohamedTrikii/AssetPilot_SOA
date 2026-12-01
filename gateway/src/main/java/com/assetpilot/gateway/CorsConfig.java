@@ -27,8 +27,9 @@ public class CorsConfig {
                 .map(String::trim).filter(s -> !s.isEmpty()).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        // ETag lisible par le front-end : il le renvoie dans If-Match sur PUT / DELETE d'un équipement
-        config.setExposedHeaders(List.of("Location", "ETag", TraceIdResponseFilter.HEADER));
+        // ETag lisible par le front-end : il le renvoie dans If-Match sur PUT / DELETE d'un équipement.
+        // X-Total-Count / X-Total-Pages : pagination de la liste des équipements (US-012).
+        config.setExposedHeaders(List.of("Location", "ETag", TraceIdResponseFilter.HEADER, "X-Total-Count", "X-Total-Pages"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
