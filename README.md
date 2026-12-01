@@ -7,6 +7,17 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
 **Encadrante :** Dr. Ing. Ghada Feki
 **Classe :** 3 GLID G1 — 2026/2027
 
+## Sujet
+
+Une entreprise doit suivre son parc informatique : quels équipements elle possède, à qui ils sont affectés, s'ils sont encore sous garantie, et comment les pannes sont prises en charge. AssetPilot répond à ce besoin avec une architecture orientée services, où chaque protocole est utilisé là où il a du sens :
+
+- **REST / OpenAPI** pour l'API métier consommée par le front-end (équipements, employés, affectations) ;
+- **SOAP / XSD / WSDL** pour le système de garanties d'un partenaire externe, au contrat strict et versionné ;
+- **gRPC / Protocol Buffers** pour les échanges internes rapides entre services, dont le suivi des interventions en streaming ;
+- **RabbitMQ** pour les événements métier asynchrones (notifications, fin de maintenance), sans couplage entre services.
+
+Un employé déclare une panne sur son équipement. Le service IT la voit arriver, planifie l'intervention et suit son avancement en temps réel. Tout le monde est prévenu à chaque étape.
+
 ## Équipe
 
 | Membre | Service | Technologie |
@@ -19,45 +30,131 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
 ## Architecture
 
 ```
-                 Front-end / Postman / Swagger UI
-                              │  HTTP (CORS)
-                              ▼
-                ┌───────────────────────────┐
+          Front-end React :5173  /  Postman  /  Swagger UI            Keycloak :8180
+                              │  HTTP + JWT (CORS)                      (OIDC, rôles)
+                              ▼                                              │
+                ┌───────────────────────────┐   validation du jeton  ◀───────┘
                 │  API Gateway  :8083       │  /api/v1/**, /swagger-ui/**, /v3/api-docs/** → Asset
                 │  Spring Cloud Gateway MVC │  /ws/**                                     → Warranty
-                └─────────────┬─────────────┘
+                └─────────────┬─────────────┘  circuit breaker, Problem Details, journal des requêtes
                               ▼
                 ┌───────────────────────────┐   SOAP (CheckWarranty,      ┌──────────────────────┐
-                │  Asset Service  :8081     │──── GetWarrantyDetails) ───▶│ Warranty Service     │
+                │  Asset Service  :8081     │──── ListExpiring…) ────────▶│ Warranty Service     │
                 │  REST /api/v1 + OpenAPI   │                             │ :8082  SOAP/XSD/WSDL │
                 │  PostgreSQL assetdb       │   gRPC (unaire + stream)    └──────────────────────┘
                 │                           │────────────────────────────▶┌──────────────────────┐
-                └─────────────┬─────────────┘                             │ Maintenance Service  │
-                              │                                           │ :9090 gRPC  :8084 HC │
-                              │ asset.*                                   └──────────┬───────────┘
-                              ▼                                                      │ maintenance.*
-                ┌───────────────────────────────────────────────────────────────────┴──┐
-                │  RabbitMQ :5672 — exchange topic « assetpilot.events »                │
-                └──────────────┬────────────────────────────────────┬──────────────────┘
-                               │ maintenance.#, asset.#             │ intervention completed / cancelled
-                               ▼                                    ▼
-                ┌───────────────────────────┐              (retour vers l'Asset Service)
-                │  Notification Service     │
-                │  :9092 gRPC  :8085 HC     │  notifications des employés et du service IT
+                │                           │                             │ Maintenance Service  │
+                │                           │   gRPC (notifications,      │ :9090 gRPC  :8084 HC │
+                │                           │──── messages, préférences)  └──────────┬───────────┘
+                └─────────────┬─────────────┘            │                           │ maintenance.*
+                              │ asset.*                   ▼                           │
+                              ▼                 ┌───────────────────────────┐         │
+                ┌─────────────────────────────────────────────────────────────────────┴──┐
+                │  RabbitMQ :5672 — exchange topic « assetpilot.events » (outbox, DLQ)    │
+                └──────────────┬──────────────────────────────────────┬─────────────────┘
+                               │ maintenance.#, asset.#               │ fin d'intervention → Asset
+                               ▼                                      │ demande créée → escalade (TTL)
+                ┌───────────────────────────┐   SMTP   ┌─────────────────────┐
+                │  Notification Service     │─────────▶│ MailHog :8025       │
+                │  :9092 gRPC  :8085 HC     │          └─────────────────────┘
                 └───────────────────────────┘
+
+  Observabilité : Prometheus :9091 → Grafana :3001 (métriques de tous les services et de RabbitMQ),
+                  Jaeger :16686 (traces distribuées, y compris à travers RabbitMQ)
 ```
 
-- **Asset Service** : équipements, employés, affectations ; orchestre les appels vers Warranty et Maintenance.
-- **Maintenance Service** : demandes de maintenance, planification et suivi des interventions (streaming).
-- **Warranty Service** : vérification et consultation des garanties (système partenaire simulé).
-- **Notification Service** : notifications des employés et du service IT, créées à partir des événements RabbitMQ et exposées en gRPC (consultation et flux temps réel) — voir [notification-service](notification-service/README.md).
-- **API Gateway** : point d'entrée unique, routage, CORS.
+Chaque service possède sa propre base de données : PostgreSQL 16 en Docker, H2 en mémoire en local et en test. Leur schéma est versionné par Flyway. Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
 
-Les services publient leurs événements métier sur **RabbitMQ** (affectations, demandes et interventions de maintenance). Contrat, topologie et démonstration : [docs/events/README.md](docs/events/README.md).
+| Service | Rôle | Documentation |
+|---|---|---|
+| **API Gateway** | point d'entrée unique : routage, CORS, authentification Keycloak et rôles, circuit breaker et repli, erreurs homogènes | [gateway/README.md](gateway/README.md) |
+| **Asset Service** | équipements, employés, affectations, portail employé ; orchestre les appels vers Warranty, Maintenance et Notification | [asset-service/README.md](asset-service/README.md) |
+| **Warranty Service** | garanties (système partenaire simulé) : vérification, contrat, enregistrement, renouvellement, garanties qui expirent | [warranty-service/README.md](warranty-service/README.md) |
+| **Maintenance Service** | demandes de maintenance, planification et suivi des interventions (streaming), escalade | [maintenance-service/README.md](maintenance-service/README.md) |
+| **Notification Service** | notifications des employés et du service IT à partir des événements, messagerie des interventions, emails, préférences | [notification-service/README.md](notification-service/README.md) |
+| **Front-end** | application React pour les employés et le service IT | [frontend/README.md](frontend/README.md) |
 
-Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
+### Contrats
 
-Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Contrats : [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd), OpenAPI généré (`/v3/api-docs`). L'Asset Service embarque une copie de ces deux contrats pour générer ses clients (à resynchroniser en cas de modification).
+| Style | Contrat | Consulté par |
+|---|---|---|
+| REST | OpenAPI 3 généré par springdoc, export versionné : [`docs/openapi/openapi.yaml`](docs/openapi/openapi.yaml) / [`.json`](docs/openapi/openapi.json) ([régénérer](docs/openapi/README.md)) ; servi sur http://localhost:8083/v3/api-docs | front-end, Postman |
+| SOAP | XSD *contract-first* : [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd) ; WSDL publié sur http://localhost:8083/ws/warranties.wsdl | Asset Service |
+| gRPC | [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`notification.proto`](notification-service/src/main/proto/assetpilot/notification/v1/notification.proto) (package `v1`) | Asset Service |
+| Événements | enveloppe JSON, routing keys et topologie : [docs/events/README.md](docs/events/README.md) | Notification, Asset, Maintenance |
+
+L'Asset Service embarque une copie de `warranty.xsd`, `maintenance.proto` et `notification.proto` pour générer ses clients. Toute modification d'un contrat doit être reportée dans `asset-service/src/main/resources/contracts` ou `asset-service/src/main/proto`.
+
+## Prérequis
+
+| Outil | Version | Pour |
+|---|---|---|
+| Docker Desktop (ou Docker Engine + Compose v2) | récent, ~6 Go de mémoire libre | lancement complet (recommandé) |
+| JDK | 17 à 21 | build et tests des services, mode local |
+| Maven | 3.9+ | build des services |
+| Node.js et npm | 20+ | front-end, Newman |
+| grpcurl | facultatif | appels gRPC en ligne de commande |
+
+Ports utilisés : 3001, 4318, 5173, 5433-5436, 5672, 8025, 8081-8085, 8180, 9090-9092, 15672, 16686. Le script de lancement vérifie qu'ils sont libres.
+
+## Lancement
+
+### Scripts de lancement (le plus simple)
+
+| Système | Démarrer | Arrêter |
+|---|---|---|
+| Windows | double-clic sur `start.bat` (menu Docker / local) | `stop.bat` (`stop.bat reset` efface aussi les données Docker) |
+| Windows (ligne de commande) | `start.bat docker` ou `start.bat local` | `stop.bat` |
+| Linux / macOS / Git Bash | `./scripts/start.sh docker` ou `./scripts/start.sh local` | `./scripts/start.sh stop` |
+
+Le script vérifie les prérequis et les ports, démarre le backend dans le bon ordre en attendant les healthchecks, lance le frontend Vite, puis ouvre l'application sur http://localhost:5173. Node.js, npm et les dépendances du frontend (`cd frontend && npm ci`) sont nécessaires dans les deux modes. En mode Docker, le backend et les bases démarrent avec Docker Compose ; le frontend tourne localement. En mode local sous Windows, chaque service s'ouvre dans sa propre fenêtre où l'on voit ses logs.
+
+### Option 1 — Docker Compose (recommandé)
+
+```bash
+cp .env.example .env      # facultatif : identifiants, SECURITY_ENABLED, ESCALATION_DELAY…
+docker compose up --build -d
+cd frontend && npm ci && npm run dev
+```
+
+L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL et RabbitMQ → Warranty + Maintenance + Notification → Asset → Gateway). Les données sont conservées dans des volumes Docker (`docker compose down -v` pour repartir de zéro). Les identifiants et options se changent dans `.env` (modèle : [`.env.example`](.env.example)).
+
+### Option 2 — En local avec Maven (Java 17+ et Node.js)
+
+```bash
+cd warranty-service     && mvn spring-boot:run
+cd maintenance-service  && mvn spring-boot:run
+cd notification-service && mvn spring-boot:run
+cd asset-service        && mvn spring-boot:run
+cd gateway              && mvn spring-boot:run
+cd frontend             && npm ci && npm run dev
+```
+
+Sans Docker, il n'y a pas de RabbitMQ : les événements sont désactivés et aucune notification n'est créée. Pour les activer, lancer un broker (`docker compose up -d rabbitmq`) et démarrer les services avec `EVENTS_ENABLED=true`.
+
+## Ports et URLs
+
+| Composant | URL |
+|---|---|
+| **Front-end** | http://localhost:5173 |
+| **API Gateway** | http://localhost:8083 |
+| Swagger UI (via Gateway) | http://localhost:8083/swagger-ui.html |
+| OpenAPI JSON | http://localhost:8083/v3/api-docs |
+| WSDL (via Gateway) | http://localhost:8083/ws/warranties.wsdl |
+| Asset Service direct | http://localhost:8081 (Swagger : `/swagger-ui.html` ; console H2 `/h2-console` en mode local uniquement) |
+| Warranty Service direct | http://localhost:8082/ws |
+| Maintenance Service gRPC | localhost:9090 (réflexion activée) |
+| Notification Service gRPC | localhost:9092 (réflexion activée) |
+| RabbitMQ (Docker) | localhost:5672 (AMQP), http://localhost:15672 (console, `guest` / `guest`) |
+| Keycloak (Docker) | http://localhost:8180 (console `admin` / `admin`, realm `assetpilot`) |
+| MailHog (Docker) | http://localhost:8025 (emails envoyés par le Notification Service) |
+| Jaeger (Docker) | http://localhost:16686 (traces distribuées) |
+| Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
+| Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
+| Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084, 8085 |
+| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
+
+## Fonctionnalités et démonstrations
 
 ### Flux principal : déclarer une panne
 
@@ -67,8 +164,34 @@ Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en 
 2. **Asset → Maintenance (gRPC `CreateMaintenanceRequest`)**, puis `ScheduleIntervention` si `scheduledAt` est fourni. Deadline de 3 s par appel.
 3. L'équipement passe à `IN_MAINTENANCE` ; il redevient `ASSIGNED`/`AVAILABLE` quand l'intervention est `COMPLETED` ou `CANCELLED`. Cette fin de maintenance arrive aussi par l'événement RabbitMQ `maintenance.intervention.completed` / `cancelled` : elle est donc prise en compte même si l'intervention est clôturée directement sur le Maintenance Service.
 4. Chaque étape publie un événement : le service IT et l'employé qui détient l'équipement sont notifiés (Notification Service).
-5. Dans le front-end, la cloche affiche les notifications de l'utilisateur connecté, en temps réel. L'Asset Service les relaie depuis le Notification Service : `GET /api/v1/notifications`, `GET /api/v1/notifications/unread-count`, `PATCH /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all`, et le flux SSE `GET /api/v1/notifications/stream`. La boîte est déduite du compte : service IT pour `IT_AGENT` / `ADMIN`, `employee:<id>` pour un employé. Sans sécurité, c'est celle du service IT.
-6. Sur la page d'une intervention, l'employé qui détient l'équipement et le service IT échangent des messages (US-069) : `GET` et `POST /api/v1/interventions/{id}/messages`. L'Asset Service vérifie que l'appelant est le service IT ou le détenteur de l'équipement, puis relaie vers le Notification Service (RPC `SendMessage` / `ListMessages`). Chaque message notifie l'autre partie dans sa cloche, en temps réel.
+5. Dans le front-end, la cloche affiche les notifications de l'utilisateur connecté, en temps réel (gRPC streaming relayé en Server-Sent Events). La boîte est déduite du compte : service IT pour `IT_AGENT` / `ADMIN`, `employee:<id>` pour un employé. Sans sécurité, c'est celle du service IT.
+6. Sur la page d'une intervention, l'employé qui détient l'équipement et le service IT échangent des messages (US-069). L'Asset Service vérifie que l'appelant est le service IT ou le détenteur de l'équipement, puis relaie vers le Notification Service. Chaque message notifie l'autre partie.
+
+### Portail employé (US-070)
+
+Un employé connecté voit deux pages dans le menu :
+- **Mes équipements** (`GET /api/v1/me/equipments`) : ses affectations en cours, avec un bouton « Déclarer une panne ». Un employé ne peut déclarer une panne que sur un équipement qui lui est affecté (403 sinon). La demande garde son auteur (`requested_by`) et le service IT est notifié.
+- **Mes tickets** (`GET /api/v1/me/tickets`) : ses demandes et celles qui portent sur ses équipements, avec le statut de la demande, la dernière intervention et l'accès au fil de messages. L'Asset Service les obtient du Maintenance Service par la RPC gRPC `ListMaintenanceRequests`.
+
+L'employé vient du jeton Keycloak (en-tête `X-Employee-Id` posé par la Gateway). Sans sécurité, la page propose de choisir l'employé et l'API prend `?employeeId=`.
+
+### Alertes d'expiration de garantie, emails et préférences (US-072)
+
+Chaque jour à 8 h, l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` et publie `asset.warranty.expiring` pour chaque garantie active qui expire sous 30 jours. Chaque garantie n'est signalée qu'une fois par date de fin. Le service IT et le détenteur de l'équipement sont notifiés. Le service IT reçoit aussi un email, visible dans MailHog : http://localhost:8025.
+
+Chacun choisit ses canaux (application, email) depuis la cloche, bouton ⚙ « Préférences de notification » (API : `GET` / `PUT /api/v1/notifications/preferences`). Détails : [docs/events](docs/events/README.md#alerte-dexpiration-de-garantie-et-emails-us-072).
+
+```bash
+# Lancer la tâche tout de suite (au lieu d'attendre 8 h), puis ouvrir MailHog
+curl -X POST http://localhost:8081/api/v1/equipments/warranty-expiring/alerts
+# Un employé reçoit aussi les emails, sur l'adresse de sa fiche
+curl -X PUT "http://localhost:8081/api/v1/notifications/preferences?recipient=employee:1" \
+  -H "Content-Type: application/json" -d '{"inApp":true,"email":true}'
+```
+
+### Escalade des demandes non prises en charge (US-071)
+
+Une demande de maintenance encore `OPEN` après `ESCALATION_DELAY` (30 min par défaut), sans aucune intervention planifiée, est escaladée au service IT et à l'administrateur : notification « Demande non prise en charge » et email. Le délai repose sur un message différé RabbitMQ (file à TTL + dead-letter exchange), sans tâche planifiée. Une demande n'est escaladée qu'une fois. Pour la démo, mettre `ESCALATION_DELAY=1m` dans `.env`, déclarer une panne puis attendre une minute. Détails : [docs/events](docs/events/README.md#escalade-des-demandes-non-prises-en-charge-us-071).
 
 ### Résilience (Resilience4j)
 
@@ -84,11 +207,10 @@ Les appels de l'Asset Service vers les deux autres services sont protégés en c
 - Seules les pannes techniques (service injoignable → 503, délai dépassé → 504) sont rejouées et comptées par le circuit breaker. Un SOAP Fault `WARRANTY_NOT_FOUND` ou un statut gRPC `NOT_FOUND` prouve que le service distant répond : il n'est ni rejoué ni compté ([`TransientRemoteFailure`](asset-service/src/main/java/com/assetpilot/asset_service/resilience/TransientRemoteFailure.java)).
 - La création d'une demande et le changement de statut ne sont pas rejoués : si seule la réponse est perdue, un deuxième appel les appliquerait deux fois.
 - Circuit ouvert : le service distant n'est plus appelé. Les appels directs répondent `503` avec `remoteCode: CIRCUIT_OPEN`.
+- La Gateway a aussi son propre circuit breaker vers l'Asset Service et le Warranty Service, avec un repli 503 au format Problem Details ([`gateway/src/main/resources/application.yaml`](gateway/src/main/resources/application.yaml)).
 - Supervision : `/actuator/circuitbreakers`, `/actuator/circuitbreakerevents`, `/actuator/retries`, `/actuator/health` (le circuit est visible, mais son ouverture ne rend pas le service `DOWN`). Les transitions d'état et les nouvelles tentatives sont journalisées sur la sortie standard.
 
-**Démonstration d'une panne simulée** (après `docker compose up --build`) :
-
-Un script automatisé est fourni pour rejouer l'ensemble du scénario de panne et de rétablissement :
+**Démonstration d'une panne du Warranty Service** (après `docker compose up --build`) :
 - Linux / macOS / Git Bash : `./scripts/demo-resilience.sh`
 - Windows PowerShell : `.\scripts\demo-resilience.ps1`
 
@@ -112,49 +234,27 @@ docker compose start warranty-service                      # rétablissement
 curl -s localhost:8083/api/v1/equipments/1/warranty
 ```
 
-### Supervision (Prometheus et Grafana)
-
-Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prometheus les collecte toutes les 5 s ([`monitoring/prometheus/prometheus.yml`](monitoring/prometheus/prometheus.yml)). Grafana démarre avec sa source de données et le tableau de bord **AssetPilot — Vue d'ensemble des services** déjà provisionnés ([`monitoring/grafana`](monitoring/grafana)).
-
-| Panneau | Ce qu'il montre |
-|---|---|
-| État des services | `UP` / `DOWN` de chacun des 4 services (dernière collecte) |
-| Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
-| Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
-| Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
-| RabbitMQ — messages en attente par file | messages prêts et non acquittés de chaque file (`notification-service.events`, sa DLQ…), collectés par file sur `/metrics/per-object` |
-| RabbitMQ — débit et consommateurs | messages publiés et livrés par seconde, nombre de consommateurs de chaque file |
-
-**Démonstration de la résilience des notifications (US-073).** Le script arrête le Notification Service, déclare des pannes (elles réussissent quand même), montre les événements qui s'accumulent dans `notification-service.events`, redémarre le service puis vérifie que la file se vide et que les notifications du service IT sont bien arrivées. Aucun message n'est perdu : la file est durable et les services publient via l'outbox. Le contexte de trace (`traceparent`) voyage dans les en-têtes des messages, ce qui relie chaque notification à la requête d'origine dans Jaeger.
+**Démonstration d'une panne du Notification Service (US-073).** Le script arrête le Notification Service, déclare des pannes (elles réussissent quand même), montre les événements qui s'accumulent dans `notification-service.events`, redémarre le service puis vérifie que la file se vide et que les notifications du service IT sont bien arrivées. Aucun message n'est perdu : la file est durable et les services publient via l'outbox.
 
 - Linux / macOS / Git Bash : `./scripts/demo-notifications.sh` (`COUNT=5` pour déclarer 5 pannes)
 - Windows PowerShell : `.\scripts\demo-notifications.ps1 -Count 5`
 
-### Alertes d'expiration de garantie et emails (US-072)
+### Supervision et traçage
 
-Chaque jour à 8 h, l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` et publie `asset.warranty.expiring` pour chaque garantie active qui expire sous 30 jours. Chaque garantie n'est signalée qu'une fois par date de fin. Le service IT et le détenteur de l'équipement sont notifiés. Le service IT reçoit aussi un email, visible dans MailHog : http://localhost:8025. Chacun choisit ses canaux (application, email) depuis la cloche, bouton ⚙ « Préférences de notification » (API : `GET` / `PUT /api/v1/notifications/preferences`). Détails : [docs/events](docs/events/README.md#alerte-dexpiration-de-garantie-et-emails-us-072).
+Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prometheus les collecte toutes les 5 s ([`monitoring/prometheus/prometheus.yml`](monitoring/prometheus/prometheus.yml)), ainsi que celles de RabbitMQ. Grafana démarre avec sa source de données et le tableau de bord **AssetPilot — Vue d'ensemble des services** déjà provisionnés ([`monitoring/grafana`](monitoring/grafana)).
 
-```bash
-# Lancer la tâche tout de suite (au lieu d'attendre 8 h), puis ouvrir MailHog
-curl -X POST http://localhost:8081/api/v1/equipments/warranty-expiring/alerts
-# Un employé reçoit aussi les emails, sur l'adresse de sa fiche
-curl -X PUT "http://localhost:8081/api/v1/notifications/preferences?recipient=employee:1" \
-  -H "Content-Type: application/json" -d '{"inApp":true,"email":true}'
-```
+| Panneau | Ce qu'il montre |
+|---|---|
+| État des services | `UP` / `DOWN` de chacun des 5 services (dernière collecte) |
+| Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
+| Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
+| Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
+| RabbitMQ — messages en attente par file | messages prêts et non acquittés de chaque file (`notification-service.events`, DLQ, files d'escalade…) |
+| RabbitMQ — débit et consommateurs | messages publiés et livrés par seconde, nombre de consommateurs de chaque file |
 
-### Escalade des demandes non prises en charge (US-071)
+Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Pendant la démonstration de panne, ouvrir http://localhost:3001 : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
-Une demande de maintenance encore `OPEN` après `ESCALATION_DELAY` (30 min par défaut), sans aucune intervention planifiée, est escaladée au service IT et à l'administrateur : notification « Demande non prise en charge » et email. Le délai repose sur un message différé RabbitMQ (file à TTL + dead-letter exchange), sans tâche planifiée. Une demande n'est escaladée qu'une fois. Pour la démo, mettre `ESCALATION_DELAY=1m` dans `.env`, déclarer une panne puis attendre une minute. Détails : [docs/events](docs/events/README.md#escalade-des-demandes-non-prises-en-charge-us-071).
-
-### Portail employé (US-070)
-
-Un employé connecté voit deux pages dans le menu :
-- **Mes équipements** (`GET /api/v1/me/equipments`) : ses affectations en cours, avec un bouton « Déclarer une panne ». Un employé ne peut déclarer une panne que sur un équipement qui lui est affecté (403 sinon). La demande garde son auteur (`requested_by`) et le service IT est notifié.
-- **Mes tickets** (`GET /api/v1/me/tickets`) : ses demandes et celles qui portent sur ses équipements, avec le statut de la demande, la dernière intervention et l'accès au fil de messages. L'Asset Service les obtient du Maintenance Service par la RPC gRPC `ListMaintenanceRequests`.
-
-L'employé vient du jeton Keycloak (en-tête `X-Employee-Id` posé par la Gateway). Sans sécurité, la page propose de choisir l'employé et l'API prend `?employeeId=`.
-
-Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
+**Traçage distribué (US-043).** Chaque requête reçoit un identifiant de trace, renvoyé dans les erreurs. Les spans des appels REST, SOAP, gRPC et RabbitMQ sont envoyés à Jaeger (http://localhost:16686). Le contexte (`traceparent`) voyage aussi dans les en-têtes des messages, ce qui relie chaque notification à la requête d'origine.
 
 ### Authentification (Keycloak)
 
@@ -175,14 +275,14 @@ Droits appliqués par la Gateway (seul point d'entrée) :
 | Requête | Accès |
 |---|---|
 | `/actuator/health`, `/actuator/prometheus`, documentation OpenAPI, `/auth/config` | public |
-| `GET /api/v1/**`, déclarer une panne (`POST /api/v1/equipments/{id}/maintenance-requests`) | tout compte connecté |
+| `GET /api/v1/**`, déclarer une panne, notifications et préférences, messages d'une intervention | tout compte connecté (l'Asset Service vérifie ensuite le destinataire ou le détenteur) |
 | autres écritures `/api/v1/**`, SOAP `/ws/**` | `IT_AGENT`, `ADMIN` |
 | `DELETE /api/v1/**`, autres endpoints Actuator | `ADMIN` |
 
 - Sans jeton (ou jeton expiré, mal signé, d'un autre émetteur ou d'un autre client) : `401` ; rôle insuffisant : `403`. Les deux sont au format Problem Details.
 - La Gateway transmet l'identité aux services dans `X-User-Id`, `X-User-Name`, `X-User-Roles` et `X-Employee-Id`. Ces en-têtes sont toujours **retirés de la requête du client**, sécurité activée ou non : un client ne peut pas se faire passer pour un autre.
 - Flux SSE : l'`EventSource` du navigateur ne peut pas envoyer d'en-tête, le jeton y passe donc en paramètre `access_token`. La Gateway ne l'accepte que sur les URL `…-stream`.
-- Menu du front-end : un employé ne voit ni la liste des employés ni les affectations.
+- Menu du front-end : un employé ne voit ni la liste des employés ni les affectations, mais voit son portail ; un compte IT sans fiche employé ne voit pas le portail.
 
 Obtenir un jeton en ligne de commande (tests, Postman) :
 
@@ -193,96 +293,32 @@ curl -s -d grant_type=password -d client_id=assetpilot-frontend \
 # puis : curl -H "Authorization: Bearer <access_token>" http://localhost:8083/api/v1/equipments
 ```
 
-## Lancement
+## Tester à la main
 
-### Tests API automatisés (Newman)
-
-Pour exécuter les collections Postman automatiquement en intégration continue ou en local :
-
-- **Linux / macOS / Git Bash** :
-  ```bash
-  ./scripts/run-api-tests.sh
-  ./scripts/run-api-tests.sh --base-url http://localhost:8083 --export
-  ```
-- **Windows PowerShell** :
-  ```powershell
-  .\scripts\run-api-tests.ps1
-  .\scripts\run-api-tests.ps1 -BaseUrl http://localhost:8083 -Export
-  ```
-
-L'option `--export` / `-Export` génère un rapport JUnit XML dans `target/newman/results.xml`.
-
-### Scripts de lancement (le plus simple)
-
-| Système | Démarrer | Arrêter |
-|---|---|---|
-| Windows | double-clic sur `start.bat` (menu Docker / local) | `stop.bat` (`stop.bat reset` efface aussi les données Docker) |
-| Windows (ligne de commande) | `start.bat docker` ou `start.bat local` | `stop.bat` |
-| Linux / macOS / Git Bash | `./scripts/start.sh docker` ou `./scripts/start.sh local` | `./scripts/start.sh stop` |
-
-Le script vérifie les prérequis et les ports, démarre le backend dans le bon ordre en attendant les healthchecks, lance le frontend Vite, puis ouvre l'application sur http://localhost:5173. Node.js, npm et les dépendances du frontend (`cd frontend && npm ci`) sont nécessaires dans les deux modes. En mode Docker, le backend et les bases démarrent avec Docker Compose ; le frontend tourne localement. En mode local sous Windows, chaque service s'ouvre dans sa propre fenêtre où l'on voit ses logs.
-
-### Option 1 — Docker Compose (recommandé)
-
-```bash
-docker compose up --build
-```
-
-L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL et RabbitMQ → Warranty + Maintenance + Notification → Asset → Gateway). Les données sont conservées dans les volumes `asset-db-data`, `warranty-db-data`, `maintenance-db-data`, `notification-db-data` et `rabbitmq-data` (`docker compose down -v` pour repartir de zéro). Les identifiants des bases se changent dans un fichier `.env` (modèle : [`.env.example`](.env.example)).
-
-### Option 2 — En local avec Maven (Java 17+ et Node.js)
-
-```bash
-cd warranty-service    && mvn spring-boot:run
-cd maintenance-service  && mvn spring-boot:run
-cd notification-service && mvn spring-boot:run
-cd asset-service        && mvn spring-boot:run
-cd gateway              && mvn spring-boot:run
-```
-
-Sans Docker, il n'y a pas de RabbitMQ : les événements sont désactivés et aucune notification n'est créée. Pour les activer, lancer un broker (`docker compose up -d rabbitmq`) et démarrer les services avec `EVENTS_ENABLED=true`.
-
-Le frontend peut être lancé séparément avec `cd frontend && npm ci && npm run dev` ; l'application est disponible sur http://localhost:5173.
-
-### Tests
-
-```bash
-mvn verify   # dans chaque dossier de service
-```
-
-| Service | Tests |
-|---|---|
-| asset-service | REST (CRUD, validation, règles métier, OpenAPI) + flux inter-services (mock SOAP, serveur gRPC in-process) + résilience (retry, ouverture du circuit, repli) + événements d'affectation et fin de maintenance reçue |
-| maintenance-service | gRPC unaire, streaming, statuts d'erreur, deadline + événements publiés |
-| notification-service | règles de notification, idempotence, gRPC unaire et streaming, bout en bout avec un vrai RabbitMQ (Testcontainers, ignoré sans Docker) |
-| warranty-service | Endpoint SOAP, validation XSD, SOAP Fault |
-| gateway | Chargement du contexte |
-
-## Ports et URLs
-
-| Composant | URL |
-|---|---|
-| **API Gateway (front-end)** | http://localhost:8083 |
-| Swagger UI (via Gateway) | http://localhost:8083/swagger-ui.html |
-| OpenAPI JSON | http://localhost:8083/v3/api-docs |
-| WSDL (via Gateway) | http://localhost:8083/ws/warranties.wsdl |
-| Asset Service direct | http://localhost:8081 (Swagger : `/swagger-ui.html` ; console H2 `/h2-console` en mode local uniquement) |
-| Warranty Service direct | http://localhost:8082/ws |
-| Maintenance Service gRPC | localhost:9090 (réflexion activée) |
-| Notification Service gRPC | localhost:9092 (réflexion activée) |
-| RabbitMQ (Docker) | localhost:5672 (AMQP), http://localhost:15672 (console, `guest` / `guest`) |
-| Keycloak (Docker) | http://localhost:8180 (console `admin` / `admin`, realm `assetpilot`) |
-| Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084, 8085 |
-| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
-| Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
-| Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
-| MailHog (Docker) | http://localhost:8025 (emails envoyés par le Notification Service) |
-
-## Tester
-
+- **Front-end** : http://localhost:5173.
 - **Swagger UI** : http://localhost:8083/swagger-ui.html (choisir le serveur « Via l'API Gateway »).
 - **Postman** : importer [`postman/AssetPilot.postman_collection.json`](postman/AssetPilot.postman_collection.json). Les dossiers s'exécutent dans l'ordre avec le Runner ; les IDs créés sont chaînés automatiquement.
-- **gRPC direct** (grpcurl ou Postman > New > gRPC, réflexion serveur) :
+- **Newman** (la même collection, en ligne de commande) : `./scripts/run-api-tests.sh` ou `.\scripts\run-api-tests.ps1`. L'option `--export` / `-Export` produit un rapport JUnit XML dans `target/newman/results.xml`.
+- **REST** avec curl :
+
+```bash
+curl -s localhost:8083/api/v1/equipments
+curl -s -X POST localhost:8083/api/v1/equipments/1/maintenance-requests \
+  -H 'Content-Type: application/json' -d '{"description":"Écran qui clignote","scheduledAt":"2026-12-20T08:30:00Z"}'
+curl -s "localhost:8083/api/v1/equipments/warranty-expiring?days=60"
+```
+
+- **SOAP** avec curl (via la Gateway) :
+
+```bash
+curl -s -X POST localhost:8083/ws -H 'Content-Type: text/xml' -d '
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:v1="http://assetpilot.com/warranty/v1">
+  <soapenv:Body><v1:CheckWarrantyRequest><v1:assetId>AST-001</v1:assetId></v1:CheckWarrantyRequest></soapenv:Body>
+</soapenv:Envelope>'
+# AST-005 n'a pas de garantie : SOAP Fault WARRANTY_NOT_FOUND
+```
+
+- **gRPC** (grpcurl ou Postman > New > gRPC, réflexion serveur) :
 
 ```bash
 grpcurl -plaintext localhost:9090 list
@@ -308,25 +344,53 @@ grpcurl -plaintext -d '{"recipient":"employee:1"}' \
 | 4 | AST-004 | VOIDED |
 | 5 | AST-005 | aucune → SOAP Fault `WARRANTY_NOT_FOUND` |
 
+## Tests automatisés
+
+```bash
+mvn verify                 # dans chaque dossier de service (JDK 17 à 21)
+cd frontend && npm test    # front-end (Vitest) ; npm run lint, npm run typecheck, npm run build
+```
+
+La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lance tout cela à chaque pull request, puis construit les images Docker des cinq services.
+
+| Composant | Tests |
+|---|---|
+| asset-service | REST (CRUD, validation, règles métier, verrouillage optimiste, OpenAPI comparé à l'export) + flux inter-services (mock SOAP, serveur gRPC in-process) + résilience (retry, ouverture du circuit, repli) + événements et outbox + notifications, messagerie, portail employé, alertes de garantie |
+| maintenance-service | gRPC unaire et streaming, statuts d'erreur, deadline, transitions + événements publiés + escalade et sa topologie RabbitMQ + tickets d'un employé |
+| notification-service | règles de notification, idempotence, préférences et emails, messagerie, gRPC unaire et streaming, bout en bout avec un vrai RabbitMQ (Testcontainers, ignoré sans Docker) |
+| warranty-service | endpoints SOAP, validation XSD, intercepteurs, SOAP Fault, garanties qui expirent |
+| gateway | routes, CORS, sécurité activée et désactivée, circuit breaker et repli, propagation de l'identifiant de trace |
+| frontend | composants et pages (Vitest + Testing Library, API simulée par MSW), menu selon le rôle |
+
 ## API pour le front-end
 
-Base URL : `http://localhost:8083/api/v1` — JSON. Le CORS est configuré sur la Gateway pour `http://localhost:3000`, `:4200` et `:5173` (variable `CORS_ALLOWED_ORIGINS`).
+Base URL : `http://localhost:8083/api/v1` — JSON. Le CORS est configuré sur la Gateway pour `http://localhost:3000`, `:4200` et `:5173` (variable `CORS_ALLOWED_ORIGINS`). Référence complète : Swagger UI.
 
 | Méthode | Endpoint | Description |
 |---|---|---|
 | GET / POST | `/equipments` (`?status=&type=`) | Liste / création |
-| GET / PUT / DELETE | `/equipments/{id}` | Détail / mise à jour / suppression |
+| GET / PUT / DELETE | `/equipments/{id}` | Détail / mise à jour / suppression (`If-Match`) |
+| GET | `/equipments/recommendations` | Équipements recommandés pour une affectation |
 | GET / POST | `/employees` | Liste / création |
 | GET / PUT / DELETE | `/employees/{id}` | Détail / mise à jour / suppression |
 | GET / POST | `/assignments` (`?employeeId=&equipmentId=&status=`) | Liste / affectation |
 | PATCH | `/assignments/{id}/return` | Restitution |
 | GET | `/equipments/{id}/warranty` | Couverture de garantie (SOAP) |
 | GET | `/equipments/{id}/warranty/details` | Contrat de garantie (SOAP) |
+| POST | `/equipments/{id}/warranty`, `/equipments/warranty-renew` | Enregistrer / renouveler une garantie (SOAP) |
+| GET | `/equipments/warranty-expiring` (`?days=`) | Garanties expirées ou qui expirent bientôt (SOAP) |
+| POST | `/equipments/warranty-expiring/alerts` | Envoyer maintenant les alertes d'expiration |
 | POST | `/equipments/{id}/maintenance-requests` | Déclarer une panne (SOAP + gRPC) |
 | POST | `/maintenance-requests/{requestId}/interventions` | Planifier une intervention |
 | GET | `/interventions/{id}` | Détail d'une intervention |
 | PATCH | `/interventions/{id}/status` | `IN_PROGRESS`, `COMPLETED`, `CANCELLED` |
 | GET | `/interventions/{id}/status-stream` | Suivi en temps réel (Server-Sent Events) |
+| GET / POST | `/interventions/{id}/messages` | Fil de messages employé ↔ service IT |
+| GET | `/notifications`, `/notifications/unread-count` | Mes notifications |
+| PATCH / POST | `/notifications/{id}/read`, `/notifications/read-all` | Marquer comme lue(s) |
+| GET | `/notifications/stream` | Mes nouvelles notifications en temps réel (Server-Sent Events) |
+| GET / PUT | `/notifications/preferences` | Mes canaux de notification (application, email) |
+| GET | `/me/equipments`, `/me/tickets` | Portail employé |
 
 Énumérations : `EquipmentType` = LAPTOP, DESKTOP, MONITOR, PRINTER, SERVER, PHONE, TABLET, NETWORK, OTHER · `EquipmentStatus` = AVAILABLE, ASSIGNED, IN_MAINTENANCE, RETIRED (seuls AVAILABLE et RETIRED se positionnent à la main).
 
@@ -367,10 +431,24 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 
 ## Technologies
 
-Java 17, Spring Boot 3.3.x (Gateway : Spring Boot 4.1 / Spring Cloud 2025.1), Maven, Spring Cloud Gateway, REST/OpenAPI (springdoc), gRPC (net.devh grpc-spring-boot-starter), Spring Web Services, Resilience4j, PostgreSQL 16, H2, Flyway, Docker Compose.
+| Domaine | Technologies |
+|---|---|
+| Services | Java 17, Spring Boot 3.3 (Gateway : Spring Boot 4.1 / Spring Cloud 2025.1), Maven |
+| REST | Spring Web, springdoc-openapi, Bean Validation, Problem Details |
+| SOAP | Spring Web Services, JAXB (XSD *contract-first*), WSDL 1.1 |
+| gRPC | grpc-java, Protocol Buffers 3, grpc-spring-boot-starter (net.devh) |
+| Messagerie | RabbitMQ 3.13 (Spring AMQP), outbox transactionnelle, DLQ, message différé (TTL) |
+| Données | PostgreSQL 16, H2, Spring Data JPA, Flyway |
+| Résilience | Resilience4j (retry, circuit breaker), Spring Cloud Gateway (circuit breaker et repli) |
+| Sécurité | Keycloak 26 (OIDC, JWT, rôles), Spring Security (resource server) |
+| Observabilité | Micrometer, Prometheus 3, Grafana 11, OpenTelemetry + Jaeger |
+| Email | Spring Mail, MailHog (démo) |
+| Front-end | React 19, TypeScript, Vite, MUI, TanStack Query, React Router, Vitest, MSW |
+| Livraison | Docker Compose, GitHub Actions, Newman |
 
-## Branches
+## Branches et suivi
 
-- `main` : version stable
-- `develop` : intégration
-- `feature/*` : une branche par service
+- `main` : une version propre par sprint (initialisation, puis un commit « Sprint N »).
+- `develop` : intégration ; tout y arrive par pull request, après la CI.
+- `feature/*`, `fix/*`, `docs/*`, `test/*` : une branche par tâche du backlog.
+- Backlog versionné et synchronisé avec GitHub Issues et Projects : [docs/backlog](docs/backlog/README.md). Contribution, cérémonies Scrum et *Definition of Done* : [CONTRIBUTING.md](CONTRIBUTING.md).
