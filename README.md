@@ -132,7 +132,7 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 
 ### Alertes d'expiration de garantie et emails (US-072)
 
-Chaque jour à 8 h, l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` et publie `asset.warranty.expiring` pour chaque garantie active qui expire sous 30 jours. Chaque garantie n'est signalée qu'une fois par date de fin. Le service IT et le détenteur de l'équipement sont notifiés. Le service IT reçoit aussi un email, visible dans MailHog : http://localhost:8025. Chacun choisit ses canaux (application, email) avec `GET` / `PUT /api/v1/notifications/preferences`. Détails : [docs/events](docs/events/README.md#alerte-dexpiration-de-garantie-et-emails-us-072).
+Chaque jour à 8 h, l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` et publie `asset.warranty.expiring` pour chaque garantie active qui expire sous 30 jours. Chaque garantie n'est signalée qu'une fois par date de fin. Le service IT et le détenteur de l'équipement sont notifiés. Le service IT reçoit aussi un email, visible dans MailHog : http://localhost:8025. Chacun choisit ses canaux (application, email) depuis la cloche, bouton ⚙ « Préférences de notification » (API : `GET` / `PUT /api/v1/notifications/preferences`). Détails : [docs/events](docs/events/README.md#alerte-dexpiration-de-garantie-et-emails-us-072).
 
 ```bash
 # Lancer la tâche tout de suite (au lieu d'attendre 8 h), puis ouvrir MailHog
