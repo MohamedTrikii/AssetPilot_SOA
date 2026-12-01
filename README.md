@@ -142,6 +142,10 @@ curl -X PUT "http://localhost:8081/api/v1/notifications/preferences?recipient=em
   -H "Content-Type: application/json" -d '{"inApp":true,"email":true}'
 ```
 
+### Escalade des demandes non prises en charge (US-071)
+
+Une demande de maintenance encore `OPEN` après `ESCALATION_DELAY` (30 min par défaut), sans aucune intervention planifiée, est escaladée au service IT et à l'administrateur : notification « Demande non prise en charge » et email. Le délai repose sur un message différé RabbitMQ (file à TTL + dead-letter exchange), sans tâche planifiée. Une demande n'est escaladée qu'une fois. Pour la démo, mettre `ESCALATION_DELAY=1m` dans `.env`, déclarer une panne puis attendre une minute. Détails : [docs/events](docs/events/README.md#escalade-des-demandes-non-prises-en-charge-us-071).
+
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
 ### Authentification (Keycloak)
