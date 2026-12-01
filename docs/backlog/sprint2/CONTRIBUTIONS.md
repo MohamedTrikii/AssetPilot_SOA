@@ -16,8 +16,8 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 25 / 28 tâches terminées · 61,8 / 65,3 points (part réelle, tâches partagées divisées)  
-**Innovation :** 11 tâche(s) terminée(s) · 65,5 points, en plus du travail minimum
+**Travail minimum :** 25 / 29 tâches terminées · 61,8 / 68,3 points (part réelle, tâches partagées divisées)  
+**Innovation :** 15 tâche(s) terminée(s) · 79,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -63,19 +63,20 @@
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | 5 | seul | feature/notification-service |
 | US-068 | Notifications en temps réel dans le frontend | 5 | avec Ibrahim | feature/notifications-frontend |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | 8 | seul | feature/messaging |
+| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | 5 | seul | feature/employee-portal |
+| US-071 | Escalade automatique des tickets non pris en charge | 3 | seul | feature/ticket-escalation |
+| US-072 | Alerte d’expiration de garantie et notifications par email | 3 | seul | feature/warranty-expiry-alerts |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | 3 | seul | feature/rabbitmq-monitoring |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | 5 | seul | feature/transactional-outbox |
 
 ### Reste à faire
 
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
+| US-012 | Paginer et filtrer les listes d'équipements | Could have | 🟣 En revue | — |
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
-| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Could have | 🟣 En revue | — |
-| US-071 | Escalade automatique des tickets non pris en charge | Could have | 🟣 En revue | — |
-| US-072 | Alerte d’expiration de garantie et notifications par email | Could have | 🟣 En revue | — |
-| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Could have | 🟣 En revue | — |
 
 <a id="omar"></a>
 
@@ -123,7 +124,7 @@
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
 **En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne  
-**Travail minimum :** 22 / 28 tâches terminées · 43,3 / 52,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 23 / 28 tâches terminées · 44,8 / 52,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 2,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -152,6 +153,7 @@
 | US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | 3 | seul | feature/warranty-soap |
 | US-054 | Valider et journaliser les messages SOAP (intercepteurs) | 3 | seul | feature/warranty-soap |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | 5 | seul | feature/asset-register-warranty |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | 3 | avec Yessine | feature/warranty-expiring-list |
 
 ### Terminé — innovation (en plus du travail minimum)
 
@@ -168,7 +170,6 @@
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Yessine |
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Must have | 🔵 À faire | — |
 | US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🟣 En revue | Yessine |
 
 <a id="yessine"></a>
 
@@ -176,7 +177,7 @@
 
 **Rôle :** Asset Service (REST) · GitHub @yesinekoubaa  
 **En bref :** Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations  
-**Travail minimum :** 21 / 25 tâches terminées · 45,3 / 50,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 22 / 25 tâches terminées · 46,8 / 50,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 3 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -202,6 +203,7 @@
 | US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | 5 | seul | feature/asset-service |
 | US-058 | Compléter la documentation OpenAPI | 3 | seul | feature/asset-service |
 | US-059 | Consulter l'historique des affectations | 3 | seul | feature/asset-service |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | 3 | avec Ibrahim | feature/warranty-expiring-list |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | 3 | seul | feature/asset-service |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | 2 | seul | feature/asset-service |
 
@@ -218,11 +220,9 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🟣 En revue | Ibrahim |
 
 ## Tâches sans responsable
 
 | ID | Tâche | Priorité | Pts |
 |---|---|---|---:|
-| US-012 | Paginer et filtrer les listes d'équipements | Could have | 3 |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | Could have | 5 |
