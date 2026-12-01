@@ -5,6 +5,10 @@ import com.assetpilot.notification.proto.v1.ListMessagesRequest;
 import com.assetpilot.notification.proto.v1.ListMessagesResponse;
 import com.assetpilot.notification.proto.v1.SendMessageRequest;
 import com.assetpilot.notification.service.MessagingService;
+import com.assetpilot.notification.proto.v1.GetPreferencesRequest;
+import com.assetpilot.notification.proto.v1.NotificationPreferences;
+import com.assetpilot.notification.service.PreferenceService;
+import com.assetpilot.notification.service.RecipientPreferences;
 
 import com.assetpilot.notification.model.NotificationEntity;
 import com.assetpilot.notification.proto.v1.CountUnreadRequest;
@@ -42,12 +46,14 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
     private final NotificationService service;
     private final NotificationStreamPublisher publisher;
     private final MessagingService messaging;
+    private final PreferenceService preferences;
 
     public NotificationGrpcService(NotificationService service, NotificationStreamPublisher publisher,
-                                   MessagingService messaging) {
+                                   MessagingService messaging, PreferenceService preferences) {
         this.service = service;
         this.publisher = publisher;
         this.messaging = messaging;
+        this.preferences = preferences;
     }
 
     @Override
@@ -65,6 +71,29 @@ public class NotificationGrpcService extends NotificationServiceGrpc.Notificatio
                         .map(ProtoMapper::toProto).toList())
                 .build());
         responseObserver.onCompleted();
+    }
+
+    @Override
+    public void getPreferences(GetPreferencesRequest request, StreamObserver<NotificationPreferences> responseObserver) {
+        responseObserver.onNext(toProto(preferences.get(request.getRecipient())));
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void updatePreferences(NotificationPreferences request,
+                                  StreamObserver<NotificationPreferences> responseObserver) {
+        responseObserver.onNext(toProto(preferences.update(request.getRecipient(), request.getInApp(),
+                request.getEmail(), request.getEmailAddress())));
+        responseObserver.onCompleted();
+    }
+
+    private static NotificationPreferences toProto(RecipientPreferences p) {
+        return NotificationPreferences.newBuilder()
+                .setRecipient(p.recipient())
+                .setInApp(p.inApp())
+                .setEmail(p.email())
+                .setEmailAddress(p.emailAddress() == null ? "" : p.emailAddress())
+                .build();
     }
 
     @Override

@@ -6,6 +6,9 @@ import com.assetpilot.maintenance.proto.v1.CreateMaintenanceRequestResponse;
 import com.assetpilot.maintenance.proto.v1.GetInterventionRequest;
 import com.assetpilot.maintenance.proto.v1.GetInterventionResponse;
 import com.assetpilot.maintenance.proto.v1.InterventionStatusEvent;
+import com.assetpilot.maintenance.proto.v1.ListMaintenanceRequestsRequest;
+import com.assetpilot.maintenance.proto.v1.ListMaintenanceRequestsResponse;
+import com.assetpilot.maintenance.proto.v1.MaintenanceRequestSummary;
 import com.assetpilot.maintenance.proto.v1.MaintenanceServiceGrpc;
 import com.assetpilot.maintenance.proto.v1.ScheduleInterventionRequest;
 import com.assetpilot.maintenance.proto.v1.ScheduleInterventionResponse;
@@ -15,6 +18,7 @@ import com.assetpilot.maintenance.proto.v1.UpdateInterventionStatusResponse;
 import com.assetpilot.maintenance.service.InterventionStatusChange;
 import com.assetpilot.maintenance.service.InterventionStatusPublisher;
 import com.assetpilot.maintenance.service.MaintenanceBusinessService;
+import com.assetpilot.maintenance.service.MaintenanceQueryService;
 import io.grpc.stub.ServerCallStreamObserver;
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
@@ -36,16 +40,36 @@ public class MaintenanceGrpcService extends MaintenanceServiceGrpc.MaintenanceSe
 
     private final MaintenanceBusinessService service;
     private final InterventionStatusPublisher publisher;
+    private final MaintenanceQueryService queries;
 
-    public MaintenanceGrpcService(MaintenanceBusinessService service, InterventionStatusPublisher publisher) {
+    public MaintenanceGrpcService(MaintenanceBusinessService service, InterventionStatusPublisher publisher,
+                                  MaintenanceQueryService queries) {
         this.service = service;
         this.publisher = publisher;
+        this.queries = queries;
+    }
+
+    @Override
+    public void listMaintenanceRequests(ListMaintenanceRequestsRequest request,
+                                        StreamObserver<ListMaintenanceRequestsResponse> responseObserver) {
+        var response = ListMaintenanceRequestsResponse.newBuilder();
+        for (var summary : queries.listForEmployee(request.getRequestedBy(), request.getAssetIdsList(),
+                request.getLimit())) {
+            var item = MaintenanceRequestSummary.newBuilder()
+                    .setMaintenanceRequest(ProtoMapper.toProto(summary.request()));
+            if (summary.latestIntervention() != null) {
+                item.setLatestIntervention(ProtoMapper.toProto(summary.latestIntervention()));
+            }
+            response.addMaintenanceRequests(item);
+        }
+        responseObserver.onNext(response.build());
+        responseObserver.onCompleted();
     }
 
     @Override
     public void createMaintenanceRequest(CreateMaintenanceRequestRequest request,
                                          StreamObserver<CreateMaintenanceRequestResponse> responseObserver) {
-        var created = service.createRequest(request.getAssetId(), request.getDescription());
+        var created = service.createRequest(request.getAssetId(), request.getDescription(), request.getRequestedBy());
         responseObserver.onNext(CreateMaintenanceRequestResponse.newBuilder()
                 .setMaintenanceRequest(ProtoMapper.toProto(created))
                 .build());

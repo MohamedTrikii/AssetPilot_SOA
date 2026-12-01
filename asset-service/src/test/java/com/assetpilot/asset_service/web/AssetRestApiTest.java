@@ -649,4 +649,35 @@ class AssetRestApiTest {
                 .replace("{interventionId}", "8")
                 .replace("{id}", "42");
     }
+
+    @Test
+    void equipmentListIsSearchedSortedAndPaginatedInTheDatabase() throws Exception {
+        createEquipment("PAGE-012-A", "SN-PAGE-012-A");
+        createEquipment("PAGE-012-B", "SN-PAGE-012-B");
+        createEquipment("PAGE-012-C", "SN-PAGE-012-C", "MONITOR", "2025-01-10", null);
+
+        // Recherche insensible à la casse + filtre de type, 1 par page, tri décroissant
+        mvc.perform(get("/api/v1/equipments").param("q", "page-012").param("type", "LAPTOP")
+                        .param("size", "1").param("page", "0").param("sort", "assetTag,desc"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "2"))
+                .andExpect(header().string("X-Total-Pages", "2"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].assetTag").value("PAGE-012-B"));
+
+        mvc.perform(get("/api/v1/equipments").param("q", "page-012").param("type", "LAPTOP")
+                        .param("size", "1").param("page", "1").param("sort", "assetTag,desc"))
+                .andExpect(jsonPath("$[0].assetTag").value("PAGE-012-A"));
+
+        // Sans page ni size : toute la liste, comme avant US-012
+        mvc.perform(get("/api/v1/equipments").param("q", "SN-PAGE-012"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "3"))
+                .andExpect(jsonPath("$", hasSize(3)));
+
+        // % et _ sont cherchés littéralement : aucun équipement ne contient « 012% »
+        mvc.perform(get("/api/v1/equipments").param("q", "012%"))
+                .andExpect(header().string("X-Total-Count", "0"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
 }

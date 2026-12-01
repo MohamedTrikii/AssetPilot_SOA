@@ -5,17 +5,17 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **61** terminés (245 pts, 83 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (10) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (61)
+- **76** éléments, **296** points — **66** terminés (262 pts, 89 %)
+- Statuts : ⚪ Backlog (1) · 🔵 À faire (6) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (66)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 36 | 127,3 | 17,5 | **144,8** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 44 | 194 | 40 | 141,3 | 6,5 | **147,8** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 23 | 45,8 | 9,0 | **54,8** |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 22 | 48,3 | 5,0 | **53,3** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 24 | 47,3 | 7,5 | **54,8** |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
 _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._
@@ -38,14 +38,14 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
 | C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 7/9 | US-037, US-056 |
-| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 10/12 | US-012, US-060 |
+| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 11/12 | US-012 |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 11/11 | ✅ |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 9/10 | US-041 |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 10/15 | US-041, US-070, US-071, US-072, US-073 |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 14/15 | US-041 |
 
 ## Backlog complet par partie
 
@@ -86,7 +86,7 @@ Composant : Asset Service (REST) · 8 éléments · 30 pts
 | US-009 | Gérer les employés (CRUD Employee) | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-010 | Affecter et restituer un équipement (Assignment) | User story | Must have | 5 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-011 | Valider les entrées et centraliser la gestion des erreurs | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B05 |
-| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | — | ⚪ Backlog |  |
+| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | Mohamed Triki | 🟣 En revue |  |
 | US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | User story | Should have | 5 | S4 | Yessine Koubaa | 🟢 Terminée |  |
 | US-058 | Compléter la documentation OpenAPI | User story | Must have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
 | US-059 | Consulter l'historique des affectations | User story | Should have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
@@ -128,7 +128,7 @@ Composant : Asset Service (REST) · 5 éléments · 23 pts
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B11 |
 | US-022 | Déclarer une panne de bout en bout | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée | B11 |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | User story | Should have | 5 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🟣 En revue |  |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée |  |
 
 ### EP-07 — API Gateway
 
@@ -208,10 +208,10 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-068 | Notifications en temps réel dans le frontend | User story | Could have | 5 | S5 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
-| US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
-| US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
-| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
+| US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🟢 Terminée |  |
+| US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🟢 Terminée |  |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | User story | Could have | 3 | S5 | Yessine Koubaa | 🟢 Terminée |  |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 
@@ -219,7 +219,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-43 éléments (24 individuels, 19 partagés) · 191 pts · 36 terminés
+44 éléments (25 individuels, 19 partagés) · 194 pts · 40 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -236,6 +236,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | Communications interservices | S2 | 5 | Yessine Koubaa | 🟢 Terminée |
 | US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
+| US-012 | Paginer et filtrer les listes d'équipements | Asset Service — API REST | S3 | 3 | — | 🟣 En revue |
 | US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | API Gateway | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
@@ -257,10 +258,10 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-066 | Nouveau microservice notification-service (gRPC) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-067 | Diffuser les événements métier via RabbitMQ (exchange assetpilot.events) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
-| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
-| US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
-| US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
-| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
+| US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
+| US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
+| US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
@@ -297,7 +298,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
-29 éléments (12 individuels, 17 partagés) · 97 pts · 23 terminés
+29 éléments (12 individuels, 17 partagés) · 97 pts · 24 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -324,7 +325,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟣 En revue |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟢 Terminée |
 | US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
@@ -333,7 +334,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Yessine Koubaa — Asset Service (REST)
 
-26 éléments (10 individuels, 16 partagés) · 95 pts · 22 terminés
+26 éléments (10 individuels, 16 partagés) · 95 pts · 23 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -357,7 +358,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🟣 En revue |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -368,7 +369,6 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 | ID | Tâche | Sprint | Pts |
 |---|---|---|---:|
-| US-012 | Paginer et filtrer les listes d'équipements | S3 | 3 |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | S5 | 5 |
 
 ## Détail des éléments
@@ -558,7 +558,7 @@ _En tant que client de l'API, je veux des erreurs homogènes et explicites afin 
 
 _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements par statut ou type afin de retrouver rapidement un matériel._
 
-**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** — · **Grille :** C2
+**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** C2
 
 **Critères d’acceptation**
 
@@ -566,6 +566,8 @@ _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements p
 - [ ] Filtres status et type
 - [ ] Réponse paginée documentée dans OpenAPI
 - [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
+
+**Réalisation :** branche `feature/equipment-pagination` · PR [#138](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/138)
 
 </details>
 
@@ -1370,10 +1372,10 @@ _En tant que gestionnaire de parc, je veux la liste des équipements dont la gar
 
 **Critères d’acceptation**
 
-- [ ] GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)
-- [ ] Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements
-- [ ] 503 explicite si le Warranty Service est indisponible ; test d'intégration
-- [ ] Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests
+- [x] GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)
+- [x] Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements
+- [x] 503 explicite si le Warranty Service est indisponible ; test d'intégration
+- [x] Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests
 
 **Dépend de :** US-053
 
@@ -1545,11 +1547,13 @@ _En tant qu'employé, je veux un espace personnel afin de voir mes équipements,
 
 **Critères d’acceptation**
 
-- [ ] Page « Mes équipements » limitée aux affectations de l’employé connecté
-- [ ] Déclaration de panne depuis un équipement : intervention créée et service IT notifié
-- [ ] Page « Mes tickets » avec statut et accès au fil de messages
+- [x] Page « Mes équipements » limitée aux affectations de l’employé connecté
+- [x] Déclaration de panne depuis un équipement : intervention créée et service IT notifié
+- [x] Page « Mes tickets » avec statut et accès au fil de messages
 
 **Dépend de :** US-065
+
+**Réalisation :** branche `feature/employee-portal` · PR [#134](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/134)
 
 </details>
 
@@ -1561,11 +1565,13 @@ _En tant que responsable IT, je veux être alerté quand un ticket n'est pas pri
 
 **Critères d’acceptation**
 
-- [ ] Délai configurable ; message différé RabbitMQ (TTL + dead-letter exchange)
-- [ ] Notification d’escalade envoyée aux agents IT et à l’administrateur
-- [ ] Aucune escalade si le ticket a changé de statut entre-temps
+- [x] Délai configurable ; message différé RabbitMQ (TTL + dead-letter exchange)
+- [x] Notification d’escalade envoyée aux agents IT et à l’administrateur
+- [x] Aucune escalade si le ticket a changé de statut entre-temps
 
 **Dépend de :** US-067
+
+**Réalisation :** branche `feature/ticket-escalation` · PR [#133](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/133)
 
 </details>
 
@@ -1577,11 +1583,13 @@ _En tant qu'agent IT, je veux être prévenu avant l'expiration d'une garantie a
 
 **Critères d’acceptation**
 
-- [ ] Tâche planifiée qui utilise ListExpiringWarranties et publie warranty.expiring
-- [ ] Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo
-- [ ] Préférences de notification par utilisateur (application, email)
+- [x] Tâche planifiée qui utilise ListExpiringWarranties et publie warranty.expiring
+- [x] Envoi d’email en plus de la notification dans l’application ; MailHog dans docker-compose pour la démo
+- [x] Préférences de notification par utilisateur (application, email)
 
 **Dépend de :** US-067
+
+**Réalisation :** branche `feature/warranty-expiry-alerts` · PR [#132](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/132), [#135](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/135)
 
 </details>
 
@@ -1593,11 +1601,13 @@ _En tant qu'équipe, je veux superviser la messagerie et démontrer sa résilien
 
 **Critères d’acceptation**
 
-- [ ] Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files
-- [ ] Identifiant de corrélation transmis dans les en-têtes des messages
-- [ ] Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage
+- [x] Métriques RabbitMQ (plugin Prometheus) et tableau Grafana des files
+- [x] Identifiant de corrélation transmis dans les en-têtes des messages
+- [x] Script de démo : arrêt de notification-service, accumulation des messages, livraison au redémarrage
 
 **Dépend de :** US-067
+
+**Réalisation :** branche `feature/rabbitmq-monitoring` · PR [#130](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/130)
 
 </details>
 

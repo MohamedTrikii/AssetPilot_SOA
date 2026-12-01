@@ -120,6 +120,34 @@ public class NotificationRules {
                         "La garantie de votre équipement " + asset + " a été renouvelée jusqu'au " + endDate + ".",
                         asset, equipmentId)));
             }
+            case EventTypes.REQUEST_ESCALATED -> {
+                // Service IT : boîte lue par les agents IT et par l'administrateur (rôles IT_AGENT et ADMIN)
+                String asset = required(event, "assetId");
+                String ref = required(event, "maintenanceRequestId");
+                Long waited = event.number("waitedMinutes");
+                String since = waited == null ? "" : " depuis " + waited + " min";
+                String description = Optional.ofNullable(event.text("description")).orElse("sans description");
+                drafts.add(it(MAINTENANCE, "Demande non prise en charge",
+                        "La demande pour l'équipement " + asset + " (" + description + ") attend" + since
+                                + " sans intervention planifiée. Escaladée aux agents IT et à l'administrateur.",
+                        asset, ref));
+            }
+            case EventTypes.WARRANTY_EXPIRING -> {
+                String asset = required(event, "assetId");
+                String endDate = required(event, "endDate");
+                String ref = Optional.ofNullable(event.text("warrantyId")).orElse(event.text("contractNumber"));
+                Long daysLeft = event.number("daysLeft");
+                String delay = daysLeft == null ? "bientôt"
+                        : daysLeft <= 0 ? "aujourd'hui"
+                        : daysLeft == 1 ? "dans 1 jour" : "dans " + daysLeft + " jours";
+                String provider = Optional.ofNullable(event.text("provider")).map(p -> " (" + p + ")").orElse("");
+                drafts.add(it(MAINTENANCE, "Garantie bientôt expirée",
+                        "La garantie de " + equipmentLabel(event, asset) + provider + " expire " + delay
+                                + ", le " + endDate + ". Pensez à la renouveler.", asset, ref));
+                holder.ifPresent(h -> drafts.add(employee(h, MAINTENANCE, "Garantie bientôt expirée",
+                        "La garantie de votre équipement " + asset + " expire le " + endDate
+                                + ". Le service IT a été prévenu.", asset, ref)));
+            }
             default -> {
                 // Type non géré par ce service : aucune notification
             }

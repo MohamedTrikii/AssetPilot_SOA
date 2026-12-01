@@ -169,6 +169,9 @@ services:
       MAINTENANCE_DB_URL: jdbc:postgresql://maintenance-db:5432/maintenancedb
       MAINTENANCE_DB_USERNAME: ${MAINTENANCE_DB_USERNAME:-maintenance}
       MAINTENANCE_DB_PASSWORD: ${MAINTENANCE_DB_PASSWORD:-maintenance_pwd}
+      # Escalade d'une demande encore OPEN après ce délai (US-071) ; ex. ESCALATION_DELAY=1m dans .env
+      # pour la démo (supprimer alors la file maintenance-service.escalation.wait si elle existe déjà)
+      ESCALATION_DELAY: ${ESCALATION_DELAY:-30m}
       EVENTS_ENABLED: "true"
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
@@ -200,6 +203,11 @@ services:
       NOTIFICATION_DB_USERNAME: ${NOTIFICATION_DB_USERNAME:-notification}
       NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification_pwd}
       NOTIFICATION_TIME_ZONE: ${NOTIFICATION_TIME_ZONE:-Africa/Tunis}
+      # Copie des notifications par email (US-072), lisibles sur http://localhost:8025 (MailHog)
+      MAIL_ENABLED: "true"
+      SPRING_MAIL_HOST: mailhog
+      SPRING_MAIL_PORT: 1025
+      MAIL_IT_SERVICE_ADDRESS: ${MAIL_IT_SERVICE_ADDRESS:-service-it@assetpilot.local}
       EVENTS_ENABLED: "true"
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
@@ -334,6 +342,15 @@ services:
     restart: unless-stopped
 
   # Traçage distribué (US-043) : réception OTLP et interface de recherche des traces
+  # Serveur SMTP de démonstration (US-072) : garde les emails envoyés, sans rien envoyer vraiment
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: assetpilot-mailhog
+    ports:
+      - "8025:8025"   # interface web des emails reçus
+    networks: [assetpilot-net]
+    restart: unless-stopped
+
   jaeger:
     image: jaegertracing/all-in-one:1.62.0
     container_name: assetpilot-jaeger

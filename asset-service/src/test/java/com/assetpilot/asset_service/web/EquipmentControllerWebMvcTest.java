@@ -17,9 +17,15 @@ import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,6 +34,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -75,11 +82,18 @@ class EquipmentControllerWebMvcTest {
     @MockBean
     private EquipmentRecommendationService recommendationService;
 
+    @MockBean
+    private com.assetpilot.asset_service.service.WarrantyExpiryAlertService warrantyAlertService;
+
+    @MockBean
+    private com.assetpilot.asset_service.service.EmployeePortalService portalService;
+
     @Test
     void listReturnsJsonWithoutCollectionEtagAndGetReturnsEquipmentEtag() throws Exception {
         Equipment listed = equipment(EQUIPMENT_ID, VERSION);
         Equipment found = equipment(EQUIPMENT_ID, VERSION);
-        when(equipmentService.findAll(null, null)).thenReturn(List.of(listed));
+        when(equipmentService.search(eq(null), eq(null), eq(null), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(listed)));
         when(equipmentService.findById(EQUIPMENT_ID)).thenReturn(found);
 
         mvc.perform(get("/api/v1/equipments"))
@@ -87,7 +101,9 @@ class EquipmentControllerWebMvcTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$[0].id").value(EQUIPMENT_ID))
                 .andExpect(jsonPath("$[0].assetTag").value("AST-042"))
-                .andExpect(header().doesNotExist(HttpHeaders.ETAG));
+                .andExpect(header().doesNotExist(HttpHeaders.ETAG))
+                .andExpect(header().string("X-Total-Count", "1"))
+                .andExpect(header().string("X-Total-Pages", "1"));
 
         mvc.perform(get("/api/v1/equipments/{id}", EQUIPMENT_ID))
                 .andExpect(status().isOk())
@@ -247,8 +263,58 @@ class EquipmentControllerWebMvcTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Paramètre invalide"));
 
-        verify(equipmentService, never()).findAll(any(), any());
+        verify(equipmentService, never()).search(any(), any(), any(), any());
         verify(equipmentService, never()).findById(any(Long.class));
+    }
+
+    @Test
+    void listWithoutPageOrSizeReturnsEveryEquipmentSortedById() throws Exception {
+        when(equipmentService.search(any(), any(), any(), any(Pageable.class))).thenReturn(Page.empty());
+
+        mvc.perform(get("/api/v1/equipments")).andExpect(status().isOk());
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(equipmentService).search(eq(null), eq(null), eq(null), pageable.capture());
+        assertThat(pageable.getValue().isPaged()).isFalse();
+        assertThat(pageable.getValue().getSort()).isEqualTo(Sort.by(Sort.Direction.ASC, "id"));
+    }
+
+    @Test
+    void listPassesFiltersSearchPageSizeAndSortAndReturnsTotals() throws Exception {
+        Equipment listed = equipment(EQUIPMENT_ID, VERSION);
+        PageRequest expected = PageRequest.of(1, 10, Sort.by(Sort.Direction.DESC, "name").and(Sort.by("id")));
+        when(equipmentService.search(EquipmentStatus.AVAILABLE, EquipmentType.LAPTOP, "dell", expected))
+                .thenReturn(new PageImpl<>(List.of(listed), expected, 21));
+
+        mvc.perform(get("/api/v1/equipments")
+                        .param("status", "AVAILABLE").param("type", "LAPTOP").param("q", "dell")
+                        .param("page", "1").param("size", "10").param("sort", "name,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].assetTag").value("AST-042"))
+                .andExpect(header().string("X-Total-Count", "21"))
+                .andExpect(header().string("X-Total-Pages", "3"));
+    }
+
+    @Test
+    void pageAloneUsesTheDefaultPageSize() throws Exception {
+        when(equipmentService.search(any(), any(), any(), any(Pageable.class))).thenReturn(Page.empty());
+
+        mvc.perform(get("/api/v1/equipments").param("page", "2")).andExpect(status().isOk());
+
+        verify(equipmentService).search(null, null, null, PageRequest.of(2, 20, Sort.by(Sort.Direction.ASC, "id")));
+    }
+
+    @Test
+    void invalidPaginationOrSortReturnsBadRequestWithoutCallingService() throws Exception {
+        for (String[] param : new String[][] {
+                {"page", "-1"}, {"size", "0"}, {"size", "101"}, {"sort", "serialNumber,asc"},
+                {"sort", "name"}, {"sort", "name,up"}, {"q", "x".repeat(101)}}) {
+            mvc.perform(get("/api/v1/equipments").param(param[0], param[1]))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+        }
+        verify(equipmentService, never()).search(any(), any(), any(), any());
     }
 
     @Test

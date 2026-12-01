@@ -123,7 +123,7 @@ class GatewayCorsTest {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.headers().allValues("Access-Control-Allow-Origin")).containsExactly(FRONTEND);
-        assertThat(header(response, "Access-Control-Expose-Headers")).contains("ETag", "Location", "X-Trace-Id");
+        assertThat(header(response, "Access-Control-Expose-Headers")).contains("ETag", "Location", "X-Trace-Id", "X-Total-Count", "X-Total-Pages");
         assertThat(header(response, "Vary")).contains("Origin");
     }
 

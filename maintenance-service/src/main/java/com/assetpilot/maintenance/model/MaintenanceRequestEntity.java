@@ -65,4 +65,28 @@ public class MaintenanceRequestEntity {
     public void setStatus(MaintenanceRequestStatus status) {
         this.status = status;
     }
+
+    /** Date d'escalade au service IT et à l'administrateur (US-071), {@code null} si jamais escaladée */
+    @Column(name = "escalated_at")
+    private Instant escalatedAt;
+
+    /** Auteur de la demande ("employee:<id>"), {@code null} si inconnu (US-070) */
+    @Column(name = "requested_by", length = 64)
+    private String requestedBy;
+
+    public String getRequestedBy() {
+        return requestedBy;
+    }
+
+    public void setRequestedBy(String requestedBy) {
+        this.requestedBy = requestedBy;
+    }
+
+    public Instant getEscalatedAt() {
+        return escalatedAt;
+    }
+
+    public void markEscalated(Instant when) {
+        this.escalatedAt = when;
+    }
 }

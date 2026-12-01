@@ -13,6 +13,14 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+
+import com.assetpilot.asset_service.domain.Employee;
+import com.assetpilot.asset_service.dto.NotificationDtos.NotificationPreferencesView;
+import com.assetpilot.asset_service.repository.EmployeeRepository;
+import org.springframework.http.MediaType;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -35,6 +43,38 @@ class NotificationControllerWebMvcTest {
 
     @MockBean
     NotificationGrpcClient client;
+
+    @MockBean
+    EmployeeRepository employees;
+
+    @Test
+    void employeeEnablingEmailWithoutAddressUsesTheAddressOfTheirRecord() throws Exception {
+        Employee sami = new Employee();
+        sami.setEmail("sami.benali@assetpilot.tn");
+        when(employees.findById(1L)).thenReturn(Optional.of(sami));
+        when(client.updatePreferences("employee:1", false, true, "sami.benali@assetpilot.tn"))
+                .thenReturn(new NotificationPreferencesView("employee:1", false, true, "sami.benali@assetpilot.tn"));
+
+        mvc.perform(put("/api/v1/notifications/preferences").param("recipient", "it-service")
+                        .header("X-User-Roles", "EMPLOYEE").header("X-Employee-Id", "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"inApp\":false,\"email\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recipient").value("employee:1"))
+                .andExpect(jsonPath("$.emailAddress").value("sami.benali@assetpilot.tn"));
+    }
+
+    @Test
+    void itStaffReadsTheItServicePreferences() throws Exception {
+        when(client.getPreferences("it-service"))
+                .thenReturn(new NotificationPreferencesView("it-service", true, true, "it@assetpilot.local"));
+
+        mvc.perform(get("/api/v1/notifications/preferences").header("X-User-Roles", "IT_AGENT"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(true))
+                .andExpect(jsonPath("$.emailAddress").value("it@assetpilot.local"));
+        verifyNoInteractions(employees);
+    }
 
     private static NotificationView notification(String recipient) {
         return new NotificationView("n-1", recipient, "MAINTENANCE", "maintenance.intervention.completed",

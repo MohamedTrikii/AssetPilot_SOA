@@ -57,7 +57,7 @@ Les services publient leurs événements métier sur **RabbitMQ** (affectations,
 
 Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
 
-Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Contrats : [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd), OpenAPI généré (`/v3/api-docs`). L'Asset Service embarque une copie de ces deux contrats pour générer ses clients (à resynchroniser en cas de modification).
+Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Les contrats sont regroupés dans [docs/contracts](docs/contracts) pour être consultés sans lancer les services : [OpenAPI](docs/contracts/openapi.yaml), [gRPC](docs/contracts/maintenance.proto), [XSD](docs/contracts/warranty.xsd) et [WSDL](docs/contracts/warranty.wsdl). Les sources maintenues sont [OpenAPI](docs/openapi/openapi.yaml), [proto](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto) et [XSD](warranty-service/src/main/resources/xsd/warranty.xsd) ; les copies proto et XSD embarquées dans l'Asset Service doivent rester synchronisées avec ces originaux.
 
 ### Flux principal : déclarer une panne
 
@@ -122,6 +122,37 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 | Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
 | Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
 | Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
+| RabbitMQ — messages en attente par file | messages prêts et non acquittés de chaque file (`notification-service.events`, sa DLQ…), collectés par file sur `/metrics/per-object` |
+| RabbitMQ — débit et consommateurs | messages publiés et livrés par seconde, nombre de consommateurs de chaque file |
+
+**Démonstration de la résilience des notifications (US-073).** Le script arrête le Notification Service, déclare des pannes (elles réussissent quand même), montre les événements qui s'accumulent dans `notification-service.events`, redémarre le service puis vérifie que la file se vide et que les notifications du service IT sont bien arrivées. Aucun message n'est perdu : la file est durable et les services publient via l'outbox. Le contexte de trace (`traceparent`) voyage dans les en-têtes des messages, ce qui relie chaque notification à la requête d'origine dans Jaeger.
+
+- Linux / macOS / Git Bash : `./scripts/demo-notifications.sh` (`COUNT=5` pour déclarer 5 pannes)
+- Windows PowerShell : `.\scripts\demo-notifications.ps1 -Count 5`
+
+### Alertes d'expiration de garantie et emails (US-072)
+
+Chaque jour à 8 h, l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` et publie `asset.warranty.expiring` pour chaque garantie active qui expire sous 30 jours. Chaque garantie n'est signalée qu'une fois par date de fin. Le service IT et le détenteur de l'équipement sont notifiés. Le service IT reçoit aussi un email, visible dans MailHog : http://localhost:8025. Chacun choisit ses canaux (application, email) depuis la cloche, bouton ⚙ « Préférences de notification » (API : `GET` / `PUT /api/v1/notifications/preferences`). Détails : [docs/events](docs/events/README.md#alerte-dexpiration-de-garantie-et-emails-us-072).
+
+```bash
+# Lancer la tâche tout de suite (au lieu d'attendre 8 h), puis ouvrir MailHog
+curl -X POST http://localhost:8081/api/v1/equipments/warranty-expiring/alerts
+# Un employé reçoit aussi les emails, sur l'adresse de sa fiche
+curl -X PUT "http://localhost:8081/api/v1/notifications/preferences?recipient=employee:1" \
+  -H "Content-Type: application/json" -d '{"inApp":true,"email":true}'
+```
+
+### Escalade des demandes non prises en charge (US-071)
+
+Une demande de maintenance encore `OPEN` après `ESCALATION_DELAY` (30 min par défaut), sans aucune intervention planifiée, est escaladée au service IT et à l'administrateur : notification « Demande non prise en charge » et email. Le délai repose sur un message différé RabbitMQ (file à TTL + dead-letter exchange), sans tâche planifiée. Une demande n'est escaladée qu'une fois. Pour la démo, mettre `ESCALATION_DELAY=1m` dans `.env`, déclarer une panne puis attendre une minute. Détails : [docs/events](docs/events/README.md#escalade-des-demandes-non-prises-en-charge-us-071).
+
+### Portail employé (US-070)
+
+Un employé connecté voit deux pages dans le menu :
+- **Mes équipements** (`GET /api/v1/me/equipments`) : ses affectations en cours, avec un bouton « Déclarer une panne ». Un employé ne peut déclarer une panne que sur un équipement qui lui est affecté (403 sinon). La demande garde son auteur (`requested_by`) et le service IT est notifié.
+- **Mes tickets** (`GET /api/v1/me/tickets`) : ses demandes et celles qui portent sur ses équipements, avec le statut de la demande, la dernière intervention et l'accès au fil de messages. L'Asset Service les obtient du Maintenance Service par la RPC gRPC `ListMaintenanceRequests`.
+
+L'employé vient du jeton Keycloak (en-tête `X-Employee-Id` posé par la Gateway). Sans sécurité, la page propose de choisir l'employé et l'API prend `?employeeId=`.
 
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
@@ -245,6 +276,7 @@ mvn verify   # dans chaque dossier de service
 | Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
 | Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
 | Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
+| MailHog (Docker) | http://localhost:8025 (emails envoyés par le Notification Service) |
 
 ## Tester
 
@@ -282,7 +314,7 @@ Base URL : `http://localhost:8083/api/v1` — JSON. Le CORS est configuré sur l
 
 | Méthode | Endpoint | Description |
 |---|---|---|
-| GET / POST | `/equipments` (`?status=&type=`) | Liste / création |
+| GET / POST | `/equipments` (`?status=&type=&q=&page=&size=&sort=`) | Liste filtrée, recherche, tri et pagination (total dans `X-Total-Count`) / création |
 | GET / PUT / DELETE | `/equipments/{id}` | Détail / mise à jour / suppression |
 | GET / POST | `/employees` | Liste / création |
 | GET / PUT / DELETE | `/employees/{id}` | Détail / mise à jour / suppression |

@@ -17,6 +17,8 @@ import com.assetpilot.asset_service.service.EquipmentRecommendationService;
 import com.assetpilot.asset_service.service.EquipmentWritePrecondition;
 import com.assetpilot.asset_service.service.EquipmentService;
 import com.assetpilot.asset_service.service.MaintenanceOrchestrationService;
+import com.assetpilot.asset_service.service.WarrantyExpiryAlertService;
+import com.assetpilot.asset_service.service.EmployeePortalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -31,6 +33,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,33 +64,77 @@ import java.util.List;
 @Validated
 public class EquipmentController {
 
+    static final String TOTAL_COUNT = "X-Total-Count";
+    static final String TOTAL_PAGES = "X-Total-Pages";
+    static final int DEFAULT_PAGE_SIZE = 20;
+    private static final String SORT_PATTERN = "^(id|assetTag|name|type|status|purchaseDate),(asc|desc)$";
+
     private final EquipmentService equipmentService;
     private final MaintenanceOrchestrationService orchestrationService;
     private final EquipmentRecommendationService recommendationService;
+    private final WarrantyExpiryAlertService warrantyAlertService;
+    private final EmployeePortalService portalService;
 
     public EquipmentController(EquipmentService equipmentService, MaintenanceOrchestrationService orchestrationService,
-                               EquipmentRecommendationService recommendationService) {
+                               EquipmentRecommendationService recommendationService,
+                               WarrantyExpiryAlertService warrantyAlertService, EmployeePortalService portalService) {
         this.equipmentService = equipmentService;
         this.orchestrationService = orchestrationService;
         this.recommendationService = recommendationService;
+        this.warrantyAlertService = warrantyAlertService;
+        this.portalService = portalService;
     }
 
     @GetMapping
-    @Operation(summary = "Lister les équipements (filtres optionnels : statut, type)")
+    @Operation(summary = "Lister les équipements (filtres, recherche, tri et pagination optionnels)",
+            description = "Sans `page` ni `size`, renvoie toute la liste (comportement historique). "
+                    + "Avec `page` et/ou `size`, renvoie seulement la page demandée. Dans les deux cas, "
+                    + "les en-têtes `X-Total-Count` et `X-Total-Pages` donnent le nombre total d'équipements "
+                    + "correspondant aux filtres et le nombre de pages.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Liste des équipements",
+            @ApiResponse(responseCode = "200", description = "Équipements de la page demandée",
+                    headers = {
+                            @Header(name = TOTAL_COUNT, description = "Nombre total d'équipements correspondant aux filtres",
+                                    schema = @Schema(type = "integer", example = "42")),
+                            @Header(name = TOTAL_PAGES, description = "Nombre de pages pour la taille demandée",
+                                    schema = @Schema(type = "integer", example = "3"))
+                    },
                     content = @Content(mediaType = "application/json",
                             array = @ArraySchema(schema = @Schema(implementation = EquipmentResponse.class)))),
-            @ApiResponse(responseCode = "400", description = "Filtre de statut ou type invalide",
+            @ApiResponse(responseCode = "400", description = "Filtre, tri ou pagination invalide",
                     content = @Content(mediaType = "application/problem+json",
                             schema = @Schema(implementation = ApiProblemResponse.class))),
             @ApiResponse(responseCode = "500", description = "Erreur interne",
                     content = @Content(mediaType = "application/problem+json",
                             schema = @Schema(implementation = ApiProblemResponse.class)))
     })
-    public List<EquipmentResponse> list(@RequestParam(required = false) EquipmentStatus status,
-                                        @RequestParam(required = false) EquipmentType type) {
-        return equipmentService.findAll(status, type).stream().map(EquipmentResponse::from).toList();
+    public ResponseEntity<List<EquipmentResponse>> list(
+            @RequestParam(required = false) EquipmentStatus status,
+            @RequestParam(required = false) EquipmentType type,
+            @Parameter(description = "Recherche insensible à la casse dans l'étiquette, le nom, le numéro de série, "
+                    + "la marque et le modèle", example = "dell")
+            @RequestParam(required = false) @Size(max = 100) String q,
+            @Parameter(description = "Numéro de page, à partir de 0", example = "0")
+            @RequestParam(required = false) @Min(0) Integer page,
+            @Parameter(description = "Taille de page, de 1 à 100 (20 si seul `page` est fourni)", example = "20")
+            @RequestParam(required = false) @Min(1) @Max(100) Integer size,
+            @Parameter(description = "Tri `champ,sens` ; champs : id, assetTag, name, type, status, purchaseDate ; "
+                    + "sens : asc ou desc", example = "assetTag,asc")
+            @RequestParam(defaultValue = "id,asc") @Pattern(regexp = SORT_PATTERN,
+                    message = "tri attendu : champ,asc|desc avec champ parmi id, assetTag, name, type, status, purchaseDate")
+            String sort) {
+        String[] parts = sort.split(",");
+        Sort order = Sort.by(Sort.Direction.fromString(parts[1]), parts[0]);
+        if (!"id".equals(parts[0])) order = order.and(Sort.by("id")); // ordre stable entre deux pages
+        Pageable pageable = page == null && size == null
+                ? Pageable.unpaged(order)
+                : PageRequest.of(page == null ? 0 : page, size == null ? DEFAULT_PAGE_SIZE : size, order);
+
+        Page<Equipment> result = equipmentService.search(status, type, q, pageable);
+        return ResponseEntity.ok()
+                .header(TOTAL_COUNT, String.valueOf(result.getTotalElements()))
+                .header(TOTAL_PAGES, String.valueOf(result.getTotalPages()))
+                .body(result.map(EquipmentResponse::from).getContent());
     }
 
     @GetMapping("/recommendations")
@@ -282,6 +334,25 @@ public class EquipmentController {
         return orchestrationService.listExpiringWarranties(days);
     }
 
+    // ------------------------------------------------------------------ US-072
+    @PostMapping("/warranty-expiring/alerts")
+    @Operation(
+            summary = "Envoyer maintenant les alertes d'expiration de garantie (US-072)",
+            description = "Lance la tâche planifiée quotidienne : chaque garantie ACTIVE qui expire dans la fenêtre "
+                        + "configurée (30 jours par défaut) produit un événement asset.warranty.expiring, une seule fois "
+                        + "par garantie et par date de fin. Le service IT est prévenu dans l'application et par email.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Garanties signalées par cet appel (vide si déjà toutes signalées)",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = ExpiringWarrantyItem.class)))),
+            @ApiResponse(responseCode = "503", description = "Warranty Service indisponible",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ApiProblemResponse.class)))
+    })
+    public List<ExpiringWarrantyItem> sendWarrantyExpiryAlerts() {
+        return warrantyAlertService.sendAlerts();
+    }
+
     @GetMapping("/{id}/warranty")
     @Operation(summary = "Vérifier la garantie (Warranty Service — SOAP CheckWarranty)")
     @ApiResponses({
@@ -417,7 +488,17 @@ public class EquipmentController {
                     content = @Content(mediaType = "application/problem+json",
                             schema = @Schema(implementation = ApiProblemResponse.class)))
     })
-    public MaintenanceTicket openMaintenance(@PathVariable Long id, @Valid @RequestBody CreateMaintenanceRequest request) {
-        return orchestrationService.openMaintenance(id, request);
+    public MaintenanceTicket openMaintenance(
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @Parameter(hidden = true) @RequestHeader(value = "X-Employee-Id", required = false) String employeeId,
+            @PathVariable Long id, @Valid @RequestBody CreateMaintenanceRequest request) {
+        // Service IT, ou sécurité désactivée : toute panne ; employé : seulement sur ses équipements (US-070)
+        boolean itStaff = roles == null || java.util.Arrays.stream(roles.split(",")).map(String::trim)
+                .anyMatch(r -> r.equals("IT_AGENT") || r.equals("ADMIN"));
+        if (itStaff) {
+            return orchestrationService.openMaintenance(id, request);
+        }
+        return portalService.declareBreakdown(EmployeePortalController.currentEmployee(roles, employeeId, null), id,
+                request);
     }
 }
