@@ -450,5 +450,5 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 
 - `main` : une version propre par sprint (initialisation, puis un commit « Sprint N »).
 - `develop` : intégration ; tout y arrive par pull request, après la CI.
-- `feature/*`, `fix/*`, `docs/*`, `test/*` : une branche par tâche du backlog.
-- Backlog versionné et synchronisé avec GitHub Issues et Projects : [docs/backlog](docs/backlog/README.md). Contribution, cérémonies Scrum et *Definition of Done* : [CONTRIBUTING.md](CONTRIBUTING.md).
+- `feature/*`, `fix/*`, `docs/*`, `test/*` : une branche par tâche.
+- Règles de contribution et *Definition of Done* : [CONTRIBUTING.md](CONTRIBUTING.md).
