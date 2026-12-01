@@ -6,13 +6,13 @@
 ## Vue d’ensemble
 
 - **76** éléments, **296** points — **66** terminés (262 pts, 89 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (6) · 🟡 En cours (2) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (66)
+- Statuts : ⚪ Backlog (1) · 🔵 À faire (6) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (66)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 40 | 141,3 | 3,5 | **144,8** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 44 | 194 | 40 | 141,3 | 6,5 | **147,8** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 24 | 47,3 | 7,5 | **54,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
@@ -86,7 +86,7 @@ Composant : Asset Service (REST) · 8 éléments · 30 pts
 | US-009 | Gérer les employés (CRUD Employee) | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-010 | Affecter et restituer un équipement (Assignment) | User story | Must have | 5 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-011 | Valider les entrées et centraliser la gestion des erreurs | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B05 |
-| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | — | ⚪ Backlog |  |
+| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | Mohamed Triki | 🟣 En revue |  |
 | US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | User story | Should have | 5 | S4 | Yessine Koubaa | 🟢 Terminée |  |
 | US-058 | Compléter la documentation OpenAPI | User story | Must have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
 | US-059 | Consulter l'historique des affectations | User story | Should have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
@@ -219,7 +219,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-43 éléments (24 individuels, 19 partagés) · 191 pts · 40 terminés
+44 éléments (25 individuels, 19 partagés) · 194 pts · 40 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -236,6 +236,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | Communications interservices | S2 | 5 | Yessine Koubaa | 🟢 Terminée |
 | US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
+| US-012 | Paginer et filtrer les listes d'équipements | Asset Service — API REST | S3 | 3 | — | 🟣 En revue |
 | US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | API Gateway | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
@@ -368,7 +369,6 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 | ID | Tâche | Sprint | Pts |
 |---|---|---|---:|
-| US-012 | Paginer et filtrer les listes d'équipements | S3 | 3 |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | S5 | 5 |
 
 ## Détail des éléments
@@ -558,7 +558,7 @@ _En tant que client de l'API, je veux des erreurs homogènes et explicites afin 
 
 _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements par statut ou type afin de retrouver rapidement un matériel._
 
-**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** — · **Grille :** C2
+**Épic :** EP-03 · **Sprint :** S3 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** C2
 
 **Critères d’acceptation**
 
@@ -566,6 +566,8 @@ _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements p
 - [ ] Filtres status et type
 - [ ] Réponse paginée documentée dans OpenAPI
 - [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
+
+**Réalisation :** branche `feature/equipment-pagination` · PR [#138](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/138)
 
 </details>
 

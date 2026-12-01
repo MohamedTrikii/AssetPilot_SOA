@@ -9,9 +9,10 @@
 |---|---:|
 | Tâches terminées | 66 / 76 (87 %) |
 | Points terminés | 262 / 296 (89 %) |
-| ⚪ Backlog | 2 |
+| ⚪ Backlog | 1 |
 | 🔵 À faire | 6 |
 | 🟡 En cours | 2 |
+| 🟣 En revue | 1 |
 | 🟢 Terminée | 66 |
 
 ## Ce que chacun a fait
@@ -31,7 +32,7 @@ Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la 
 
 | Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 25 / 28 | 61,8 | 65,3 | 95 % | 35 % | US-033, US-034, US-035 |
+| **Mohamed Triki** | Maintenance Service (gRPC) | 25 / 29 | 61,8 | 68,3 | 90 % | 35 % | US-012, US-033, US-034, US-035 |
 | **Omar Ezzeddine** | API Gateway | 15 / 21 | 23,5 | 35 | 67 % | 13 % | US-033, US-034, US-035, US-044, US-049, US-051 |
 | **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 23 / 28 | 44,8 | 52,3 | 86 % | 25 % | US-033, US-034, US-035, US-037, US-056 |
 | **Yessine Koubaa** | Asset Service (REST) | 22 / 25 | 46,8 | 50,3 | 93 % | 26 % | US-033, US-034, US-035 |

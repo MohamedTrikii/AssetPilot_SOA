@@ -603,8 +603,10 @@
       "points": 3,
       "sprint": "S3",
       "component": "asset",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "in-review",
       "refs": [],
       "title": "Paginer et filtrer les listes d'équipements",
       "story": "En tant que gestionnaire du parc, je veux paginer et filtrer les équipements par statut ou type afin de retrouver rapidement un matériel.",
@@ -616,6 +618,10 @@
       ],
       "grading": [
         "C2"
+      ],
+      "branch": "feature/equipment-pagination",
+      "prs": [
+        138
       ]
     },
     {
