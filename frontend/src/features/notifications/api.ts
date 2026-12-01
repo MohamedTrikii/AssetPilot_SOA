@@ -60,6 +60,43 @@ export function useMarkAllAsRead() {
   })
 }
 
+/** Canaux de notification de l'utilisateur connecté (US-072) */
+export interface NotificationPreferences {
+  recipient: string
+  inApp: boolean
+  email: boolean
+  emailAddress: string | null
+}
+
+export interface UpdatePreferencesRequest {
+  inApp: boolean
+  email: boolean
+  /** Vide : adresse de la fiche employé (ou du service IT) */
+  emailAddress?: string | null
+}
+
+export const preferenceKeys = {
+  mine: ['notifications', 'preferences'] as const,
+}
+
+export function useNotificationPreferences(enabled = true) {
+  return useQuery({
+    queryKey: preferenceKeys.mine,
+    queryFn: ({ signal }) => request<NotificationPreferences>('/notifications/preferences', { signal }),
+    enabled,
+  })
+}
+
+export function useUpdateNotificationPreferences() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdatePreferencesRequest) =>
+      request<NotificationPreferences>('/notifications/preferences', { method: 'PUT', body }),
+    onSuccess: (saved) => queryClient.setQueryData(preferenceKeys.mine, saved),
+    meta: { handledStatuses: [400], successMessage: 'Préférences enregistrées' },
+  })
+}
+
 /** Page ou onglet vers lequel naviguer au clic sur une notification, ou null si elle ne renvoie vers rien. */
 export function notificationLink(notification: AppNotification): string | null {
   const event = notification.eventType?.toLowerCase() ?? ''
