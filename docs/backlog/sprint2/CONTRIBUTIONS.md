@@ -123,7 +123,7 @@
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
 **En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne  
-**Travail minimum :** 22 / 28 tâches terminées · 43,3 / 52,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 23 / 28 tâches terminées · 44,8 / 52,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 2,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -152,6 +152,7 @@
 | US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | 3 | seul | feature/warranty-soap |
 | US-054 | Valider et journaliser les messages SOAP (intercepteurs) | 3 | seul | feature/warranty-soap |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | 5 | seul | feature/asset-register-warranty |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | 3 | avec Yessine | feature/warranty-expiring-list |
 
 ### Terminé — innovation (en plus du travail minimum)
 
@@ -168,7 +169,6 @@
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Yessine |
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Must have | 🔵 À faire | — |
 | US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🟣 En revue | Yessine |
 
 <a id="yessine"></a>
 
@@ -176,7 +176,7 @@
 
 **Rôle :** Asset Service (REST) · GitHub @yesinekoubaa  
 **En bref :** Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations  
-**Travail minimum :** 21 / 25 tâches terminées · 45,3 / 50,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 22 / 25 tâches terminées · 46,8 / 50,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 3 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -202,6 +202,7 @@
 | US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | 5 | seul | feature/asset-service |
 | US-058 | Compléter la documentation OpenAPI | 3 | seul | feature/asset-service |
 | US-059 | Consulter l'historique des affectations | 3 | seul | feature/asset-service |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | 3 | avec Ibrahim | feature/warranty-expiring-list |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | 3 | seul | feature/asset-service |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | 2 | seul | feature/asset-service |
 
@@ -218,7 +219,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Should have | 🟣 En revue | Ibrahim |
 
 ## Tâches sans responsable
 

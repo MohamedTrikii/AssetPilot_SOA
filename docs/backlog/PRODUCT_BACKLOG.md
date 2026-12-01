@@ -5,8 +5,8 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **65** terminés (259 pts, 88 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (6) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (65)
+- **76** éléments, **296** points — **66** terminés (262 pts, 89 %)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (6) · 🟡 En cours (2) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (66)
 
 ## Équipe et charge
 
@@ -14,8 +14,8 @@
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 43 | 191 | 40 | 141,3 | 3,5 | **144,8** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 23 | 45,8 | 9,0 | **54,8** |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 22 | 48,3 | 5,0 | **53,3** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 24 | 47,3 | 7,5 | **54,8** |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
 _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._
@@ -38,7 +38,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
 | C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 7/9 | US-037, US-056 |
-| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 10/12 | US-012, US-060 |
+| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 11/12 | US-012 |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
@@ -128,7 +128,7 @@ Composant : Asset Service (REST) · 5 éléments · 23 pts
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B11 |
 | US-022 | Déclarer une panne de bout en bout | User story | Must have | 5 | S2 | Yessine Koubaa, Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée | B11 |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | User story | Should have | 5 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🟣 En revue |  |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée |  |
 
 ### EP-07 — API Gateway
 
@@ -297,7 +297,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
-29 éléments (12 individuels, 17 partagés) · 97 pts · 23 terminés
+29 éléments (12 individuels, 17 partagés) · 97 pts · 24 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -324,7 +324,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟣 En revue |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟢 Terminée |
 | US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
@@ -333,7 +333,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Yessine Koubaa — Asset Service (REST)
 
-26 éléments (10 individuels, 16 partagés) · 95 pts · 22 terminés
+26 éléments (10 individuels, 16 partagés) · 95 pts · 23 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -357,7 +357,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🟣 En revue |
+| US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -1370,10 +1370,10 @@ _En tant que gestionnaire de parc, je veux la liste des équipements dont la gar
 
 **Critères d’acceptation**
 
-- [ ] GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)
-- [ ] Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements
-- [ ] 503 explicite si le Warranty Service est indisponible ; test d'intégration
-- [ ] Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests
+- [x] GET /api/v1/equipments/warranty-expiring?days=30 (validation : 1 à 365)
+- [x] Appel SOAP ListExpiringWarranties, résultat enrichi avec les équipements
+- [x] 503 explicite si le Warranty Service est indisponible ; test d'intégration
+- [x] Répartition : Ibrahim → appel SOAP ListExpiringWarranties côté Asset · Yessine → endpoint REST, validation et tests
 
 **Dépend de :** US-053
 
