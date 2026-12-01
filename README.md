@@ -154,7 +154,7 @@ Sans Docker, il n'y a pas de RabbitMQ : les événements sont désactivés et au
 | Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084, 8085 |
 | Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
 
-## Fonctionnalités et démonstrations
+Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Les contrats sont regroupés dans [docs/contracts](docs/contracts) pour être consultés sans lancer les services : [OpenAPI](docs/contracts/openapi.yaml), [gRPC](docs/contracts/maintenance.proto), [XSD](docs/contracts/warranty.xsd) et [WSDL](docs/contracts/warranty.wsdl). Les sources maintenues sont [OpenAPI](docs/openapi/openapi.yaml), [proto](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto) et [XSD](warranty-service/src/main/resources/xsd/warranty.xsd) ; les copies proto et XSD embarquées dans l'Asset Service doivent rester synchronisées avec ces originaux.
 
 ### Flux principal : déclarer une panne
 
