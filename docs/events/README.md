@@ -13,6 +13,8 @@ Les événements sont **activés dans Docker Compose** (`EVENTS_ENABLED=true`) e
  asset-service ───────asset.*─────────┘
                                       └──► maintenance.intervention.completed
                                            maintenance.intervention.cancelled ──► asset-service.maintenance-events ──► asset-service
+                                      └──► maintenance.request.created ──► maintenance-service.escalation.wait (TTL, sans consommateur)
+                                               message expiré ──► maintenance-service.escalation.due ──► maintenance-service (US-071)
 
  Message rejeté (illisible, incomplet, ou en échec après 3 tentatives) :
    ──► exchange direct « assetpilot.events.dlx » ──► <file>.dlq   (notification-service.events.dlq, asset-service.maintenance-events.dlq)
@@ -51,13 +53,16 @@ Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommate
 
 | Type | Émetteur | `data` | Consommateurs |
 |---|---|---|---|
-| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description` | notification |
+| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description`, `requestedBy` (`employee:<id>`, si un employé l'a déclarée) | notification, escalade (US-071) |
 | `maintenance.intervention.scheduled` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `scheduledAt` | notification |
 | `maintenance.intervention.status-changed` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `previousStatus`, `status` (ex. `IN_PROGRESS`) | notification |
 | `maintenance.intervention.completed` | maintenance-service | idem, `status` = `COMPLETED` | notification, **asset** |
 | `maintenance.intervention.cancelled` | maintenance-service | idem, `status` = `CANCELLED` | notification, **asset** |
+| `maintenance.request.escalated` | maintenance-service (US-071) | `maintenanceRequestId`, `assetId`, `description`, `createdAt`, `waitedMinutes`, `delayMinutes` | notification |
 | `asset.equipment.assigned` | asset-service | `assignmentId`, `equipmentId`, `assetId`, `equipmentName`, `employeeId`, `employeeName` | notification |
 | `asset.equipment.returned` | asset-service | idem | notification |
+| `asset.warranty.renewed` | asset-service | `assetId`, `equipmentId`, `equipmentName`, `contractNumber`, `provider`, `startDate`, `endDate`, `coverageType` | notification |
+| `asset.warranty.expiring` | asset-service (tâche planifiée, US-072) | `assetId`, `equipmentId`, `equipmentName`, `warrantyId`, `contractNumber`, `provider`, `coverageType`, `endDate`, `daysLeft` | notification |
 
 ## Qui est notifié
 
@@ -69,6 +74,22 @@ Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommate
 | Intervention terminée ou annulée | ✔ | détenteur |
 | Équipement affecté | — | l'employé affecté |
 | Équipement rendu | ✔ | l'employé qui l'a rendu |
+| Garantie renouvelée | ✔ | détenteur |
+| Garantie bientôt expirée | ✔ | détenteur |
+| Demande non prise en charge (escalade) | ✔ (agents IT et administrateur) | — |
+
+### Escalade des demandes non prises en charge (US-071)
+
+- **Message différé.** La file `maintenance-service.escalation.wait` reçoit une copie de chaque `maintenance.request.created`. Elle n'a pas de consommateur et son TTL vaut le délai d'escalade (`ESCALATION_DELAY`, 30 min par défaut). À l'expiration, RabbitMQ envoie le message (dead-letter) vers `maintenance-service.escalation.due`, consommée par le Maintenance Service.
+- **Vérification.** La demande est escaladée seulement si elle est toujours `OPEN`, si aucune intervention n'a été planifiée entre-temps (même annulée depuis) et si elle n'a pas déjà été escaladée (colonne `escalated_at`). Le service publie alors `maintenance.request.escalated` via l'outbox. Un message livré deux fois ne produit qu'une escalade.
+- **Notification.** Le service IT est prévenu : dans l'application, la boîte `it-service` est lue par les agents IT et par l'administrateur ; il reçoit aussi un email (US-072).
+- **Changer le délai.** Le TTL est un argument de la file. Sur un broker existant, supprimer d'abord `maintenance-service.escalation.wait` dans la console RabbitMQ, sinon RabbitMQ refuse la nouvelle déclaration. Pour la démo : `ESCALATION_DELAY=1m` dans `.env`.
+
+### Alerte d'expiration de garantie et emails (US-072)
+
+- **Détection.** Chaque jour à 8 h (`assetpilot.warranty-alerts.cron`), l'Asset Service appelle l'opération SOAP `ListExpiringWarranties` (fenêtre `assetpilot.warranty-alerts.days`, 30 jours par défaut). Il publie `asset.warranty.expiring` pour chaque garantie `ACTIVE` qui n'a pas encore expiré. La table `warranty_alert` garantit **une seule alerte par garantie et par date de fin** : relancer la tâche ne renvoie rien, mais une garantie renouvelée pourra être signalée à nouveau. Pour la démo : `POST /api/v1/equipments/warranty-expiring/alerts` (IT ou admin) lance la tâche tout de suite.
+- **Canaux.** Chaque destinataire choisit ses canaux : application (cloche) et/ou email, via `GET` / `PUT /api/v1/notifications/preferences` (gRPC `GetPreferences` / `UpdatePreferences`). Par défaut, tout le monde reçoit les notifications dans l'application. L'email est activé seulement pour le service IT, vers `MAIL_IT_SERVICE_ADDRESS`. Sans adresse précisée, un employé reçoit les emails sur l'adresse de sa fiche.
+- **Email.** Le Notification Service envoie la copie après le commit (pas de doublon si le message est rejoué). Un échec SMTP est journalisé mais ne bloque pas la notification. En Docker Compose, les emails partent vers **MailHog** : http://localhost:8025.
 
 Le Notification Service connaît le détenteur de chaque équipement grâce aux événements `asset.equipment.assigned` et `returned` (table `asset_holders`). Il n'interroge donc pas l'Asset Service. Les affectations du jeu de démonstration produisent ces événements au premier démarrage.
 

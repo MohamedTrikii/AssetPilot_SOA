@@ -68,7 +68,7 @@ docker compose up -d --build --wait      # à la racine du dépôt
 
 | Méthode | Route | Corps / paramètres | Réponse |
 |---|---|---|---|
-| GET | `/equipments?status=&type=` | filtres optionnels | `EquipmentResponse[]` (pas de pagination côté serveur) |
+| GET | `/equipments?status=&type=&q=&page=&size=&sort=` | filtres, recherche, tri et pagination optionnels | `EquipmentResponse[]` ; total dans `X-Total-Count` / `X-Total-Pages` |
 | GET | `/equipments/{id}` | — | `EquipmentResponse` + en-tête **`ETag`** |
 | POST | `/equipments` | `EquipmentRequest` | 201 + `Location` + `ETag` |
 | PUT | `/equipments/{id}` | `EquipmentRequest` + en-tête **`If-Match` obligatoire** | 200 + nouvel `ETag` |

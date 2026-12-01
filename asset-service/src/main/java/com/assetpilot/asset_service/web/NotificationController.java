@@ -6,6 +6,13 @@ import com.assetpilot.asset_service.dto.NotificationDtos.MarkAllAsReadResult;
 import com.assetpilot.asset_service.dto.NotificationDtos.NotificationList;
 import com.assetpilot.asset_service.dto.NotificationDtos.NotificationView;
 import com.assetpilot.asset_service.dto.NotificationDtos.UnreadCount;
+import com.assetpilot.asset_service.domain.Employee;
+import com.assetpilot.asset_service.dto.NotificationDtos.NotificationPreferencesView;
+import com.assetpilot.asset_service.dto.NotificationDtos.UpdatePreferencesRequest;
+import com.assetpilot.asset_service.repository.EmployeeRepository;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -54,14 +61,49 @@ public class NotificationController {
     private static final Logger log = LoggerFactory.getLogger(NotificationController.class);
 
     static final String IT_SERVICE = "it-service";
+    private static final String EMPLOYEE_PREFIX = "employee:";
 
     private final NotificationGrpcClient client;
+    private final EmployeeRepository employees;
     private final Duration streamDeadline;
 
-    public NotificationController(NotificationGrpcClient client,
+    public NotificationController(NotificationGrpcClient client, EmployeeRepository employees,
                                   @Value("${assetpilot.notification.stream-deadline:30m}") Duration streamDeadline) {
         this.client = client;
+        this.employees = employees;
         this.streamDeadline = streamDeadline;
+    }
+
+    @GetMapping("/preferences")
+    @Operation(summary = "Mes canaux de notification (application, email) — US-072",
+            description = "Valeurs par défaut si rien n'a été choisi : application pour tous ; email pour le service IT "
+                    + "seulement, vers l'adresse configurée.")
+    public NotificationPreferencesView preferences(
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @Parameter(hidden = true) @RequestHeader(value = "X-Employee-Id", required = false) String employeeId,
+            @RequestParam(required = false) String recipient) {
+        return client.getPreferences(recipient(roles, employeeId, recipient));
+    }
+
+    @PutMapping("/preferences")
+    @Operation(summary = "Choisir mes canaux de notification — US-072",
+            description = "Sans adresse, un employé reçoit les emails sur l'adresse de sa fiche. 400 si l'email est "
+                    + "activé sans adresse connue, ou si l'adresse est invalide.")
+    @ApiResponse(responseCode = "400", description = "Adresse invalide ou manquante",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ApiProblemResponse.class)))
+    public NotificationPreferencesView updatePreferences(
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles,
+            @Parameter(hidden = true) @RequestHeader(value = "X-Employee-Id", required = false) String employeeId,
+            @RequestParam(required = false) String recipient,
+            @Valid @RequestBody UpdatePreferencesRequest request) {
+        String mailbox = recipient(roles, employeeId, recipient);
+        String address = request.emailAddress();
+        if ((address == null || address.isBlank()) && mailbox.startsWith(EMPLOYEE_PREFIX)) {
+            address = employees.findById(Long.valueOf(mailbox.substring(EMPLOYEE_PREFIX.length())))
+                    .map(Employee::getEmail).orElse(null);
+        }
+        return client.updatePreferences(mailbox, request.inApp(), request.email(), address);
     }
 
     /** Boîte de notifications de l'utilisateur courant. */
@@ -76,7 +118,7 @@ public class NotificationController {
             return IT_SERVICE;
         }
         if (employeeIdHeader != null && employeeIdHeader.matches("[1-9][0-9]{0,18}")) {
-            return "employee:" + employeeIdHeader;
+            return EMPLOYEE_PREFIX + employeeIdHeader;
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                 "Ce compte n'est relié à aucun employé : aucune notification à afficher");

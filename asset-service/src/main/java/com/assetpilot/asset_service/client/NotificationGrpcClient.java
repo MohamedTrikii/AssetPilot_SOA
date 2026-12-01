@@ -7,6 +7,9 @@ import com.assetpilot.notification.proto.v1.SendMessageRequest;
 import java.util.List;
 
 import com.assetpilot.asset_service.dto.NotificationDtos.NotificationList;
+import com.assetpilot.asset_service.dto.NotificationDtos.NotificationPreferencesView;
+import com.assetpilot.notification.proto.v1.GetPreferencesRequest;
+import com.assetpilot.notification.proto.v1.NotificationPreferences;
 import com.assetpilot.asset_service.dto.NotificationDtos.NotificationView;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
 import com.assetpilot.notification.proto.v1.CountUnreadRequest;
@@ -188,6 +191,31 @@ public class NotificationGrpcClient {
         } catch (StatusRuntimeException e) {
             throw translate(e);
         }
+    }
+
+    /** Canaux de notification d'un destinataire (US-072). */
+    public NotificationPreferencesView getPreferences(String recipient) {
+        try {
+            return toView(stub().getPreferences(GetPreferencesRequest.newBuilder().setRecipient(recipient).build()));
+        } catch (StatusRuntimeException e) {
+            throw translate(e);
+        }
+    }
+
+    public NotificationPreferencesView updatePreferences(String recipient, boolean inApp, boolean email,
+                                                         String emailAddress) {
+        try {
+            return toView(stub().updatePreferences(NotificationPreferences.newBuilder()
+                    .setRecipient(recipient).setInApp(inApp).setEmail(email)
+                    .setEmailAddress(nullToEmpty(emailAddress)).build()));
+        } catch (StatusRuntimeException e) {
+            throw translate(e);
+        }
+    }
+
+    static NotificationPreferencesView toView(NotificationPreferences p) {
+        return new NotificationPreferencesView(p.getRecipient(), p.getInApp(), p.getEmail(),
+                emptyToNull(p.getEmailAddress()));
     }
 
     static MessageView toView(InterventionMessage m, String viewer) {

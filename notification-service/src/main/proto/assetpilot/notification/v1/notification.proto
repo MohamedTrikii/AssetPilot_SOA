@@ -50,6 +50,13 @@ service NotificationService {
 
   // Unaire : messages du fil d'une intervention, du plus ancien au plus récent.
   rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+
+  // Unaire : canaux de notification d'un destinataire (US-072) ; valeurs par défaut s'il n'en a pas choisi.
+  rpc GetPreferences(GetPreferencesRequest) returns (NotificationPreferences);
+
+  // Unaire : enregistre les canaux de notification d'un destinataire (US-072).
+  // INVALID_ARGUMENT si l'adresse est invalide, ou si l'email est activé sans adresse connue.
+  rpc UpdatePreferences(NotificationPreferences) returns (NotificationPreferences);
 }
 
 // ============================================================
@@ -180,4 +187,20 @@ message ListMessagesRequest {
 
 message ListMessagesResponse {
   repeated InterventionMessage messages = 1;
+}
+
+// Canaux de notification d'un destinataire (US-072).
+message NotificationPreferences {
+  // Destinataire ("it-service" ou "employee:<id>").
+  string recipient = 1;
+  // Notification dans l'application (cloche).
+  bool in_app = 2;
+  // Copie par email.
+  bool email = 3;
+  // Adresse de réception ; vide : adresse par défaut du service IT, aucune pour un employé.
+  string email_address = 4;
+}
+
+message GetPreferencesRequest {
+  string recipient = 1;
 }

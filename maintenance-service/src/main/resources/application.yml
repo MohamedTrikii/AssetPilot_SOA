@@ -32,6 +32,16 @@ spring:
     # Traçage (US-043) : le contexte de trace suit aussi les messages RabbitMQ
     template:
       observation-enabled: true
+    # Consommation des échéances d'escalade (US-071) : 3 tentatives, puis la DLQ (pas de remise en file infinie)
+    listener:
+      simple:
+        observation-enabled: true
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+        default-requeue-rejected: false
 
 # Événements métier : désactivés par défaut (mode local et tests), activés dans Docker Compose
 assetpilot:
@@ -43,6 +53,15 @@ assetpilot:
       poll-interval: 1000
       batch-size: 50
       retention: 7d
+    dead-letter-exchange: assetpilot.events.dlx
+  # Escalade des demandes non prises en charge (US-071) : une demande encore OPEN après ce délai est
+  # signalée au service IT et à l'administrateur. Délai porté par le TTL de la file d'attente.
+  escalation:
+    enabled: ${ESCALATION_ENABLED:true}
+    delay: ${ESCALATION_DELAY:30m}
+    wait-queue: maintenance-service.escalation.wait
+    due-queue: maintenance-service.escalation.due
+    dead-letter-queue: maintenance-service.escalation.dlq
 
 # Port HTTP d'administration (Actuator / healthcheck uniquement)
 server:

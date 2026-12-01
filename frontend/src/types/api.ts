@@ -256,3 +256,22 @@ export interface ProblemDetail {
   /** Code distant : FAILED_PRECONDITION, CIRCUIT_OPEN, WARRANTY_NOT_FOUND… */
   remoteCode?: string
 }
+
+// ------------------------------------------------------------------ portail employé (US-070)
+
+/** GET /me/equipments : équipement actuellement affecté à l'employé connecté */
+export interface MyEquipment {
+  assignmentId: number
+  assignedAt: string
+  equipment: EquipmentResponse
+}
+
+/** GET /me/tickets : demande déclarée par l'employé ou portant sur l'un de ses équipements */
+export interface MyTicket {
+  equipmentId: number | null
+  equipmentName: string | null
+  maintenanceRequest: MaintenanceRequestInfo
+  /** Dernière intervention, null si aucune n'est encore planifiée */
+  latestIntervention: InterventionInfo | null
+  declaredByMe: boolean
+}

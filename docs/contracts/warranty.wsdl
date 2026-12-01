@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="http://assetpilot.com/warranty/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://assetpilot.com/warranty/v1" targetNamespace="http://assetpilot.com/warranty/v1">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://assetpilot.com/warranty/v1">
+
+    <!-- =================================================================== -->
+    <!-- Operations: CheckWarranty                                           -->
+    <!-- =================================================================== -->
+    <xs:element name="CheckWarrantyRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="CheckWarrantyResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+                <xs:element name="isCovered" type="xs:boolean"/>
+                <xs:element name="status" type="tns:WarrantyStatus"/>
+                <xs:element minOccurs="0" name="expiryDate" type="xs:date"/>
+                <xs:element minOccurs="0" name="coverageType" type="tns:CoverageType"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Operations: GetWarrantyDetails                                      -->
+    <!-- =================================================================== -->
+    <xs:element name="GetWarrantyDetailsRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="GetWarrantyDetailsResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranty" type="tns:WarrantyDetails"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Operations: RegisterWarranty                                        -->
+    <!-- =================================================================== -->
+    <xs:element name="RegisterWarrantyRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+                <xs:element name="contractNumber" type="xs:string"/>
+                <xs:element name="provider" type="xs:string"/>
+                <xs:element name="startDate" type="xs:date"/>
+                <xs:element name="endDate" type="xs:date"/>
+                <xs:element name="coverageType" type="tns:CoverageType"/>
+                <xs:element name="slaLevel" type="xs:string"/>
+                <xs:element minOccurs="0" name="terms" type="xs:string"/>
+                <xs:element minOccurs="0" name="supportContact" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="RegisterWarrantyResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranty" type="tns:WarrantyDetails"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Operations: RenewWarranty                                           -->
+    <!-- =================================================================== -->
+    <xs:element name="RenewWarrantyRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+                <xs:element name="contractNumber" type="xs:string"/>
+                <xs:element name="provider" type="xs:string"/>
+                <xs:element name="startDate" type="xs:date"/>
+                <xs:element name="endDate" type="xs:date"/>
+                <xs:element name="coverageType" type="tns:CoverageType"/>
+                <xs:element name="slaLevel" type="xs:string"/>
+                <xs:element minOccurs="0" name="terms" type="xs:string"/>
+                <xs:element minOccurs="0" name="supportContact" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="RenewWarrantyResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="warranty" type="tns:WarrantyDetails"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Operations: ListExpiringWarranties                                 -->
+    <!-- =================================================================== -->
+    <xs:element name="ListExpiringWarrantiesRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="days" type="xs:int"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ListExpiringWarrantiesResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element maxOccurs="unbounded" minOccurs="0" name="warranties" type="tns:WarrantyDetails"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- SOAP Fault Detail (Payload for custom SOAP Faults)                  -->
+    <!-- =================================================================== -->
+    <xs:element name="ServiceFault">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="errorCode" type="xs:string"/>
+                <xs:element name="errorMessage" type="xs:string"/>
+                <xs:element minOccurs="0" name="assetId" type="xs:string"/>
+                <xs:element name="timestamp" type="xs:dateTime"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Domain Types and Enumerations                                       -->
+    <!-- =================================================================== -->
+    <xs:simpleType name="WarrantyStatus">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="ACTIVE"/>
+            <xs:enumeration value="EXPIRED"/>
+            <xs:enumeration value="VOIDED"/>
+            <xs:enumeration value="PENDING"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="CoverageType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="STANDARD"/>
+            <xs:enumeration value="PREMIUM"/>
+            <xs:enumeration value="EXTENDED"/>
+            <xs:enumeration value="PARTS_ONLY"/>
+            <xs:enumeration value="LABOR_ONLY"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="WarrantyDetails">
+        <xs:sequence>
+            <xs:element name="id" type="xs:string"/>
+            <xs:element name="assetId" type="xs:string"/>
+            <xs:element name="contractNumber" type="xs:string"/>
+            <xs:element name="provider" type="xs:string"/>
+            <xs:element name="startDate" type="xs:date"/>
+            <xs:element name="endDate" type="xs:date"/>
+            <xs:element name="status" type="tns:WarrantyStatus"/>
+            <xs:element name="coverageType" type="tns:CoverageType"/>
+            <xs:element name="slaLevel" type="xs:string"/>
+            <xs:element name="terms" type="xs:string"/>
+            <xs:element minOccurs="0" name="supportContact" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="RegisterWarrantyResponse">
+    <wsdl:part element="tns:RegisterWarrantyResponse" name="RegisterWarrantyResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CheckWarrantyRequest">
+    <wsdl:part element="tns:CheckWarrantyRequest" name="CheckWarrantyRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RegisterWarrantyRequest">
+    <wsdl:part element="tns:RegisterWarrantyRequest" name="RegisterWarrantyRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetWarrantyDetailsRequest">
+    <wsdl:part element="tns:GetWarrantyDetailsRequest" name="GetWarrantyDetailsRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListExpiringWarrantiesResponse">
+    <wsdl:part element="tns:ListExpiringWarrantiesResponse" name="ListExpiringWarrantiesResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RenewWarrantyRequest">
+    <wsdl:part element="tns:RenewWarrantyRequest" name="RenewWarrantyRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetWarrantyDetailsResponse">
+    <wsdl:part element="tns:GetWarrantyDetailsResponse" name="GetWarrantyDetailsResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CheckWarrantyResponse">
+    <wsdl:part element="tns:CheckWarrantyResponse" name="CheckWarrantyResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListExpiringWarrantiesRequest">
+    <wsdl:part element="tns:ListExpiringWarrantiesRequest" name="ListExpiringWarrantiesRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ServiceFault">
+    <wsdl:part element="tns:ServiceFault" name="ServiceFault">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="RenewWarrantyResponse">
+    <wsdl:part element="tns:RenewWarrantyResponse" name="RenewWarrantyResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="WarrantyPort">
+    <wsdl:operation name="RegisterWarranty">
+      <wsdl:input message="tns:RegisterWarrantyRequest" name="RegisterWarrantyRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:RegisterWarrantyResponse" name="RegisterWarrantyResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CheckWarranty">
+      <wsdl:input message="tns:CheckWarrantyRequest" name="CheckWarrantyRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:CheckWarrantyResponse" name="CheckWarrantyResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetWarrantyDetails">
+      <wsdl:input message="tns:GetWarrantyDetailsRequest" name="GetWarrantyDetailsRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:GetWarrantyDetailsResponse" name="GetWarrantyDetailsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListExpiringWarranties">
+      <wsdl:input message="tns:ListExpiringWarrantiesRequest" name="ListExpiringWarrantiesRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ListExpiringWarrantiesResponse" name="ListExpiringWarrantiesResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RenewWarranty">
+      <wsdl:input message="tns:RenewWarrantyRequest" name="RenewWarrantyRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:RenewWarrantyResponse" name="RenewWarrantyResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Service">
+      <wsdl:fault message="tns:ServiceFault" name="ServiceFault">
+    </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="WarrantyPortSoap11" type="tns:WarrantyPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="RegisterWarranty">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="RegisterWarrantyRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="RegisterWarrantyResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CheckWarranty">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CheckWarrantyRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CheckWarrantyResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetWarrantyDetails">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetWarrantyDetailsRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetWarrantyDetailsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListExpiringWarranties">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ListExpiringWarrantiesRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListExpiringWarrantiesResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RenewWarranty">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="RenewWarrantyRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="RenewWarrantyResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Service">
+      <soap:operation soapAction=""/>
+      <wsdl:fault name="ServiceFault">
+        <soap:fault name="ServiceFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="WarrantyPortService">
+    <wsdl:port binding="tns:WarrantyPortSoap11" name="WarrantyPortSoap11">
+      <soap:address location="http://localhost:8082/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

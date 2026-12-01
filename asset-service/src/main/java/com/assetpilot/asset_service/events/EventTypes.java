@@ -7,6 +7,8 @@ public final class EventTypes {
     public static final String EQUIPMENT_ASSIGNED = "asset.equipment.assigned";
     public static final String EQUIPMENT_RETURNED = "asset.equipment.returned";
     public static final String WARRANTY_RENEWED = "asset.warranty.renewed";
+    /** Garantie active qui expire bientôt (tâche planifiée, US-072) */
+    public static final String WARRANTY_EXPIRING = "asset.warranty.expiring";
 
     /** Consommés : fin de maintenance publiée par le Maintenance Service. */
     public static final String INTERVENTION_COMPLETED = "maintenance.intervention.completed";

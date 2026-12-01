@@ -38,6 +38,8 @@ interface DeclareBreakdownDialogProps {
   equipment: EquipmentResponse
   onClose: () => void
   onDeclared: (ticket: MaintenanceTicket) => void
+  /** Proposer de planifier l'intervention (service IT) ; un employé déclare seulement la panne (US-070) */
+  allowSchedule?: boolean
 }
 
 /** Déclarer une panne : vérification de garantie (SOAP) puis demande et intervention (gRPC). */
@@ -51,11 +53,11 @@ export function DeclareBreakdownDialog(props: DeclareBreakdownDialogProps) {
 }
 
 /** Monté à l'ouverture et démonté à la fermeture par MUI : chaque ouverture repart d'un état neuf. */
-function DeclareBreakdownDialogContent({ equipment, onClose, onDeclared, mutation }: DeclareBreakdownDialogProps & { mutation: ReturnType<typeof useDeclareBreakdown> }) {
+function DeclareBreakdownDialogContent({ equipment, onClose, onDeclared, mutation, allowSchedule = true }: DeclareBreakdownDialogProps & { mutation: ReturnType<typeof useDeclareBreakdown> }) {
   const [formError, setFormError] = useState<string | null>(null)
   const { control, handleSubmit, setError } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { description: '', schedule: true, scheduledAt: tomorrowMorningLocal() },
+    defaultValues: { description: '', schedule: allowSchedule, scheduledAt: tomorrowMorningLocal() },
   })
   const schedule = useWatch({ control, name: 'schedule' })
 
@@ -100,7 +102,7 @@ function DeclareBreakdownDialogContent({ equipment, onClose, onDeclared, mutatio
                   error={!!fieldState.error} helperText={fieldState.error?.message} />
               )}
             />
-            <Controller
+            {allowSchedule && <Controller
               name="schedule"
               control={control}
               render={({ field }) => (
@@ -109,7 +111,7 @@ function DeclareBreakdownDialogContent({ equipment, onClose, onDeclared, mutatio
                   label="Planifier une intervention maintenant"
                 />
               )}
-            />
+            />}
             {schedule && (
               <Controller
                 name="scheduledAt"
