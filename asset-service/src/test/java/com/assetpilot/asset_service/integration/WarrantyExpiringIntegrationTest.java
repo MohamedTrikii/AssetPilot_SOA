@@ -1,5 +1,8 @@
 package com.assetpilot.asset_service.integration;
 
+import com.assetpilot.asset_service.domain.Equipment;
+import com.assetpilot.asset_service.domain.EquipmentType;
+import com.assetpilot.asset_service.repository.EquipmentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,9 +44,13 @@ class WarrantyExpiringIntegrationTest {
 
     private static final String NS = "http://assetpilot.com/warranty/v1";
     private static final String ENDPOINT = "/api/v1/equipments/warranty-expiring";
+    private static final String ENRICHED_ASSET_TAG = "AST-EXP-TEST-001";
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private EquipmentRepository equipmentRepository;
 
     @Autowired
     private WebServiceTemplate warrantyWebServiceTemplate;
@@ -66,11 +73,18 @@ class WarrantyExpiringIntegrationTest {
     @Test
     @DisplayName("Nominal : 2 garanties expirant dans les 30 jours — SOAP ListExpiringWarranties appelé avec days=30")
     void listExpiringWarranties_nominal() throws Exception {
+        Equipment equipment = new Equipment();
+        equipment.setAssetTag(ENRICHED_ASSET_TAG);
+        equipment.setName("Warranty test laptop");
+        equipment.setType(EquipmentType.LAPTOP);
+        equipment.setSerialNumber("SERIAL-EXP-TEST-001");
+        equipmentRepository.saveAndFlush(equipment);
+
         String soapResponse = """
                 <ns2:ListExpiringWarrantiesResponse xmlns:ns2="http://assetpilot.com/warranty/v1">
                     <ns2:warranties>
                         <ns2:id>WAR-1001</ns2:id>
-                        <ns2:assetId>AST-001</ns2:assetId>
+                        <ns2:assetId>%s</ns2:assetId>
                         <ns2:contractNumber>DELL-PRO-2024-001</ns2:contractNumber>
                         <ns2:provider>Dell Technologies</ns2:provider>
                         <ns2:startDate>2024-01-01</ns2:startDate>
@@ -95,7 +109,7 @@ class WarrantyExpiringIntegrationTest {
                         <ns2:supportContact>support@hp.com</ns2:supportContact>
                     </ns2:warranties>
                 </ns2:ListExpiringWarrantiesResponse>
-                """;
+                """.formatted(ENRICHED_ASSET_TAG);
 
         soapServer.expect(
                         xpath("//ns:ListExpiringWarrantiesRequest/ns:days", java.util.Map.of("ns", NS))
@@ -105,11 +119,13 @@ class WarrantyExpiringIntegrationTest {
         mvc.perform(get(ENDPOINT).param("days", "30").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].assetId", is("AST-001")))
+                .andExpect(jsonPath("$[0].assetId", is(ENRICHED_ASSET_TAG)))
                 .andExpect(jsonPath("$[0].warrantyId", is("WAR-1001")))
                 .andExpect(jsonPath("$[0].provider", is("Dell Technologies")))
                 .andExpect(jsonPath("$[0].endDate", is("2026-12-15")))
                 .andExpect(jsonPath("$[0].status", is("ACTIVE")))
+                .andExpect(jsonPath("$[0].equipmentName", is("Warranty test laptop")))
+                .andExpect(jsonPath("$[0].equipmentType", is("LAPTOP")))
                 .andExpect(jsonPath("$[1].assetId", is("AST-002")))
                 .andExpect(jsonPath("$[1].endDate", is("2026-12-20")));
 
@@ -150,6 +166,13 @@ class WarrantyExpiringIntegrationTest {
     }
 
     @Test
+    @DisplayName("days non numérique → 400")
+    void listExpiringWarranties_daysNonNumeric_returnsBadRequest() throws Exception {
+        mvc.perform(get(ENDPOINT).param("days", "invalid").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("days=366 → 400 (hors de [1,365])")
     void listExpiringWarranties_daysOver365_returnsBadRequest() throws Exception {
         mvc.perform(get(ENDPOINT).param("days", "366").accept(MediaType.APPLICATION_JSON))
@@ -169,6 +192,25 @@ class WarrantyExpiringIntegrationTest {
                 .andRespond(withPayload(new StringSource(soapResponse)));
 
         mvc.perform(get(ENDPOINT).param("days", "365").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        soapServer.verify();
+    }
+
+    @Test
+    @DisplayName("days=1 → 200 et transmission de la borne minimale au SOAP")
+    void listExpiringWarranties_daysOne_isAccepted() throws Exception {
+        String soapResponse = """
+                <ns2:ListExpiringWarrantiesResponse xmlns:ns2="http://assetpilot.com/warranty/v1"/>
+                """;
+
+        soapServer.expect(
+                        xpath("//ns:ListExpiringWarrantiesRequest/ns:days", java.util.Map.of("ns", NS))
+                                .evaluatesTo("1"))
+                .andRespond(withPayload(new StringSource(soapResponse)));
+
+        mvc.perform(get(ENDPOINT).param("days", "1").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
 
