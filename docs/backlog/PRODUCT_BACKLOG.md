@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **76** éléments, **296** points — **61** terminés (245 pts, 83 %)
-- Statuts : ⚪ Backlog (2) · 🔵 À faire (9) · 🟡 En cours (2) · 🟣 En revue (2) · 🔴 Bloquée (0) · 🟢 Terminée (61)
+- Statuts : ⚪ Backlog (2) · 🔵 À faire (8) · 🟡 En cours (2) · 🟣 En revue (3) · 🔴 Bloquée (0) · 🟢 Terminée (61)
 
 ## Équipe et charge
 
@@ -210,7 +210,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | User story | Could have | 5 | S5 | Mohamed Triki | 🔵 À faire |  |
 | US-071 | Escalade automatique des tickets non pris en charge | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
-| US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🔵 À faire |  |
+| US-072 | Alerte d’expiration de garantie et notifications par email | User story | Could have | 3 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🟣 En revue |  |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | User story | Could have | 3 | S5 | Yessine Koubaa | 🟢 Terminée |  |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
@@ -259,7 +259,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-069 | Messagerie employé ↔ service IT attachée aux interventions | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🔵 À faire |
 | US-071 | Escalade automatique des tickets non pris en charge | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
-| US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🔵 À faire |
+| US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟣 En revue |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟣 En revue |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -1582,6 +1582,8 @@ _En tant qu'agent IT, je veux être prévenu avant l'expiration d'une garantie a
 - [ ] Préférences de notification par utilisateur (application, email)
 
 **Dépend de :** US-067
+
+**Réalisation :** branche `feature/warranty-expiry-alerts`
 
 </details>
 

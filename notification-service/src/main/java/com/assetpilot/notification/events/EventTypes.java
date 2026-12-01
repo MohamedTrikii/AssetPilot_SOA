@@ -12,6 +12,8 @@ public final class EventTypes {
     public static final String EQUIPMENT_ASSIGNED = "asset.equipment.assigned";
     public static final String EQUIPMENT_RETURNED = "asset.equipment.returned";
     public static final String WARRANTY_RENEWED = "asset.warranty.renewed";
+    /** Garantie qui expire bientôt, détectée par la tâche planifiée de l'Asset Service (US-072) */
+    public static final String WARRANTY_EXPIRING = "asset.warranty.expiring";
 
     private EventTypes() {
     }

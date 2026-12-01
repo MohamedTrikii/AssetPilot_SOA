@@ -75,6 +75,9 @@ class EquipmentControllerWebMvcTest {
     @MockBean
     private EquipmentRecommendationService recommendationService;
 
+    @MockBean
+    private com.assetpilot.asset_service.service.WarrantyExpiryAlertService warrantyAlertService;
+
     @Test
     void listReturnsJsonWithoutCollectionEtagAndGetReturnsEquipmentEtag() throws Exception {
         Equipment listed = equipment(EQUIPMENT_ID, VERSION);

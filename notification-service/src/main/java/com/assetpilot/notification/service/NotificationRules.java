@@ -120,6 +120,22 @@ public class NotificationRules {
                         "La garantie de votre équipement " + asset + " a été renouvelée jusqu'au " + endDate + ".",
                         asset, equipmentId)));
             }
+            case EventTypes.WARRANTY_EXPIRING -> {
+                String asset = required(event, "assetId");
+                String endDate = required(event, "endDate");
+                String ref = Optional.ofNullable(event.text("warrantyId")).orElse(event.text("contractNumber"));
+                Long daysLeft = event.number("daysLeft");
+                String delay = daysLeft == null ? "bientôt"
+                        : daysLeft <= 0 ? "aujourd'hui"
+                        : daysLeft == 1 ? "dans 1 jour" : "dans " + daysLeft + " jours";
+                String provider = Optional.ofNullable(event.text("provider")).map(p -> " (" + p + ")").orElse("");
+                drafts.add(it(MAINTENANCE, "Garantie bientôt expirée",
+                        "La garantie de " + equipmentLabel(event, asset) + provider + " expire " + delay
+                                + ", le " + endDate + ". Pensez à la renouveler.", asset, ref));
+                holder.ifPresent(h -> drafts.add(employee(h, MAINTENANCE, "Garantie bientôt expirée",
+                        "La garantie de votre équipement " + asset + " expire le " + endDate
+                                + ". Le service IT a été prévenu.", asset, ref)));
+            }
             default -> {
                 // Type non géré par ce service : aucune notification
             }
