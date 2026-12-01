@@ -146,6 +146,14 @@ curl -X PUT "http://localhost:8081/api/v1/notifications/preferences?recipient=em
 
 Une demande de maintenance encore `OPEN` après `ESCALATION_DELAY` (30 min par défaut), sans aucune intervention planifiée, est escaladée au service IT et à l'administrateur : notification « Demande non prise en charge » et email. Le délai repose sur un message différé RabbitMQ (file à TTL + dead-letter exchange), sans tâche planifiée. Une demande n'est escaladée qu'une fois. Pour la démo, mettre `ESCALATION_DELAY=1m` dans `.env`, déclarer une panne puis attendre une minute. Détails : [docs/events](docs/events/README.md#escalade-des-demandes-non-prises-en-charge-us-071).
 
+### Portail employé (US-070)
+
+Un employé connecté voit deux pages dans le menu :
+- **Mes équipements** (`GET /api/v1/me/equipments`) : ses affectations en cours, avec un bouton « Déclarer une panne ». Un employé ne peut déclarer une panne que sur un équipement qui lui est affecté (403 sinon). La demande garde son auteur (`requested_by`) et le service IT est notifié.
+- **Mes tickets** (`GET /api/v1/me/tickets`) : ses demandes et celles qui portent sur ses équipements, avec le statut de la demande, la dernière intervention et l'accès au fil de messages. L'Asset Service les obtient du Maintenance Service par la RPC gRPC `ListMaintenanceRequests`.
+
+L'employé vient du jeton Keycloak (en-tête `X-Employee-Id` posé par la Gateway). Sans sécurité, la page propose de choisir l'employé et l'API prend `?employeeId=`.
+
 Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'a accès ni aux services ni aux bases. Prometheus est sur les deux réseaux. Pendant la démonstration de panne ci-dessus, ouvrir http://localhost:3001 (`admin` / `admin`, modifiable dans `.env`) : `warranty-service` passe à `DOWN`, puis le circuit `warranty` passe à `OPEN` (rouge) et revient à `CLOSED` après le rétablissement.
 
 ### Authentification (Keycloak)

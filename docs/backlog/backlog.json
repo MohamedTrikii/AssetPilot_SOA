@@ -2607,7 +2607,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "in-review",
       "refs": [],
       "grading": [
         "BONUS"
@@ -2623,7 +2623,8 @@
         "Page « Mes équipements » limitée aux affectations de l’employé connecté",
         "Déclaration de panne depuis un équipement : intervention créée et service IT notifié",
         "Page « Mes tickets » avec statut et accès au fil de messages"
-      ]
+      ],
+      "branch": "feature/employee-portal"
     },
     {
       "id": "US-071",
