@@ -75,7 +75,7 @@
 | US-070 | Portail employé : mes équipements, déclarer une panne, mes tickets | Could have | 🔵 À faire | — |
 | US-071 | Escalade automatique des tickets non pris en charge | Could have | 🔵 À faire | — |
 | US-072 | Alerte d’expiration de garantie et notifications par email | Could have | 🔵 À faire | — |
-| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Could have | 🔵 À faire | — |
+| US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Could have | 🟣 En revue | — |
 
 <a id="omar"></a>
 
