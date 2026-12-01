@@ -12,11 +12,13 @@ import com.assetpilot.asset_service.repository.AssignmentRepository;
 import com.assetpilot.asset_service.repository.EquipmentRepository;
 import jakarta.persistence.OptimisticLockException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumSet;
-import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 @Service
@@ -35,8 +37,16 @@ public class EquipmentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Equipment> findAll(EquipmentStatus status, EquipmentType type) {
-        return equipmentRepository.search(status, type);
+    public Page<Equipment> search(EquipmentStatus status, EquipmentType type, String query, Pageable pageable) {
+        return equipmentRepository.search(status, type, likePattern(query), pageable);
+    }
+
+    /** Motif LIKE insensible à la casse ; % et _ saisis par l'utilisateur sont pris littéralement. */
+    static String likePattern(String query) {
+        if (query == null || query.isBlank()) return null;
+        String escaped = query.trim().toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 
     @Transactional(readOnly = true)
