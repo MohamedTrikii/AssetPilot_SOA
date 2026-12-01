@@ -13,6 +13,8 @@ import com.assetpilot.warranty.soap.v1.ListExpiringWarrantiesRequest;
 import com.assetpilot.warranty.soap.v1.ListExpiringWarrantiesResponse;
 import com.assetpilot.warranty.soap.v1.RegisterWarrantyRequest;
 import com.assetpilot.warranty.soap.v1.RegisterWarrantyResponse;
+import com.assetpilot.warranty.soap.v1.RenewWarrantyRequest;
+import com.assetpilot.warranty.soap.v1.RenewWarrantyResponse;
 import com.assetpilot.warranty.soap.v1.WarrantyDetails;
 import com.assetpilot.warranty.soap.v1.WarrantyStatus;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
@@ -32,7 +34,8 @@ import java.util.List;
  * 1. CheckWarranty              : vérifie la couverture et la validité.
  * 2. GetWarrantyDetails         : détail complet du contrat.
  * 3. RegisterWarranty  (US-052) : enregistre une nouvelle garantie.
- * 4. ListExpiringWarranties (US-053) : liste les garanties expirant bientôt.
+ * 4. RenewWarranty             : met à jour la garantie d'un équipement existant.
+ * 5. ListExpiringWarranties (US-053) : liste les garanties expirant bientôt.
  */
 @Endpoint
 public class WarrantyEndpoint {
@@ -125,6 +128,29 @@ public class WarrantyEndpoint {
         return response;
     }
 
+    @PayloadRoot(namespace = WebServiceConfig.NAMESPACE_URI, localPart = "RenewWarrantyRequest")
+    @ResponsePayload
+    public RenewWarrantyResponse renewWarranty(@RequestPayload RenewWarrantyRequest request) {
+        if (request == null) {
+            throw new InvalidContractException("La requête RenewWarrantyRequest ne peut pas être nulle.");
+        }
+
+        LocalDate startDate = toLocalDate(request.getStartDate());
+        LocalDate endDate = toLocalDate(request.getEndDate());
+        WarrantyEntity.CoverageType coverageType = request.getCoverageType() != null
+                ? WarrantyEntity.CoverageType.valueOf(request.getCoverageType().value())
+                : null;
+
+        WarrantyEntity saved = warrantyService.renewWarranty(
+                request.getAssetId(), request.getContractNumber(), request.getProvider(),
+                startDate, endDate, coverageType, request.getSlaLevel(),
+                request.getTerms(), request.getSupportContact());
+
+        RenewWarrantyResponse response = new RenewWarrantyResponse();
+        response.setWarranty(toWarrantyDetails(saved));
+        return response;
+    }
+
     // -------------------------------------------------------------------------
     // ListExpiringWarranties — US-053
     // -------------------------------------------------------------------------
@@ -176,5 +202,9 @@ public class WarrantyEndpoint {
         } catch (DatatypeConfigurationException e) {
             throw new IllegalStateException("Impossible de convertir la date : " + date, e);
         }
+    }
+
+    private LocalDate toLocalDate(XMLGregorianCalendar date) {
+        return date == null ? null : LocalDate.of(date.getYear(), date.getMonth(), date.getDay());
     }
 }

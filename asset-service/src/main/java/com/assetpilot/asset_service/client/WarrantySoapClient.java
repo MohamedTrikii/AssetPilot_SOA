@@ -5,10 +5,15 @@ import com.assetpilot.asset_service.client.warranty.soap.CheckWarrantyResponse;
 import com.assetpilot.asset_service.client.warranty.soap.CoverageType;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsRequest;
 import com.assetpilot.asset_service.client.warranty.soap.GetWarrantyDetailsResponse;
+import com.assetpilot.asset_service.client.warranty.soap.ListExpiringWarrantiesRequest;
+import com.assetpilot.asset_service.client.warranty.soap.ListExpiringWarrantiesResponse;
 import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyRequest;
 import com.assetpilot.asset_service.client.warranty.soap.RegisterWarrantyResponse;
+import com.assetpilot.asset_service.client.warranty.soap.RenewWarrantyRequest;
+import com.assetpilot.asset_service.client.warranty.soap.RenewWarrantyResponse;
 import com.assetpilot.asset_service.client.warranty.soap.ServiceFault;
 import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
+import com.assetpilot.asset_service.dto.MaintenanceDtos.ExpiringWarrantyItem;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
 import com.assetpilot.asset_service.exception.RemoteServiceException;
@@ -35,6 +40,7 @@ import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.time.LocalDate;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * Client SOAP du Warranty Service (opérations CheckWarranty et GetWarrantyDetails).
@@ -176,6 +182,14 @@ public class WarrantySoapClient {
                 details.endDate(), details.coverageType(), "Garantie enregistrée avec succès", true);
     }
 
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public WarrantyCoverage renewWarranty(String assetTag, WarrantyRegistrationRequest req) {
+        WarrantyDetails details = doRenewWarranty(assetTag, req);
+        return new WarrantyCoverage(details.assetTag(), true, details.status(),
+                details.endDate(), details.coverageType(), "Garantie renouvelée avec succès", true);
+    }
+
     /** Repli en cas d'erreur de communication avec le Warranty Service. */
     WarrantyCoverage unverifiedRegisterWarranty(String assetTag, WarrantyRegistrationRequest req, RemoteServiceException e) {
         log.warn("Enregistrement de garantie impossible pour {} : {} — repli UNKNOWN", assetTag, e.getMessage());
@@ -197,15 +211,7 @@ public class WarrantySoapClient {
         request.setProvider(req.provider());
         request.setStartDate(toXmlCalendar(req.startDate()));
         request.setEndDate(toXmlCalendar(req.endDate()));
-        if (req.coverageType() != null) {
-            try {
-                request.setCoverageType(CoverageType.fromValue(req.coverageType().trim().toUpperCase()));
-            } catch (IllegalArgumentException e) {
-                request.setCoverageType(CoverageType.STANDARD);
-            }
-        } else {
-            request.setCoverageType(CoverageType.STANDARD);
-        }
+        request.setCoverageType(toSoapCoverageType(req.coverageType()));
         request.setSlaLevel(req.slaLevel() != null ? req.slaLevel() : "STANDARD");
         request.setTerms(req.terms());
         request.setSupportContact(req.supportContact());
@@ -213,11 +219,88 @@ public class WarrantySoapClient {
         try {
             RegisterWarrantyResponse response = (RegisterWarrantyResponse) template.marshalSendAndReceive(request);
             var w = response.getWarranty();
-            return new WarrantyDetails(w.getId(), w.getAssetId(), w.getContractNumber(), w.getProvider(),
-                    toLocalDate(w.getStartDate()), toLocalDate(w.getEndDate()),
-                    w.getStatus() != null ? w.getStatus().value() : null,
-                    w.getCoverageType() != null ? w.getCoverageType().value() : null,
-                    w.getSlaLevel(), w.getTerms(), w.getSupportContact());
+            return toWarrantyDetails(w);
+        } catch (SoapFaultClientException fault) {
+            throw translateFault(fault, extractServiceFault(fault));
+        } catch (WebServiceException e) {
+            throw translateTransport(e);
+        }
+    }
+
+    private WarrantyDetails doRenewWarranty(String assetTag, WarrantyRegistrationRequest req) {
+        RenewWarrantyRequest request = new RenewWarrantyRequest();
+        request.setAssetId(assetTag);
+        request.setContractNumber(req.contractNumber());
+        request.setProvider(req.provider());
+        request.setStartDate(toXmlCalendar(req.startDate()));
+        request.setEndDate(toXmlCalendar(req.endDate()));
+        request.setCoverageType(toSoapCoverageType(req.coverageType()));
+        request.setSlaLevel(req.slaLevel() != null ? req.slaLevel() : "STANDARD");
+        request.setTerms(req.terms());
+        request.setSupportContact(req.supportContact());
+
+        try {
+            RenewWarrantyResponse response = (RenewWarrantyResponse) template.marshalSendAndReceive(request);
+            return toWarrantyDetails(response.getWarranty());
+        } catch (SoapFaultClientException fault) {
+            throw translateFault(fault, extractServiceFault(fault));
+        } catch (WebServiceException e) {
+            throw translateTransport(e);
+        }
+    }
+
+    private static CoverageType toSoapCoverageType(String coverageType) {
+        if (coverageType != null) {
+            try {
+                return CoverageType.fromValue(coverageType.trim().toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+                return CoverageType.STANDARD;
+            }
+        }
+        return CoverageType.STANDARD;
+    }
+
+    private static WarrantyDetails toWarrantyDetails(
+            com.assetpilot.asset_service.client.warranty.soap.WarrantyDetails warranty) {
+        return new WarrantyDetails(warranty.getId(), warranty.getAssetId(), warranty.getContractNumber(),
+                warranty.getProvider(), toLocalDate(warranty.getStartDate()), toLocalDate(warranty.getEndDate()),
+                warranty.getStatus() != null ? warranty.getStatus().value() : null,
+                warranty.getCoverageType() != null ? warranty.getCoverageType().value() : null,
+                warranty.getSlaLevel(), warranty.getTerms(), warranty.getSupportContact());
+    }
+
+    // -------------------------------------------------------------------------
+    // US-121 : ListExpiringWarranties
+    // -------------------------------------------------------------------------
+
+    /**
+     * Appel SOAP ListExpiringWarranties vers le Warranty Service.
+     * Retourne la liste des contrats dont l'expiration tombe dans les {@code days} jours.
+     * Les pannes transitoires sont rejouées ; si le circuit est ouvert, l'appel échoue
+     * immédiatement avec HTTP 503.
+     *
+     * @param days fenêtre en jours (1–365)
+     * @return liste (peut être vide si aucune garantie n'expire dans la fenêtre)
+     */
+    @Retry(name = ResilienceNames.WARRANTY)
+    @CircuitBreaker(name = ResilienceNames.WARRANTY)
+    public List<ExpiringWarrantyItem> listExpiringWarranties(int days) {
+        ListExpiringWarrantiesRequest request = new ListExpiringWarrantiesRequest();
+        request.setDays(days);
+        try {
+            ListExpiringWarrantiesResponse response =
+                    (ListExpiringWarrantiesResponse) template.marshalSendAndReceive(request);
+            return response.getWarranties().stream()
+                    .map(w -> new ExpiringWarrantyItem(
+                            w.getAssetId(),
+                            w.getId(),
+                            w.getContractNumber(),
+                            w.getProvider(),
+                            toLocalDate(w.getEndDate()),
+                            w.getStatus() != null ? w.getStatus().value() : null,
+                            w.getCoverageType() != null ? w.getCoverageType().value() : null,
+                            w.getSlaLevel()))
+                    .toList();
         } catch (SoapFaultClientException fault) {
             throw translateFault(fault, extractServiceFault(fault));
         } catch (WebServiceException e) {

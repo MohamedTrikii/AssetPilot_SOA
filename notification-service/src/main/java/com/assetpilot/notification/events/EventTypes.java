@@ -11,6 +11,7 @@ public final class EventTypes {
 
     public static final String EQUIPMENT_ASSIGNED = "asset.equipment.assigned";
     public static final String EQUIPMENT_RETURNED = "asset.equipment.returned";
+    public static final String WARRANTY_RENEWED = "asset.warranty.renewed";
 
     private EventTypes() {
     }

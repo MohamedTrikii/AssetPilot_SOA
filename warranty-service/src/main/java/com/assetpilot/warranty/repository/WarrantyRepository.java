@@ -17,7 +17,7 @@ public interface WarrantyRepository extends JpaRepository<WarrantyEntity, String
 
     boolean existsByAssetId(String assetId);
 
-    /** US-053 — Garanties dont l'endDate est comprise entre {@code from} (inclus) et {@code to} (inclus). */
-    List<WarrantyEntity> findByEndDateBetween(LocalDate from, LocalDate to);
+    /** Garanties expirées ou dont la date de fin est au plus tard {@code to}. */
+    List<WarrantyEntity> findByEndDateLessThanEqual(LocalDate to);
 }
 

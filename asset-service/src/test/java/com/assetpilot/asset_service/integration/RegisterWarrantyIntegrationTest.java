@@ -51,6 +51,66 @@ class RegisterWarrantyIntegrationTest {
     }
 
     @Test
+    @DisplayName("Renouvellement d'une garantie : appel SOAP RenewWarranty avec les nouvelles dates")
+    void testRenewWarrantyUsesRenewOperation() throws Exception {
+        String assetTag = "AST-EQ-RENEW-01";
+        mvc.perform(post("/api/v1/equipments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "assetTag": "%s",
+                                    "name": "Laptop de renouvellement",
+                                    "type": "LAPTOP",
+                                    "serialNumber": "SN-RENEW-01"
+                                }
+                                """.formatted(assetTag)))
+                .andExpect(status().isCreated());
+
+        String soapResponse =
+                "<ns2:RenewWarrantyResponse xmlns:ns2=\"http://assetpilot.com/warranty/v1\">" +
+                "  <ns2:warranty>" +
+                "    <ns2:id>WAR-RENEW-001</ns2:id>" +
+                "    <ns2:assetId>" + assetTag + "</ns2:assetId>" +
+                "    <ns2:contractNumber>CONTRACT-RENEW-01</ns2:contractNumber>" +
+                "    <ns2:provider>Renewed Provider</ns2:provider>" +
+                "    <ns2:startDate>2026-12-01</ns2:startDate>" +
+                "    <ns2:endDate>2028-12-01</ns2:endDate>" +
+                "    <ns2:status>PENDING</ns2:status>" +
+                "    <ns2:coverageType>PREMIUM</ns2:coverageType>" +
+                "    <ns2:slaLevel>4h On-site</ns2:slaLevel>" +
+                "  </ns2:warranty>" +
+                "</ns2:RenewWarrantyResponse>";
+
+        soapServer.expect(xpath("//ns:RenewWarrantyRequest/ns:assetId",
+                        java.util.Map.of("ns", "http://assetpilot.com/warranty/v1")).evaluatesTo(assetTag))
+                .andExpect(xpath("//ns:RenewWarrantyRequest/ns:startDate",
+                        java.util.Map.of("ns", "http://assetpilot.com/warranty/v1")).evaluatesTo("2026-12-01"))
+                .andExpect(xpath("//ns:RenewWarrantyRequest/ns:endDate",
+                        java.util.Map.of("ns", "http://assetpilot.com/warranty/v1")).evaluatesTo("2028-12-01"))
+                .andRespond(withPayload(new StringSource(soapResponse)));
+
+        mvc.perform(post("/api/v1/equipments/warranty-renew")
+                        .param("assetTag", assetTag)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "contractNumber": "CONTRACT-RENEW-01",
+                                    "provider": "Renewed Provider",
+                                    "startDate": "2026-12-01",
+                                    "endDate": "2028-12-01",
+                                    "coverageType": "PREMIUM",
+                                    "slaLevel": "4h On-site"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.expiryDate").value("2028-12-01"))
+                .andExpect(jsonPath("$.coverageType").value("PREMIUM"));
+
+        soapServer.verify();
+    }
+
+    @Test
     @DisplayName("Création d'équipement avec garantie : appel SOAP RegisterWarranty et réponse nominale")
     void testCreateEquipmentWithWarrantySuccess() throws Exception {
         String assetTag = "AST-EQ-WAR-01";
