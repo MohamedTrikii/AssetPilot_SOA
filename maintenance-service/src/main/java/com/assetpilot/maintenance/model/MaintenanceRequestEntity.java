@@ -70,6 +70,18 @@ public class MaintenanceRequestEntity {
     @Column(name = "escalated_at")
     private Instant escalatedAt;
 
+    /** Auteur de la demande ("employee:<id>"), {@code null} si inconnu (US-070) */
+    @Column(name = "requested_by", length = 64)
+    private String requestedBy;
+
+    public String getRequestedBy() {
+        return requestedBy;
+    }
+
+    public void setRequestedBy(String requestedBy) {
+        this.requestedBy = requestedBy;
+    }
+
     public Instant getEscalatedAt() {
         return escalatedAt;
     }
