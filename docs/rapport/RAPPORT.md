@@ -47,17 +47,30 @@ Chaque membre est responsable d'un service et a participé aux tâches communes 
 |---|---|---|---|
 | **Mohamed Triki** | Maintenance Service (gRPC) | Contrat `.proto` versionné ; RPC unaires (créer une demande, planifier, changer le statut) et **streaming** du statut ; codes gRPC et deadlines ; Resilience4j (timeout, retry, circuit breaker, repli) ; migration H2 → PostgreSQL ; Dockerfiles et Docker Compose ; CI GitHub Actions ; Prometheus et Grafana ; Jaeger ; Notification Service, RabbitMQ et outbox ; Keycloak ; front-end React et portail employé | gRPC unaire · streaming · deadlines · Resilience4j · PostgreSQL · Flyway · Docker Compose · CI · Prometheus · Grafana · Jaeger · RabbitMQ · outbox · Keycloak · React |
 | **Omar Ezzeddine** | API Gateway | Spring Cloud Gateway : routes REST et SOAP, CORS, Swagger exposé via la Gateway ; timeouts et circuit breaker avec repli **503** ; erreurs homogènes en Problem Details ; journal des requêtes ; tests des routes ; tests d'intégration par style de service ; collection Postman et scripts curl / grpcurl | API Gateway · routage · CORS · Swagger · circuit breaker · repli 503 · Problem Details · journalisation · Postman |
-| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | Contrat **XSD contract-first** et WSDL ; opérations `CheckWarranty`, `GetWarrantyDetails`, `RegisterWarranty`, `ListExpiringWarranties` ; **SOAP Faults** métier ; intercepteurs de validation et de journalisation ; garantie enregistrée à la création d'un équipement ; Newman en CI ; script de démo de panne ; tests d'intégration PostgreSQL (Testcontainers) | SOAP · XSD · WSDL · SOAP Fault · contract-first · intercepteurs · Newman · Testcontainers · démo de panne |
+| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | Contrat **XSD contract-first** et WSDL ; opérations `CheckWarranty`, `GetWarrantyDetails`, `RegisterWarranty`, `ListExpiringWarranties` ; **SOAP Faults** métier ; intercepteurs de validation et de journalisation ; garantie enregistrée à la création d'un équipement ; Newman en CI ; script de démo de panne ; contrats regroupés dans `docs/contracts` (OpenAPI, `.proto`, XSD, WSDL) ; tests d'intégration PostgreSQL (Testcontainers) | SOAP · XSD · WSDL · SOAP Fault · contract-first · intercepteurs · contrats · Newman · Testcontainers · démo de panne |
 | **Yessine Koubaa** | Asset Service (REST) | CRUD équipements et employés, affectations et historique ; validation et erreurs centralisées (RFC 7807) ; orchestration REST → SOAP (garantie) et REST → gRPC (maintenance) ; déclaration de panne de bout en bout ; verrouillage optimiste et **ETag** ; OpenAPI ; tests `@WebMvcTest` ; guide API pour le front-end ; recommandation d'équipements disponibles | REST · CRUD · OpenAPI · orchestration SOAP/gRPC · Problem Details · ETag · verrouillage optimiste · WebMvcTest · recommandations |
+
+### Branches et Pull Requests
+
+Chaque tâche du backlog est reliée à sa branche, sa PR et ses commits ; ces liens ont été vérifiés contre les PR fusionnées dans `develop`.
+
+| Membre | Branches principales | Exemples de PR fusionnées |
+|---|---|---|
+| **Mohamed Triki** | `feature/maintenance-grpc`, `feature/resilience4j`, `feature/database-postgresql`, `feature/monitoring`, `feature/notification-service`, `feature/transactional-outbox`, `feature/keycloak-auth`, `feature/frontend` | #1 service gRPC et `.proto` · #7 PostgreSQL · #130 supervision RabbitMQ · #138 pagination (US-012) |
+| **Omar Ezzeddine** | `feature/api-gateway` | #4 Gateway et routage SOAP · #32 résilience et erreurs de la Gateway, tests (US-038) |
+| **Ibrahim Ben Abdallah** | `feature/warranty-soap`, `feature/asset-register-warranty`, `feature/warranty-expiring-list`, `feature/demo-resilience`, `feature/newman`, `docs/us-037-contracts`, `feature/us-041-postgresql-testcontainers` | #2 service SOAP et XSD · #21 opérations SOAP · #139 contrats (US-037) · #140 Testcontainers (US-041) |
+| **Yessine Koubaa** | `feature/asset-service`, `feature/services-integration` | #5 service REST · #19 ETag et OpenAPI (US-057) · #20 tests WebMvc · #25 recommandations · #142 README Asset (US-033) |
 
 ### Avancement (au 02/12/2026)
 
-| Membre | Tâches terminées (travail minimum) | Avancement | Innovation (épic EP-11) |
-|---|---:|---:|---|
-| Mohamed Triki | 26 / 29 | 95 % | 15 tâches |
-| Yessine Koubaa | 22 / 25 | 93 % | 1 tâche (recommandations) |
-| Ibrahim Ben Abdallah | 23 / 28 | 86 % | 1 tâche (notifications temps réel) |
-| Omar Ezzeddine | 15 / 21 | 67 % | — |
+Équipe : **69 tâches terminées sur 76 (91 %)**, 272 points sur 296 (92 %).
+
+| Membre | Tâches terminées (travail minimum) | Avancement | Innovation (épic EP-11) | Reste à faire |
+|---|---:|---:|---|---|
+| Mohamed Triki | 26 / 29 | 95 % | 15 tâches | US-033, US-034, US-035 (communes) |
+| Yessine Koubaa | 22 / 25 | 93 % | 1 tâche (recommandations) | US-033, US-034, US-035 (communes) |
+| Ibrahim Ben Abdallah | 24 / 28 | 89 % | 2 tâches (Testcontainers, notifications temps réel) | communes + US-056 (schéma d'architecture) |
+| Omar Ezzeddine | 15 / 21 | 67 % | — | communes + US-044, US-049, US-051 (Docker) |
 
 Les tâches communes (README, rapport, soutenance) sont réparties entre les quatre membres : chacun rédige la section de son service, et chaque section est relue par un autre membre.
 
