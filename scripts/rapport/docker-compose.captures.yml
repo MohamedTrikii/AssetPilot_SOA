@@ -1,0 +1,8 @@
+# Surcharge utilisée uniquement par scripts/rapport/captures.sh (rapport final, US-034).
+# Ouvre Grafana en lecture seule sans connexion pour que Chrome headless puisse capturer les panneaux.
+# Ne pas utiliser en dehors d'un poste local.
+services:
+  grafana:
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer

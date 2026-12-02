@@ -75,9 +75,12 @@ ok "Conteneur $SERVICE arrêté (plus aucun consommateur sur $QUEUE)."
 step 3 "Déclaration de $COUNT panne(s) pendant la panne"
 # -----------------------------------------------------------------------------
 for i in $(seq "$COUNT"); do
+  # Corps écrit dans un fichier UTF-8 : passé en argument, Git Bash sous Windows abîme les accents
+  body=$(mktemp)
+  printf '{"description":"Démo US-073 : panne %s pendant l'"'"'arrêt des notifications"}' "$i" > "$body"
   code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$ASSET_URL/api/v1/equipments/1/maintenance-requests" \
-    -H "Content-Type: application/json" \
-    -d "{\"description\":\"Démo US-073 : panne $i pendant l'arrêt des notifications\"}")
+    -H "Content-Type: application/json; charset=utf-8" --data-binary "@$body")
+  rm -f "$body"
   [ "$code" = "201" ] && ok "Panne $i déclarée (HTTP 201)" || warn "Panne $i : HTTP $code"
 done
 ok "Les déclarations ne dépendent pas du Notification Service : elles réussissent."

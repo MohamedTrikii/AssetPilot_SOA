@@ -549,7 +549,11 @@ function restIds(gh, repo) {
 }
 
 function syncRelations(gh, data, repo, numbers, dryRun) {
-  const ids = restIds(gh, repo);
+  const listed = restIds(gh, repo);
+  // Une Issue créée juste avant peut manquer dans la liste (délai de l'API) : on la lit alors directement
+  const ids = new Proxy(listed, {
+    get: (t, num) => t[num] ?? (t[num] = Number(gh(['api', `repos/${repo}/issues/${num}`, '--jq', '.id'], { mutate: false }).trim())),
+  });
   const sub = (num) => JSON.parse(gh(['api', `repos/${repo}/issues/${num}/sub_issues?per_page=100`], { mutate: false }) || '[]').map((i) => i.number);
 
   console.log('→ Sous-issues (épic → éléments)');

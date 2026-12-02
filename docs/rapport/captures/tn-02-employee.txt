@@ -1,0 +1,13 @@
+# Création de l'employée
+$ curl -X POST http://localhost:8083/api/v1/employees -d '{"firstName":"Rania","lastName":"Trabelsi","email":"rania.trabelsi.AST-TN-1845@assetpilot.tn","department":"Comptabilité — agence de Sfax","jobTitle":"Comptable"}'
+
+HTTP/1.1 201 
+{
+  "id": 6,
+  "firstName": "Rania",
+  "lastName": "Trabelsi",
+  "email": "rania.trabelsi.AST-TN-1845@assetpilot.tn",
+  "department": "Comptabilité — agence de Sfax",
+  "jobTitle": "Comptable"
+}
+

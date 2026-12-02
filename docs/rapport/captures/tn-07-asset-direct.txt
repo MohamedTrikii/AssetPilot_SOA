@@ -1,0 +1,46 @@
+# Même panne, appel direct à l'Asset Service (sans la Gateway)
+
+essai 1 : HTTP 201 en 8.967965 s
+essai 2 : HTTP 201 en 0.330226 s
+essai 3 : HTTP 201 en 0.048364 s
+essai 4 : HTTP 201 en 0.031369 s
+essai 5 : HTTP 201 en 0.021933 s
+essai 6 : HTTP 201 en 0.045376 s
+essai 7 : HTTP 201 en 0.033254 s
+
+# Corps de la dernière réponse
+{
+  "equipmentId": 10,
+  "assetTag": "AST-TN-1845",
+  "warranty": {
+    "assetTag": "AST-TN-1845",
+    "covered": false,
+    "status": "UNKNOWN",
+    "expiryDate": null,
+    "coverageType": null,
+    "message": "Garantie non vérifiée : Warranty Service temporairement indisponible (circuit ouvert)",
+    "verified": false
+  },
+  "maintenanceRequest": {
+    "id": "53fc8bd8-26de-4de3-b743-a1f1a9c2e9a5",
+    "assetTag": "AST-TN-1845",
+    "description": "Clavier qui ne répond plus — agence de Sfax (appel direct) [Hors garantie : UNKNOWN]",
+    "createdAt": "2026-12-02T17:52:11.144Z",
+    "status": "OPEN"
+  },
+  "intervention": null
+}
+
+# Circuit 'warranty' de l'Asset Service
+{
+  "failureRate": "50.0%",
+  "slowCallRate": "0.0%",
+  "failureRateThreshold": "50.0%",
+  "slowCallRateThreshold": "100.0%",
+  "bufferedCalls": 8,
+  "failedCalls": 4,
+  "slowCalls": 0,
+  "slowFailedCalls": 0,
+  "notPermittedCalls": 6,
+  "state": "OPEN"
+}
