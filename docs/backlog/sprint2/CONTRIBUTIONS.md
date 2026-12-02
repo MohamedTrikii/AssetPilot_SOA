@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 25 / 29 tâches terminées · 61,8 / 68,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 26 / 29 tâches terminées · 64,8 / 68,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 15 tâche(s) terminée(s) · 79,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -29,6 +29,7 @@
 | US-004 | Définir l'architecture et les flux interservices | 3 | avec Omar, Ibrahim, Yessine | feature/services-integration |
 | US-005 | Définir le contrat .proto versionné du Maintenance Service | 3 | seul | feature/maintenance-grpc |
 | US-007 | Exporter et versionner la spécification OpenAPI | 2 | avec Yessine | feature/services-integration |
+| US-012 | Paginer et filtrer les listes d'équipements | 3 | seul | feature/equipment-pagination |
 | US-013 | Créer une demande de maintenance (RPC unaire) | 3 | seul | feature/maintenance-grpc |
 | US-014 | Planifier une intervention et gérer son cycle de vie | 5 | seul | feature/maintenance-grpc |
 | US-015 | Suivre les changements de statut en streaming | 5 | seul | feature/maintenance-grpc |
@@ -73,10 +74,9 @@
 
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
-| US-012 | Paginer et filtrer les listes d'équipements | Could have | 🟣 En revue | — |
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Omar, Ibrahim, Yessine |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
+| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 
 <a id="omar"></a>
 
@@ -112,8 +112,8 @@
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Ibrahim, Yessine |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Ibrahim, Yessine |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
+| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-044 | Alléger les images Docker des services | Should have | 🔵 À faire | — |
 | US-049 | Durcir le docker-compose.yml | Should have | 🔵 À faire | — |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
@@ -166,8 +166,8 @@
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Omar, Yessine |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Yessine |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
+| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Must have | 🔵 À faire | — |
 | US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
 
@@ -218,8 +218,8 @@
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🔵 À faire | Mohamed, Omar, Ibrahim |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
+| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
 
 ## Tâches sans responsable
 
