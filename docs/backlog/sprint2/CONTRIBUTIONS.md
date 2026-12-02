@@ -47,7 +47,7 @@
 | US-032 | Ajouter un identifiant de corrélation dans les logs | 3 | seul | feature/distributed-tracing |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | 5 | seul | feature/database-postgresql |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Ibrahim | feature/database-postgresql |
-| US-038 | Tester les routes de la Gateway | 3 | avec Omar | — |
+| US-038 | Tester les routes de la Gateway | 3 | avec Omar | feature/api-gateway |
 | US-062 | Supervision des services avec Prometheus et Grafana | 7 | seul | feature/monitoring |
 
 ### Terminé — innovation (en plus du travail minimum)
@@ -103,7 +103,7 @@
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Ibrahim, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
-| US-038 | Tester les routes de la Gateway | 3 | avec Mohamed | — |
+| US-038 | Tester les routes de la Gateway | 3 | avec Mohamed | feature/api-gateway |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | 5 | seul | feature/api-gateway |
 | US-047 | Réponses d'erreur homogènes de la Gateway | 3 | seul | feature/api-gateway |
 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | seul | feature/api-gateway |
@@ -125,9 +125,9 @@
 ## Ibrahim Ben Abdallah
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
-**En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne  
-**Travail minimum :** 23 / 28 tâches terminées · 44,8 / 52,3 points (part réelle, tâches partagées divisées)  
-**Innovation :** 1 tâche(s) terminée(s) · 2,5 points, en plus du travail minimum
+**En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · contrats regroupés (docs/contracts) · Newman · Testcontainers PostgreSQL · démo de panne  
+**Travail minimum :** 24 / 28 tâches terminées · 46,8 / 52,3 points (part réelle, tâches partagées divisées)  
+**Innovation :** 2 tâche(s) terminée(s) · 7,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -149,6 +149,7 @@
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Omar, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Omar, Yessine | feature/database-postgresql |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Mohamed | feature/database-postgresql |
+| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | 2 | seul | docs/us-037-contracts |
 | US-045 | Script de démonstration de la panne du Warranty Service | 1 | seul | feature/demo-resilience |
 | US-050 | Exécuter automatiquement la collection Postman (Newman) | 3 | seul | feature/newman |
 | US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | 5 | seul | feature/warranty-soap |
@@ -161,6 +162,7 @@
 
 | ID | Tâche | Pts | Réalisée | Branche |
 |---|---|---:|---|---|
+| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | 5 | seul | feature/us-041-postgresql-testcontainers |
 | US-068 | Notifications en temps réel dans le frontend | 5 | avec Mohamed | feature/notifications-frontend |
 
 ### Reste à faire
@@ -170,7 +172,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
-| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Must have | 🔵 À faire | — |
 | US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
 
 <a id="yessine"></a>
@@ -222,9 +223,3 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
-
-## Tâches sans responsable
-
-| ID | Tâche | Priorité | Pts |
-|---|---|---|---:|
-| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | Could have | 5 |
