@@ -1,0 +1,20 @@
+# Intervention inconnue → gRPC NOT_FOUND → HTTP 404
+# 2026-12-02 19:27:20
+$ curl -s -i http://localhost:8083/api/v1/interventions/00000000-0000-0000-0000-000000000000
+
+HTTP/1.1 404 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: 9f60fa8bdfbd9230b92f384e590c1791
+date: Wed, 02 Dec 2026 18:27:20 GMT
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+
+{"type":"about:blank","title":"Erreur du service maintenance-service","status":404,"detail":"Intervention introuvable : 00000000-0000-0000-0000-000000000000","instance":"/api/v1/interventions/00000000-0000-0000-0000-000000000000","timestamp":"2026-12-02T18:27:20.088647042Z","service":"maintenance-service","remoteCode":"NOT_FOUND"}

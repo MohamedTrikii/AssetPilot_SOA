@@ -1,0 +1,21 @@
+# GET /api/v1/equipments via la Gateway pendant la panne
+# 2026-12-02 19:30:17
+$ curl -s -i http://localhost:8083/api/v1/equipments
+
+HTTP/1.1 503 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: 3870dcf8c48cbe9d51482c16bf0f60a5
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 02 Dec 2026 18:30:17 GMT
+Connection: close
+
+{"detail":"The requested service is temporarily unavailable.","instance":"/api/v1/equipments","status":503,"title":"Service Unavailable","type":"about:blank","traceId":"3870dcf8c48cbe9d51482c16bf0f60a5"}

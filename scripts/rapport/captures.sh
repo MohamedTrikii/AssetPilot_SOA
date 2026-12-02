@@ -27,6 +27,16 @@ step() { echo -e "\n${CYAN}━━━ $* ━━━${NC}"; }
 ok()   { echo -e "${GREEN}✔ $*${NC}"; }
 warn() { echo -e "${YELLOW}⚠ $*${NC}"; }
 
+# Corps JSON envoyés depuis un fichier UTF-8 : passés en argument (-d), Windows abîme les accents
+curl() {
+  local args=()
+  while [ $# -gt 0 ]; do
+    if [ "$1" = "-d" ]; then printf "%s" "$2" > "$OUT/.body.json"; args+=(--data-binary "@$OUT/.body.json"); shift 2
+    else args+=("$1"); shift; fi
+  done
+  command curl "${args[@]}"
+}
+
 # ---------------------------------------------------------------- navigateur
 CHROME="${CHROME:-}"
 for c in "/c/Program Files/Google/Chrome/Application/chrome.exe" \
@@ -61,7 +71,7 @@ wait_http() { # wait_http <url> <code attendu> <secondes>
 }
 json() { node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(eval('JSON.parse(s)'+process.argv[1]))}catch(e){}})" "$1"; }
 
-rm -f "$OUT"/*.txt
+rm -f "$OUT"/[0-9][0-9]-*.txt   # garde les preuves du scénario tunisien (tn-*)
 
 # ---------------------------------------------------------------- 0. démarrage
 step "0. Démarrage de la stack"

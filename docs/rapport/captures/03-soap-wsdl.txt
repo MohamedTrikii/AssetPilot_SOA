@@ -1,0 +1,35 @@
+# Contrat WSDL publié via la Gateway (extrait)
+# 2026-12-02 19:27:20
+$ bash -c curl -s 'http://localhost:8083/ws/warranties.wsdl' | head -n 30
+
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="http://assetpilot.com/warranty/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://assetpilot.com/warranty/v1" targetNamespace="http://assetpilot.com/warranty/v1">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://assetpilot.com/warranty/v1">
+
+    <!-- =================================================================== -->
+    <!-- Operations: CheckWarranty                                           -->
+    <!-- =================================================================== -->
+    <xs:element name="CheckWarrantyRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="CheckWarrantyResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="assetId" type="xs:string"/>
+                <xs:element name="isCovered" type="xs:boolean"/>
+                <xs:element name="status" type="tns:WarrantyStatus"/>
+                <xs:element minOccurs="0" name="expiryDate" type="xs:date"/>
+                <xs:element minOccurs="0" name="coverageType" type="tns:CoverageType"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- =================================================================== -->
+    <!-- Operations: GetWarrantyDetails                                      -->
+

@@ -130,10 +130,10 @@ Les sorties terminal complètes sont dans [captures/](captures/) ; pour tout rej
 *Figure 2 — Grafana, 26/11 à 12:32:50 : les requêtes par seconde de chaque service. Le pic correspond à des appels de la démo qui traversent Gateway → Asset → Warranty.*
 
 ![Tableau Grafana AssetPilot](captures/00-grafana-tableau.png)
-*Figure 2 bis — Le tableau complet « AssetPilot — Vue d'ensemble des services », avec le Notification Service et les panneaux RabbitMQ.*
+*Figure 3 — Le tableau complet « AssetPilot — Vue d'ensemble des services », avec le Notification Service et les panneaux RabbitMQ.*
 
 ![Swagger via la Gateway](captures/00-swagger-gateway.png)
-*Figure 2 ter — Documentation OpenAPI de l'Asset Service, servie par la Gateway.*
+*Figure 4 — Documentation OpenAPI de l'Asset Service, servie par la Gateway.*
 
 Preuve terminal : [00-stack.txt](captures/00-stack.txt).
 
@@ -143,16 +143,85 @@ Preuve terminal : [00-stack.txt](captures/00-stack.txt).
 **Ce qu'on observe.** L'inventaire et les statuts viennent de l'Asset Service (REST) : un équipement passe « En maintenance » quand une intervention gRPC est ouverte. Les affectations gardent l'historique. L'écran Interventions relit l'état des interventions en direct, depuis le Maintenance Service (gRPC).
 
 ![Écran Équipements](captures/10-front-equipements.png)
-*Figure 3 — Équipements : recherche, filtres par statut et type, tri et pagination (US-012). AST-001, 003, 004 et 005 sont « En maintenance » après des déclarations de panne.*
+*Figure 5 — Équipements : recherche, filtres par statut et type, tri et pagination (US-012). AST-001, 003, 004 et 005 sont « En maintenance » après des déclarations de panne.*
 
 ![Écran Employés](captures/11-front-employes.png)
-*Figure 3 bis — Employés (CRUD Employee, US-009).*
+*Figure 6 — Employés (CRUD Employee, US-009).*
 
 ![Écran Affectations](captures/12-front-affectations.png)
-*Figure 3 ter — Affectations : AST-001 est confié à Amine Gharbi, affectation active et restituable (US-010).*
+*Figure 7 — Affectations : AST-001 est confié à Amine Gharbi, affectation active et restituable (US-010).*
 
 ![Écran Interventions](captures/13-front-interventions.png)
-*Figure 3 quater — Interventions : ouverture par identifiant et suivi de l'état relu sur le Maintenance Service.*
+*Figure 8 — Interventions : ouverture par identifiant et suivi de l'état relu sur le Maintenance Service.*
+
+### Cas réel — Une entreprise tunisienne : de l'achat d'un portable à la panne serveur
+
+**Contexte.** Une entreprise tunisienne (fictive) a son siège à Tunis (Lac 2) et une agence à Sfax. Le service IT du siège gère tout le parc avec AssetPilot. Le scénario a été joué le 02/12/2026 sur la stack Docker, avec `scripts/rapport/scenario-tunisie.sh`. Chaque requête et sa réponse sont enregistrées dans `captures/tn-*.txt`.
+
+| Étape | Ce qui se passe | Services et protocoles | Résultat réel |
+|---|---|---|---|
+| 1 | Le service IT reçoit un **HP ProBook 450 G10** pour l'agence de Sfax, avec un contrat de garantie de 2 ans signé chez un distributeur de Tunis | Gateway → Asset (REST) → Warranty (SOAP `RegisterWarranty`) | 201, équipement `AST-TN-1845` ; garantie `ACTIVE` jusqu'au 14/09/2028 |
+| 2 | Une nouvelle comptable, **Rania Trabelsi**, rejoint l'agence de Sfax | Asset (REST) | 201 |
+| 3 | Le portable lui est affecté | Asset (REST) | 201, équipement `ASSIGNED` |
+| 4 | Après une **coupure d'électricité** à Sfax, l'écran reste noir au démarrage. La panne est déclarée, avec une intervention demain à 09:00 (heure de Tunis) | Asset → Warranty (SOAP `CheckWarranty`) → Maintenance (gRPC `CreateMaintenanceRequest`, `ScheduleIntervention`) | 201 : garantie couverte, intervention `SCHEDULED`, équipement `IN_MAINTENANCE` |
+| 5a | Le technicien tente de clôturer directement | Maintenance (gRPC) | **409** : `Transition interdite : SCHEDULED -> COMPLETED` (`FAILED_PRECONDITION`) |
+| 5b | Il prend l'intervention, répare, puis la clôture | Maintenance (gRPC `UpdateInterventionStatus`) → RabbitMQ → Notification | 200 puis 200 ; l'équipement redevient `ASSIGNED` ; le service IT reçoit « Intervention planifiée », « Intervention terminée »… et les emails correspondants |
+| 6 | Le serveur du Warranty Service tombe pendant que l'agence déclare un clavier défaillant | Resilience4j (retry, circuit breaker, repli) | Déclaration acceptée, garantie `UNKNOWN` ; circuit `warranty` OPEN puis CLOSED au redémarrage |
+
+![Inventaire avec le nouveau portable](captures/tn-10-front-equipements.png)
+*Figure 9 — Inventaire : le portable `AST-TN-1845` de l'agence de Sfax est « En maintenance » après la déclaration de panne.*
+
+![Garantie vérifiée par SOAP](captures/tn-11-front-equipement-detail.png)
+*Figure 10 — Onglet Garantie : réponse du Warranty Service (SOAP), garantie `Active` jusqu'au 14 sept. 2028 chez le distributeur de Tunis.*
+
+![Fiche de l'employée](captures/tn-12-front-employee.png)
+*Figure 11 — Rania Trabelsi, comptable à l'agence de Sfax, et son affectation active.*
+
+![Intervention terminée](captures/tn-13-front-intervention.png)
+*Figure 12 — L'intervention planifiée le 3 déc. à 09:00 est terminée. Le suivi en temps réel est alimenté par le streaming gRPC (relayé en SSE), et la discussion avec le service IT passe par le Notification Service.*
+
+![Trace Jaeger de la déclaration](captures/tn-30-jaeger-trace.png)
+*Figure 13 — Jaeger : une seule déclaration de panne traverse **5 services** (24 spans, 404 ms) : Gateway → Asset → Warranty (SOAP) → Maintenance (gRPC) → Notification.*
+
+![Emails envoyés au service IT](captures/tn-31-mailhog.png)
+*Figure 14 — MailHog : emails « Nouvelle demande de maintenance » et « Intervention terminée » envoyés au service IT.*
+
+#### L'incident : le serveur du Warranty Service tombe
+
+`docker compose stop warranty-service` simule la panne du serveur. L'agence de Sfax continue de déclarer des pannes.
+
+![Warranty Service DOWN](captures/tn-20-grafana-panne-etat.png)
+*Figure 15 — Grafana : `warranty-service` est **DOWN**, les quatre autres services restent UP.*
+
+![Circuits pendant la panne](captures/tn-24-grafana-circuits-etat.png)
+*Figure 16 — Le circuit `warranty` de l'Asset Service est passé OPEN, puis teste le retour en **HALF_OPEN**. Les circuits de la Gateway (`assetService`, `warrantyService`) restent CLOSED : la panne ne se propage pas.*
+
+![Historique des circuits pendant la panne](captures/tn-21-grafana-panne-circuit.png)
+*Figure 17 — Historique : CLOSED (vert) → OPEN (rouge) → HALF_OPEN (orange).*
+
+![Retries et appels refusés](captures/tn-22-grafana-panne-repli.png)
+*Figure 18 — Les retries `warranty`, puis les appels refusés par le circuit ouvert : le repli est immédiat.*
+
+![Retour à la normale](captures/tn-23-grafana-retour.png)
+*Figure 19 — Après le redémarrage : HALF_OPEN → CLOSED, la garantie est de nouveau vérifiée (`ACTIVE`).*
+
+![Tableau complet après l'incident](captures/tn-32-grafana-tableau.png)
+*Figure 20 — Le tableau complet après l'incident : tous les services UP et tous les circuits CLOSED.*
+
+#### Ce que ce cas réel nous a appris : une panne en cascade corrigée
+
+La première fois que nous avons joué l'incident, **toutes** les déclarations recevaient 503, alors que l'Asset Service appliquait bien son repli ([tn-06-incident.txt](captures/tn-06-incident.txt), [tn-07-asset-direct.txt](captures/tn-07-asset-direct.txt)).
+
+- **Cause.** Le circuit breaker de la Gateway n'avait pas de *time limiter* configuré. Resilience4j coupait donc chaque appel au bout de **1 s**, sa valeur par défaut. Or, quand le serveur de garanties est injoignable, le premier appel de l'Asset Service prend quelques secondes : résolution DNS du conteneur arrêté, puis trois tentatives avec backoff, avant le repli.
+- **Effet.** La Gateway répondait 503 au bout de 1 s, alors que la déclaration était bien créée : un client qui réessaie crée un doublon. Elle comptait aussi ces coupures comme des échecs de l'Asset Service : après 5 coupures, **son propre circuit s'ouvrait** et toute l'API était refusée pendant 10 s. La panne d'un seul service se propageait à tous les autres.
+- **Correctif (PR #146).** Time limiter de 15 s pour la route Asset, délai de lecture porté à 15 s, et un test qui reproduit le problème (`GatewayTimeoutTest` : 503 avant, 200 après).
+
+| Warranty Service arrêté | Avant le correctif | Après le correctif |
+|---|---|---|
+| Déclarations 1 à 5 | 503 en ~1,0 s | **201** (7,4 s puis 4,8 s, le temps que le circuit s'ouvre) |
+| Déclaration 6 | 503 en 14 ms : circuit de la **Gateway** ouvert, toute l'API refusée | **201 en 61 ms** : circuit `warranty` de l'Asset Service ouvert, garantie `UNKNOWN` |
+
+Preuve : [tn-08-incident-apres-correctif.txt](captures/tn-08-incident-apres-correctif.txt). Cette leçon justifie la règle : **le délai d'un appelant doit toujours être plus long que le pire cas de l'appelé, repli compris.**
 
 ### Cas 1 — Déclarer une panne de bout en bout (REST → SOAP → gRPC)
 
@@ -161,7 +230,7 @@ Preuve terminal : [00-stack.txt](captures/00-stack.txt).
 **Résultat attendu.** HTTP **201** avec la couverture de garantie, la demande et l'intervention `SCHEDULED`. L'équipement passe `IN_MAINTENANCE`.
 **Ce que ça prouve.** Les trois protocoles coopèrent dans un même parcours métier.
 
-Preuve : [01-panne-nominale.txt](captures/01-panne-nominale.txt) · trace correspondante en figure 11.
+Preuve : [01-panne-nominale.txt](captures/01-panne-nominale.txt) · trace correspondante : figure 13 (cas réel tunisien).
 
 ### Cas 2 — Une règle métier gRPC refusée proprement
 
@@ -189,16 +258,16 @@ Preuves : [03-soap-fault.txt](captures/03-soap-fault.txt) · [03-soap-wsdl.txt](
 4. Après `docker compose start warranty-service`, le circuit passe **HALF_OPEN** puis **CLOSED**, et la garantie est de nouveau vérifiée.
 
 ![Warranty Service down dans Grafana](captures/04-grafana-warranty-down.png)
-*Figure 4 — Grafana : `warranty-service` n'est plus joignable (`up = 0`).*
+*Figure 21 — Grafana : `warranty-service` n'est plus joignable (`up = 0`).*
 
 ![Circuit breaker ouvert](captures/04-grafana-circuit-open.png)
-*Figure 5 — Historique des circuit breakers : passage CLOSED → OPEN au moment de la panne.*
+*Figure 22 — Historique des circuit breakers : passage CLOSED → OPEN au moment de la panne.*
 
 ![Retries et appels refusés](captures/04-grafana-retries-repli.png)
-*Figure 6 — Retries puis appels refusés par le circuit ouvert (repli).*
+*Figure 23 — Retries puis appels refusés par le circuit ouvert (repli).*
 
 ![Retour à la normale](captures/04-grafana-circuit-retour.png)
-*Figure 7 — Après le redémarrage : OPEN → HALF_OPEN → CLOSED.*
+*Figure 24 — Après le redémarrage : OPEN → HALF_OPEN → CLOSED.*
 
 **Ce que ça prouve.** Une panne d'un service ne se propage pas aux autres (timeout, retry avec backoff, circuit breaker, repli), et la supervision la rend visible immédiatement.
 Preuves : [04-warranty-down.txt](captures/04-warranty-down.txt) · [04-warranty-retour.txt](captures/04-warranty-retour.txt).
@@ -209,10 +278,10 @@ Preuves : [04-warranty-down.txt](captures/04-warranty-down.txt) · [04-warranty-
 **Ce qu'on observe.** Pas de page d'erreur brute ni d'attente interminable : la Gateway répond **503** en Problem Details, grâce à son circuit breaker et à son repli. Grafana montre `asset-service` DOWN et une hausse des erreurs 5xx côté Gateway. Après redémarrage, les appels repassent en 200.
 
 ![Asset Service down](captures/05-grafana-asset-down.png)
-*Figure 8 — Grafana : `asset-service` DOWN.*
+*Figure 25 — Grafana : `asset-service` DOWN.*
 
 ![Erreurs par seconde](captures/05-grafana-erreurs.png)
-*Figure 9 — Erreurs 5xx renvoyées par la Gateway pendant la panne.*
+*Figure 26 — Erreurs 5xx renvoyées par la Gateway pendant la panne.*
 
 Preuves : [05-gateway-503.txt](captures/05-gateway-503.txt) · [05-gateway-retour.txt](captures/05-gateway-retour.txt).
 
@@ -222,10 +291,10 @@ Preuves : [05-gateway-503.txt](captures/05-gateway-503.txt) · [05-gateway-retou
 **Ce qu'on observe.** Les déclarations réussissent : elles ne dépendent pas du Notification Service. Les événements, publiés par l'**outbox** transactionnelle, **s'accumulent** dans la file RabbitMQ `notification-service.events`. Au redémarrage du service, la file se vide et toutes les notifications sont livrées.
 
 ![File RabbitMQ](captures/06-grafana-rabbitmq-file.png)
-*Figure 10 — Messages en attente : la file monte pendant la panne, puis redescend à 0 au redémarrage.*
+*Figure 27 — Messages en attente : la file monte pendant la panne, puis redescend à 0 au redémarrage.*
 
 ![Débit RabbitMQ](captures/06-grafana-rabbitmq-debit.png)
-*Figure 10 bis — Débit et nombre de consommateurs (0 pendant la panne).*
+*Figure 28 — Débit et nombre de consommateurs (0 pendant la panne).*
 
 Preuve : [06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt).
 
@@ -235,13 +304,13 @@ Preuve : [06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt)
 **Emails.** Le déclenchement des alertes d'expiration de garantie envoie des emails, visibles dans MailHog.
 
 ![Traces Jaeger](captures/07-jaeger-traces.png)
-*Figure 11 — Jaeger : traces récentes de l'Asset Service.*
+*Figure 29 — Jaeger : traces récentes de l'Asset Service.*
 
 ![Trace d'une déclaration de panne](captures/07-jaeger-trace-panne.png)
-*Figure 12 — Détail d'une trace : chaque appel interservices est un span.*
+*Figure 30 — Détail d'une trace : chaque appel interservices est un span.*
 
 ![Emails MailHog](captures/07-mailhog-emails.png)
-*Figure 13 — MailHog : emails d'alerte d'expiration de garantie.*
+*Figure 31 — MailHog : emails d'alerte d'expiration de garantie.*
 
 Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 
@@ -249,10 +318,33 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 
 ## 6. Difficultés, limites et pistes d'amélioration
 
-*À rédiger ensemble (1 page).* Pistes :
-- **Difficultés :** cohérence entre services (outbox pour ne pas perdre d'événement) ; correspondance entre erreurs SOAP, gRPC et HTTP ; démarrage ordonné dans Docker (healthchecks) ; données perdues au redémarrage avant le passage à PostgreSQL (BUG-001).
-- **Limites :** une seule instance par service ; sécurité Keycloak désactivée par défaut pour la démo ; pas de déploiement Kubernetes.
-- **Pistes :** Kubernetes avec probes et mise à l'échelle ; alerting Prometheus ; tests de charge.
+*À compléter ensemble.*
+
+### Difficultés rencontrées
+
+| Difficulté | Ce qui se passait | Solution retenue |
+|---|---|---|
+| **Délais en cascade** (découvert en jouant le cas réel) | La Gateway coupait à 1 s alors que le repli de l'Asset Service prend quelques secondes : 503 pour tout le monde, puis circuit de la Gateway ouvert | Time limiter et délai de lecture de la Gateway plus longs que le pire cas de l'Asset Service ; test de non-régression (PR #146) |
+| **Premier appel « à froid »** | Juste après `docker compose up`, le premier appel gRPC peut dépasser la deadline de 3 s (`DEADLINE_EXCEEDED`, HTTP 504) | La deadline joue son rôle et l'erreur est propre ; avant la démo, on préchauffe les services (étape 0 du scénario) |
+| **Ne perdre aucun événement** | Publier dans RabbitMQ après la transaction peut perdre un événement si le service tombe entre les deux | Outbox transactionnelle relayée vers RabbitMQ, avec file de rejet (DLQ) |
+| **Traduire les erreurs entre protocoles** | Un SOAP Fault ou un statut gRPC doit devenir un code HTTP compréhensible | Correspondance centralisée : `NOT_FOUND` → 404, `FAILED_PRECONDITION` → 409, `DEADLINE_EXCEEDED` → 504, indisponible → 503, au format Problem Details |
+| **Données perdues au redémarrage** | Les bases H2 en mémoire étaient vidées à chaque redémarrage Docker (BUG-001) | Une base PostgreSQL par service, avec un volume Docker et des migrations Flyway |
+| **Démarrage ordonné** | Un service démarré avant sa base ou RabbitMQ échouait | Healthchecks et `depends_on: condition: service_healthy` dans Docker Compose |
+| **Encodage sous Windows** | Les accents des corps JSON passés à `curl` en argument depuis Git Bash étaient abîmés (HTTP 400) | Corps envoyés depuis un fichier UTF-8 (`--data-binary @fichier`) dans les scripts de démo |
+
+### Limites
+
+- Une seule instance par service : pas de répartition de charge ni de haute disponibilité.
+- Sécurité Keycloak désactivée par défaut, pour simplifier la démo (`SECURITY_ENABLED=true` pour l'activer).
+- L'API ne liste pas les demandes de maintenance : le front-end ne suit que celles déclarées depuis le navigateur.
+- Pas de déploiement Kubernetes ni d'alerting automatique.
+
+### Pistes d'amélioration
+
+- Kubernetes : plusieurs réplicas, probes de vie et de disponibilité, mise à l'échelle automatique.
+- Alertes Prometheus (service DOWN, circuit OPEN) envoyées au service IT.
+- Borner le repli de garantie côté Asset Service (time limiter global sur l'appel SOAP), pour que la première réponse pendant une panne arrive en moins de 3 s.
+- Tests de charge pour régler les seuils des circuit breakers sur des mesures réelles.
 
 ## 7. Conclusion
 
