@@ -77,6 +77,9 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
+| US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | Could have | 🔵 À faire | — |
+| US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | Could have | 🔵 À faire | — |
+| US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Could have | 🔵 À faire | — |
 
 <a id="omar"></a>
 
