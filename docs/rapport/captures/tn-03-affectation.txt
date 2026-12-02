@@ -1,0 +1,16 @@
+# Affectation
+$ curl -X POST http://localhost:8083/api/v1/assignments -d '{"equipmentId":10,"employeeId":6,"notes":"Poste de travail — agence de Sfax"}'
+
+HTTP/1.1 201 
+{
+  "id": 3,
+  "equipmentId": 10,
+  "assetTag": "AST-TN-1845",
+  "employeeId": 6,
+  "employeeName": "Rania Trabelsi",
+  "assignedAt": "2026-12-02",
+  "returnedAt": null,
+  "status": "ACTIVE",
+  "notes": "Poste de travail — agence de Sfax"
+}
+

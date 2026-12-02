@@ -2830,6 +2830,40 @@
       ]
     },
     {
+      "id": "BUG-002",
+      "epic": "EP-07",
+      "type": "bug",
+      "priority": "must",
+      "points": 3,
+      "sprint": "S5",
+      "component": "gateway",
+      "assignees": [
+        "mohamed",
+        "omar"
+      ],
+      "status": "in-review",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade)",
+      "story": "En tant qu'utilisateur, je veux que la panne d'un service ne bloque pas toute l'API et que les erreurs métier SOAP me parviennent.",
+      "acceptance": [
+        "Pendant une panne du Warranty Service, les déclarations via la Gateway sont acceptées (201, garantie UNKNOWN)",
+        "Le circuit assetService de la Gateway ne s'ouvre pas à cause du repli de l'Asset Service",
+        "Un SOAP Fault WARRANTY_NOT_FOUND traverse la Gateway tel quel (HTTP 500)",
+        "Tests GatewayTimeoutTest et GatewaySoapFaultTest"
+      ],
+      "commits": [
+        "df43b87",
+        "39bddbe"
+      ],
+      "prs": [
+        146
+      ]
+    },
+    {
       "id": "US-076",
       "epic": "EP-11",
       "type": "story",
