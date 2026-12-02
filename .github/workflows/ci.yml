@@ -25,7 +25,7 @@ jobs:
           java-version: 17
           cache: maven
           cache-dependency-path: ${{ matrix.service }}/pom.xml
-      # Testcontainers (RabbitMQ) utilise le Docker du runner
+      # Testcontainers (PostgreSQL, RabbitMQ) utilise le Docker du runner
       - name: mvn verify
         working-directory: ${{ matrix.service }}
         run: mvn -B -ntp verify

@@ -1,4 +1,5 @@
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined'
+import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -13,11 +14,13 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { formatDateTime } from '../../lib/format'
+import { NotificationPreferencesDialog } from './NotificationPreferencesDialog'
 import { notificationLink, useMarkAllAsRead, useMarkAsRead, useNotifications, type AppNotification } from './api'
 
 /** Cloche des notifications : compteur de non-lues et liste des dernières notifications. */
 export function NotificationBell() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
   const navigate = useNavigate()
   const { data, isError } = useNotifications()
   const markAsRead = useMarkAsRead()
@@ -59,6 +62,18 @@ export function NotificationBell() {
           <Button size="small" disabled={unread === 0 || markAllAsRead.isPending} onClick={() => markAllAsRead.mutate()}>
             Tout marquer comme lu
           </Button>
+          <Tooltip title="Préférences de notification">
+            <IconButton
+              size="small"
+              aria-label="Préférences de notification"
+              onClick={() => {
+                setAnchor(null)
+                setPreferencesOpen(true)
+              }}
+            >
+              <SettingsOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </Box>
         <Divider />
         {isError && (
@@ -94,6 +109,7 @@ export function NotificationBell() {
           ))}
         </List>
       </Popover>
+      <NotificationPreferencesDialog open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
     </>
   )
 }

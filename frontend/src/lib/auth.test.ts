@@ -115,13 +115,18 @@ describe('appels authentifiés', () => {
 describe('menu selon le rôle', () => {
   const labels = (user: AuthUser | null) => visibleNavigation(user).map((item) => item.label)
 
-  it('sans sécurité ou pour le service IT : tout le menu', () => {
-    const all = ['Tableau de bord', 'Équipements', 'Employés', 'Affectations', 'Interventions']
-    expect(labels(null)).toEqual(all)
-    expect(labels(itAgent)).toEqual(all)
+  const it_menu = ['Tableau de bord', 'Équipements', 'Garanties', 'Employés', 'Affectations', 'Interventions']
+  const portal = ['Mes équipements', 'Mes tickets']
+
+  it('sans sécurité : tout le menu, portail employé compris', () => {
+    expect(labels(null)).toEqual([...it_menu, ...portal])
   })
 
-  it('employé : ni la liste des employés ni les affectations', () => {
-    expect(labels(employee)).toEqual(['Tableau de bord', 'Équipements', 'Interventions'])
+  it('service IT sans fiche employé : tout sauf le portail employé', () => {
+    expect(labels(itAgent)).toEqual(it_menu)
+  })
+
+  it('employé : ni la liste des employés ni les affectations, mais son portail', () => {
+    expect(labels(employee)).toEqual(['Tableau de bord', 'Équipements', 'Garanties', 'Interventions', ...portal])
   })
 })

@@ -38,7 +38,15 @@ public interface WarrantyService {
             String terms, String supportContact);
 
     /**
-     * Liste les garanties qui expirent dans les {@code days} jours à venir (US-053 — ListExpiringWarranties).
+     * Renouvelle la garantie déjà associée à un équipement, sans créer un second contrat pour le même asset.
+     */
+    WarrantyEntity renewWarranty(String assetId, String contractNumber, String provider,
+            LocalDate startDate, LocalDate endDate,
+            WarrantyEntity.CoverageType coverageType, String slaLevel,
+            String terms, String supportContact);
+
+    /**
+     * Liste les garanties déjà expirées et celles qui expirent dans les {@code days} prochains jours.
      * @param days nombre de jours (doit être > 0)
      * @throws com.assetpilot.warranty.exception.InvalidContractException si days <= 0
      */

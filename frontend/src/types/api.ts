@@ -159,6 +159,32 @@ export interface WarrantyDetails {
   supportContact: string | null
 }
 
+/** Garantie expirant ou expirée (US-121 / US-053). */
+export interface ExpiringWarrantyItem {
+  assetId: string
+  warrantyId: string
+  contractNumber: string
+  provider: string
+  endDate: string
+  status: Exclude<WarrantyStatus, 'NOT_FOUND' | 'UNKNOWN'>
+  coverageType: CoverageType
+  slaLevel: string | null
+  equipmentName: string | null
+  equipmentType: EquipmentType | null
+}
+
+/** Données pour le renouvellement / enregistrement d'une garantie. */
+export interface WarrantyRenewalRequest {
+  contractNumber: string
+  provider: string
+  startDate: string
+  endDate: string
+  coverageType: CoverageType
+  slaLevel?: string | null
+  terms?: string | null
+  supportContact?: string | null
+}
+
 // ------------------------------------------------------------------ maintenance (gRPC côté serveur)
 
 export interface CreateMaintenanceRequest {
@@ -229,4 +255,23 @@ export interface ProblemDetail {
   service?: string
   /** Code distant : FAILED_PRECONDITION, CIRCUIT_OPEN, WARRANTY_NOT_FOUND… */
   remoteCode?: string
+}
+
+// ------------------------------------------------------------------ portail employé (US-070)
+
+/** GET /me/equipments : équipement actuellement affecté à l'employé connecté */
+export interface MyEquipment {
+  assignmentId: number
+  assignedAt: string
+  equipment: EquipmentResponse
+}
+
+/** GET /me/tickets : demande déclarée par l'employé ou portant sur l'un de ses équipements */
+export interface MyTicket {
+  equipmentId: number | null
+  equipmentName: string | null
+  maintenanceRequest: MaintenanceRequestInfo
+  /** Dernière intervention, null si aucune n'est encore planifiée */
+  latestIntervention: InterventionInfo | null
+  declaredByMe: boolean
 }

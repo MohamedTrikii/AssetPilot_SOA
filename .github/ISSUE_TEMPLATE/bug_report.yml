@@ -2,6 +2,7 @@ name: Anomalie
 description: Signaler un bug
 title: "[BUG-XXX] "
 labels: ["type:bug", "status:todo"]
+projects: ["MohamedTrikii/6"]
 body:
   - type: dropdown
     id: component

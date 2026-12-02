@@ -40,6 +40,26 @@ class NotificationServiceTest {
     AssetHolderRepository holders;
 
     @Test
+    void escalatedRequestNotifiesOnlyTheItServiceMailboxReadByAgentsAndAdmins() {
+        String asset = newAssetId();
+        long employee = newEmployeeId();
+        service.handle(assigned(asset, employee));
+
+        List<NotificationEntity> created = service.handle(event("maintenance.request.escalated", "maintenance-service",
+                "maintenanceRequestId", "REQ-42", "assetId", asset, "description", "Écran qui clignote",
+                "waitedMinutes", 31, "delayMinutes", 30));
+
+        assertThat(created).singleElement().satisfies(n -> {
+            assertThat(n.getRecipient()).isEqualTo(Recipients.IT_SERVICE);
+            assertThat(n.getTitle()).isEqualTo("Demande non prise en charge");
+            assertThat(n.getMessage()).isEqualTo("La demande pour l'équipement " + asset
+                    + " (Écran qui clignote) attend depuis 31 min sans intervention planifiée."
+                    + " Escaladée aux agents IT et à l'administrateur.");
+            assertThat(n.getReferenceId()).isEqualTo("REQ-42");
+        });
+    }
+
+    @Test
     void newMaintenanceRequestNotifiesOnlyTheItServiceWhenNoOneHoldsTheEquipment() {
         String asset = newAssetId();
 
@@ -88,6 +108,19 @@ class NotificationServiceTest {
 
         assertThat(service.handle(requestCreated(asset))).extracting(NotificationEntity::getRecipient)
                 .containsExactly(Recipients.IT_SERVICE);
+    }
+
+    @Test
+    void warrantyRenewalNotificationReferencesTheUpdatedEquipment() {
+        String asset = newAssetId();
+        DomainEvent renewal = event("asset.warranty.renewed", "asset-service",
+                "assetId", asset, "equipmentId", 42L,
+                "contractNumber", "CONTRACT-RENEWED", "endDate", "2028-12-01");
+
+        assertThat(service.handle(renewal)).singleElement().satisfies(notification -> {
+            assertThat(notification.getAssetId()).isEqualTo(asset);
+            assertThat(notification.getReferenceId()).isEqualTo("42");
+        });
     }
 
     @Test

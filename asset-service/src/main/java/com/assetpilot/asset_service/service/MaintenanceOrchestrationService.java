@@ -6,18 +6,26 @@ import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.dto.EquipmentDtos.WarrantyRegistrationRequest;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.CreateMaintenanceRequest;
+import com.assetpilot.asset_service.dto.MaintenanceDtos.ExpiringWarrantyItem;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionInfo;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.InterventionState;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceRequestInfo;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.MaintenanceTicket;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyCoverage;
 import com.assetpilot.asset_service.dto.MaintenanceDtos.WarrantyDetails;
+import com.assetpilot.asset_service.events.DomainEvent;
+import com.assetpilot.asset_service.events.EventPublisher;
+import com.assetpilot.asset_service.events.EventTypes;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
+import com.assetpilot.asset_service.repository.EquipmentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Orchestration des appels inter-services :
@@ -35,12 +43,18 @@ public class MaintenanceOrchestrationService {
     private final EquipmentService equipmentService;
     private final WarrantySoapClient warrantyClient;
     private final MaintenanceGrpcClient maintenanceClient;
+    private final EquipmentRepository equipmentRepository;
+    private final EventPublisher eventPublisher;
 
     public MaintenanceOrchestrationService(EquipmentService equipmentService, WarrantySoapClient warrantyClient,
-                                           MaintenanceGrpcClient maintenanceClient) {
+                                           MaintenanceGrpcClient maintenanceClient,
+                                           EquipmentRepository equipmentRepository,
+                                           EventPublisher eventPublisher) {
         this.equipmentService = equipmentService;
         this.warrantyClient = warrantyClient;
         this.maintenanceClient = maintenanceClient;
+        this.equipmentRepository = equipmentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public WarrantyCoverage checkWarranty(Long equipmentId) {
@@ -62,7 +76,86 @@ public class MaintenanceOrchestrationService {
         return warrantyClient.registerWarrantyOrFallback(assetTag, request);
     }
 
+    /**
+     * Renouvelle la garantie d'un équipement existant et publie l'événement de notification.
+     */
+    public WarrantyCoverage renewWarranty(Long equipmentId, WarrantyRegistrationRequest request) {
+        Equipment equipment = equipmentService.findById(equipmentId);
+        return doRenewWarranty(equipment, request);
+    }
+
+    public WarrantyCoverage renewWarrantyByAssetTag(String assetTag, WarrantyRegistrationRequest request) {
+        Equipment equipment = equipmentService.findByAssetTag(assetTag);
+        return doRenewWarranty(equipment, request);
+    }
+
+    private WarrantyCoverage doRenewWarranty(Equipment equipment, WarrantyRegistrationRequest request) {
+        String assetTag = equipment.getAssetTag();
+        log.info("Renouvellement de la garantie pour l'équipement {} (id={})...", assetTag, equipment.getId());
+
+        WarrantyCoverage coverage = warrantyClient.renewWarranty(assetTag, request);
+
+        // Publier l'événement métier pour notifier le service IT et le détenteur
+        try {
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("assetId", assetTag);
+            data.put("equipmentId", equipment.getId());
+            data.put("equipmentName", equipment.getName());
+            data.put("contractNumber", request.contractNumber());
+            data.put("provider", request.provider());
+            data.put("startDate", request.startDate() != null ? request.startDate().toString() : null);
+            data.put("endDate", request.endDate() != null ? request.endDate().toString() : null);
+            data.put("coverageType", request.coverageType());
+            eventPublisher.publishAfterCommit(DomainEvent.of(EventTypes.WARRANTY_RENEWED, data));
+        } catch (Exception e) {
+            log.warn("Impossible de publier l'événement WARRANTY_RENEWED pour {} : {}", assetTag, e.getMessage());
+        }
+
+        return coverage;
+    }
+
+    // -------------------------------------------------------------------------
+    // US-121 : ListExpiringWarranties
+    // -------------------------------------------------------------------------
+
+    /**
+     * Appelle le SOAP ListExpiringWarranties puis enrichit chaque résultat
+     * avec le nom et le type de l'équipement correspondant (lookup par assetTag).
+     *
+     * @param days fenêtre en jours (1–365, déjà validé par le contrôleur)
+     * @return liste triée par date d'expiration croissante
+     */
+    public List<ExpiringWarrantyItem> listExpiringWarranties(int days) {
+        log.info("Appel SOAP ListExpiringWarranties(days={})", days);
+        List<ExpiringWarrantyItem> raw = warrantyClient.listExpiringWarranties(days);
+
+        // Collecte les assetTags présents pour un seul aller-retour en base
+        List<String> assetTags = raw.stream().map(ExpiringWarrantyItem::assetId).toList();
+        Map<String, Equipment> byTag = equipmentRepository.findAllByAssetTagIn(assetTags)
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(Equipment::getAssetTag, e -> e));
+
+        return raw.stream()
+                .map(item -> {
+                    Equipment eq = byTag.get(item.assetId());
+                    return new ExpiringWarrantyItem(
+                            item.assetId(), item.warrantyId(), item.contractNumber(), item.provider(),
+                            item.endDate(), item.status(), item.coverageType(), item.slaLevel(),
+                            eq != null ? eq.getName() : null,
+                            eq != null ? eq.getType().name() : null);
+                })
+                .sorted(java.util.Comparator.comparing(
+                        ExpiringWarrantyItem::endDate,
+                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+                .toList();
+    }
+
     public MaintenanceTicket openMaintenance(Long equipmentId, CreateMaintenanceRequest request) {
+        return openMaintenance(equipmentId, request, null);
+    }
+
+    /** @param requestedBy auteur de la demande ("employee:&lt;id&gt;"), {@code null} pour le service IT (US-070) */
+    public MaintenanceTicket openMaintenance(Long equipmentId, CreateMaintenanceRequest request, String requestedBy) {
         Equipment equipment = equipmentService.findById(equipmentId);
         if (equipment.getStatus() == EquipmentStatus.RETIRED) {
             throw new BusinessRuleException("L'équipement " + equipment.getAssetTag() + " est retiré du parc");
@@ -78,7 +171,7 @@ public class MaintenanceOrchestrationService {
         if (!warranty.covered()) {
             description += " [Hors garantie : " + warranty.status() + "]";
         }
-        MaintenanceRequestInfo maintenanceRequest = maintenanceClient.createMaintenanceRequest(assetTag, description);
+        MaintenanceRequestInfo maintenanceRequest = maintenanceClient.createMaintenanceRequest(assetTag, description, requestedBy);
 
         // 3. gRPC unaire (optionnel) : planification de l'intervention
         InterventionInfo intervention = null;

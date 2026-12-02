@@ -58,15 +58,37 @@ describe('notificationLink', () => {
     expect(notificationLink(notif)).toBe('/assignments')
   })
 
-  it("renvoie vers l'onglet Équipements pour une notification de garantie", () => {
+  it("renvoie vers l'onglet Garanties pour une notification de renouvellement", () => {
     const notif: AppNotification = {
       ...base,
       id: 'n-4',
+      category: 'MAINTENANCE',
+      eventType: 'asset.warranty.renewed',
+      referenceId: '42',
+    }
+    expect(notificationLink(notif)).toBe('/equipments/42?tab=warranty')
+  })
+
+  it('retombe sur la liste des garanties si la notification de renouvellement n’a pas d’identifiant numérique', () => {
+    const notif: AppNotification = {
+      ...base,
+      id: 'n-4-old',
+      category: 'MAINTENANCE',
+      eventType: 'asset.warranty.renewed',
+      referenceId: 'CONTRACT-2026-001',
+    }
+    expect(notificationLink(notif)).toBe('/warranties')
+  })
+
+  it("renvoie vers l'onglet Garanties pour une notification d'expiration", () => {
+    const notif: AppNotification = {
+      ...base,
+      id: 'n-4-expiring',
       category: 'WARRANTY',
       eventType: 'warranty.expiring',
       referenceId: null,
     }
-    expect(notificationLink(notif)).toBe('/equipments')
+    expect(notificationLink(notif)).toBe('/warranties')
   })
 
   it('renvoie null pour un événement non reconnu sans catégorie correspondante', () => {

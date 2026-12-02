@@ -27,6 +27,7 @@ final class ProtoMapper {
                 .setDescription(entity.getDescription())
                 .setCreatedAt(toTimestamp(entity.getCreatedAt()))
                 .setStatus(toProto(entity.getStatus()))
+                .setRequestedBy(entity.getRequestedBy() == null ? "" : entity.getRequestedBy())
                 .build();
     }
 

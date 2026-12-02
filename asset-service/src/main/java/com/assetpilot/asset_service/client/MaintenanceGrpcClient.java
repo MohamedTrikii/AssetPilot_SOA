@@ -10,6 +10,7 @@ import com.assetpilot.asset_service.resilience.ResilienceNames;
 import com.assetpilot.maintenance.proto.v1.CreateMaintenanceRequestRequest;
 import com.assetpilot.maintenance.proto.v1.GetInterventionRequest;
 import com.assetpilot.maintenance.proto.v1.Intervention;
+import com.assetpilot.maintenance.proto.v1.ListMaintenanceRequestsRequest;
 import com.assetpilot.maintenance.proto.v1.InterventionStatus;
 import com.assetpilot.maintenance.proto.v1.MaintenanceRequest;
 import com.assetpilot.maintenance.proto.v1.MaintenanceServiceGrpc;
@@ -28,6 +29,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -65,10 +68,17 @@ public class MaintenanceGrpcClient {
 
     @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
     public MaintenanceRequestInfo createMaintenanceRequest(String assetTag, String description) {
+        return createMaintenanceRequest(assetTag, description, null);
+    }
+
+    /** @param requestedBy auteur de la demande ("employee:&lt;id&gt;"), {@code null} si inconnu (US-070) */
+    @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
+    public MaintenanceRequestInfo createMaintenanceRequest(String assetTag, String description, String requestedBy) {
         try {
             MaintenanceRequest created = stub().createMaintenanceRequest(CreateMaintenanceRequestRequest.newBuilder()
                     .setAssetId(assetTag)
                     .setDescription(description)
+                    .setRequestedBy(requestedBy == null ? "" : requestedBy)
                     .build()).getMaintenanceRequest();
             return toDto(created);
         } catch (StatusRuntimeException e) {
@@ -184,6 +194,28 @@ public class MaintenanceGrpcClient {
             default -> description != null ? description : code.name();
         };
         return new RemoteServiceException(SERVICE_NAME, http, code.name(), message, e);
+    }
+
+    /** Demande et sa dernière intervention ({@code null} si aucune) */
+    public record RequestWithIntervention(MaintenanceRequestInfo request, InterventionInfo latestIntervention,
+                                          String requestedBy) {
+    }
+
+    /** Demandes déclarées par {@code requestedBy} ou portant sur l'un de {@code assetTags} (portail employé, US-070) */
+    @CircuitBreaker(name = ResilienceNames.MAINTENANCE)
+    public List<RequestWithIntervention> listForEmployee(String requestedBy, Collection<String> assetTags) {
+        try {
+            return stub().listMaintenanceRequests(ListMaintenanceRequestsRequest.newBuilder()
+                            .setRequestedBy(requestedBy).addAllAssetIds(assetTags).setLimit(100).build())
+                    .getMaintenanceRequestsList().stream()
+                    .map(s -> new RequestWithIntervention(toDto(s.getMaintenanceRequest()),
+                            s.hasLatestIntervention() ? toDto(s.getLatestIntervention()) : null,
+                            s.getMaintenanceRequest().getRequestedBy().isEmpty() ? null
+                                    : s.getMaintenanceRequest().getRequestedBy()))
+                    .toList();
+        } catch (StatusRuntimeException e) {
+            throw translate(e);
+        }
     }
 
     private static MaintenanceRequestInfo toDto(MaintenanceRequest r) {

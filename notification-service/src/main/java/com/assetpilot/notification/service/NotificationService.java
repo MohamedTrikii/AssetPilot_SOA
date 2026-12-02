@@ -18,7 +18,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,15 +40,20 @@ public class NotificationService {
     private final AssetHolderRepository holders;
     private final NotificationRules rules;
     private final NotificationStreamPublisher streamPublisher;
+    private final PreferenceService preferences;
+    private final EmailNotifier emailNotifier;
 
     public NotificationService(NotificationRepository notifications, ProcessedEventRepository processedEvents,
                                AssetHolderRepository holders, NotificationRules rules,
-                               NotificationStreamPublisher streamPublisher) {
+                               NotificationStreamPublisher streamPublisher, PreferenceService preferences,
+                               EmailNotifier emailNotifier) {
         this.notifications = notifications;
         this.processedEvents = processedEvents;
         this.holders = holders;
         this.rules = rules;
         this.streamPublisher = streamPublisher;
+        this.preferences = preferences;
+        this.emailNotifier = emailNotifier;
     }
 
     /**
@@ -71,16 +78,28 @@ public class NotificationService {
         String assetId = event.text("assetId");
         Optional<AssetHolderEntity> holder = assetId == null ? Optional.empty() : holders.findById(assetId);
 
-        List<NotificationEntity> created = rules.draftsFor(event, holder).stream()
+        // Canaux choisis par chaque destinataire (US-072) : application et/ou email
+        List<NotificationDraft> drafts = rules.draftsFor(event, holder);
+        Map<String, RecipientPreferences> prefs = new HashMap<>();
+        drafts.forEach(d -> prefs.computeIfAbsent(d.recipient(), preferences::get));
+
+        List<NotificationEntity> created = drafts.stream()
+                .filter(d -> prefs.get(d.recipient()).inApp())
                 .map(d -> new NotificationEntity(UUID.randomUUID().toString(), d.recipient(), d.category(),
                         event.eventId(), event.type(), d.title(), d.message(), d.assetId(), d.referenceId(), now))
                 .toList();
+        List<NotificationDraft> emails = drafts.stream().filter(d -> prefs.get(d.recipient()).sendsEmail()).toList();
         notifications.saveAll(created);
         updateHolder(event, holder, now);
         processedEvents.save(new ProcessedEventEntity(event.eventId(), event.type(), now));
 
-        log.info("Événement {} ({}) : {} notification(s) créée(s)", event.type(), event.eventId(), created.size());
-        afterCommit(() -> created.forEach(streamPublisher::publish));
+        log.info("Événement {} ({}) : {} notification(s) créée(s), {} email(s) à envoyer",
+                event.type(), event.eventId(), created.size(), emails.size());
+        // Après le commit seulement : un événement rejoué après un rollback n'envoie pas deux fois
+        afterCommit(() -> {
+            created.forEach(streamPublisher::publish);
+            emails.forEach(d -> emailNotifier.send(prefs.get(d.recipient()).emailAddress(), d));
+        });
         return created;
     }
 

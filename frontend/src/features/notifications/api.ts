@@ -60,10 +60,59 @@ export function useMarkAllAsRead() {
   })
 }
 
+/** Canaux de notification de l'utilisateur connecté (US-072) */
+export interface NotificationPreferences {
+  recipient: string
+  inApp: boolean
+  email: boolean
+  emailAddress: string | null
+}
+
+export interface UpdatePreferencesRequest {
+  inApp: boolean
+  email: boolean
+  /** Vide : adresse de la fiche employé (ou du service IT) */
+  emailAddress?: string | null
+}
+
+export const preferenceKeys = {
+  mine: ['notifications', 'preferences'] as const,
+}
+
+export function useNotificationPreferences(enabled = true) {
+  return useQuery({
+    queryKey: preferenceKeys.mine,
+    queryFn: ({ signal }) => request<NotificationPreferences>('/notifications/preferences', { signal }),
+    enabled,
+  })
+}
+
+export function useUpdateNotificationPreferences() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdatePreferencesRequest) =>
+      request<NotificationPreferences>('/notifications/preferences', { method: 'PUT', body }),
+    onSuccess: (saved) => queryClient.setQueryData(preferenceKeys.mine, saved),
+    meta: { handledStatuses: [400], successMessage: 'Préférences enregistrées' },
+  })
+}
+
 /** Page ou onglet vers lequel naviguer au clic sur une notification, ou null si elle ne renvoie vers rien. */
 export function notificationLink(notification: AppNotification): string | null {
   const event = notification.eventType?.toLowerCase() ?? ''
   const category = notification.category?.toUpperCase() ?? ''
+
+  if (event.startsWith('asset.warranty.')) {
+    const equipmentId = notification.referenceId
+    return equipmentId && /^\d+$/.test(equipmentId)
+      ? `/equipments/${encodeURIComponent(equipmentId)}?tab=warranty`
+      : '/warranties'
+  }
+
+  // Warranty renewal events also carry the MAINTENANCE category for compatibility.
+  if (category === 'WARRANTY' || event.startsWith('warranty.')) {
+    return '/warranties'
+  }
 
   // 1. Interventions spécifiques : renvoie vers la page détaillée de l'intervention
   if (event.startsWith('maintenance.intervention') && notification.referenceId) {
@@ -88,17 +137,12 @@ export function notificationLink(notification: AppNotification): string | null {
     return '/assignments'
   }
 
-  // 4. Événements ou catégorie de garantie -> onglet Équipements
-  if (category === 'WARRANTY' || event.startsWith('warranty.')) {
-    return '/equipments'
-  }
-
-  // 5. Événements ou catégorie d'équipement -> onglet Équipements
+  // 4. Événements ou catégorie d'équipement -> onglet Équipements
   if (category === 'EQUIPMENT' || event.startsWith('asset.equipment.')) {
     return '/equipments'
   }
 
-  // 6. Événements ou catégorie d'employé -> onglet Employés
+  // 5. Événements ou catégorie d'employé -> onglet Employés
   if (category === 'EMPLOYEE' || event.startsWith('employee.')) {
     return '/employees'
   }

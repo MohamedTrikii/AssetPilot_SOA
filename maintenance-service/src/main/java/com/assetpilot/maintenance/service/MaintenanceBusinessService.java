@@ -22,6 +22,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Logique métier : création des demandes, planification et transitions de statut des interventions.
@@ -33,6 +34,8 @@ public class MaintenanceBusinessService {
 
     /** Tolérance d'horloge entre services pour la date de planification. */
     private static final Duration CLOCK_SKEW = Duration.ofMinutes(1);
+
+    static final Pattern REQUESTER = Pattern.compile("employee:[1-9][0-9]{0,18}");
 
     private final MaintenanceRequestRepository requestRepository;
     private final InterventionRepository interventionRepository;
@@ -51,6 +54,12 @@ public class MaintenanceBusinessService {
 
     @Transactional
     public MaintenanceRequestEntity createRequest(String assetId, String description) {
+        return createRequest(assetId, description, null);
+    }
+
+    /** @param requestedBy auteur de la demande ("employee:<id>"), facultatif (US-070) */
+    @Transactional
+    public MaintenanceRequestEntity createRequest(String assetId, String description, String requestedBy) {
         if (isBlank(assetId)) {
             throw MaintenanceException.invalidArgument("asset_id est obligatoire");
         }
@@ -60,12 +69,22 @@ public class MaintenanceBusinessService {
         MaintenanceRequestEntity request = new MaintenanceRequestEntity(
                 UUID.randomUUID().toString(), assetId.trim(), description.trim(), Instant.now().truncatedTo(ChronoUnit.MILLIS),
                 MaintenanceRequestStatus.OPEN);
+        if (!isBlank(requestedBy)) {
+            if (!REQUESTER.matcher(requestedBy.trim()).matches()) {
+                throw MaintenanceException.invalidArgument("requested_by invalide : " + requestedBy
+                        + " (attendu : employee:<id>)");
+            }
+            request.setRequestedBy(requestedBy.trim());
+        }
         log.info("Demande de maintenance {} créée pour l'équipement {}", request.getId(), request.getAssetId());
         MaintenanceRequestEntity saved = requestRepository.save(request);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("maintenanceRequestId", saved.getId());
         data.put("assetId", saved.getAssetId());
         data.put("description", saved.getDescription());
+        if (saved.getRequestedBy() != null) {
+            data.put("requestedBy", saved.getRequestedBy());
+        }
         // Outbox (US-075) : écrit dans la transaction, publié sur RabbitMQ après le commit
         eventPublisher.publish(DomainEvent.of(EventTypes.REQUEST_CREATED, data));
         return saved;
