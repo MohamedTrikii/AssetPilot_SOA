@@ -1,0 +1,40 @@
+# SCHEDULED → COMPLETED sans passer par IN_PROGRESS
+# 2026-12-02 19:27:19
+$ curl -s -i -X PATCH http://localhost:8083/api/v1/interventions/ae507310-8ad9-4076-b414-74ef4043b1e5/status -H Content-Type: application/json -d {"status":"COMPLETED"}
+
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: d59ad77118e0bc2033b3210d9e9bd6fb
+date: Wed, 02 Dec 2026 18:27:19 GMT
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+
+{"type":"about:blank","title":"Erreur du service maintenance-service","status":409,"detail":"Transition interdite : SCHEDULED -> COMPLETED (autorisées : [IN_PROGRESS, CANCELLED])","instance":"/api/v1/interventions/ae507310-8ad9-4076-b414-74ef4043b1e5/status","timestamp":"2026-12-02T18:27:19.698892886Z","service":"maintenance-service","remoteCode":"FAILED_PRECONDITION"}
+# Transition autorisée SCHEDULED → IN_PROGRESS
+# 2026-12-02 19:27:19
+$ curl -s -i -X PATCH http://localhost:8083/api/v1/interventions/ae507310-8ad9-4076-b414-74ef4043b1e5/status -H Content-Type: application/json -d {"status":"IN_PROGRESS"}
+
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: e564aef7b13a3f818d6c7f77b00a5a4d
+date: Wed, 02 Dec 2026 18:27:19 GMT
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+
+{"id":"ae507310-8ad9-4076-b414-74ef4043b1e5","maintenanceRequestId":"0d6ba892-72eb-4168-b761-df93b97aab53","assetTag":"AST-001","scheduledAt":"2026-12-03T18:27:17.527Z","status":"IN_PROGRESS"}

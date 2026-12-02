@@ -1,0 +1,6 @@
+# Après redémarrage
+# 2026-12-02 19:31:16
+$ curl -s -o /dev/null -w HTTP %{http_code}\n http://localhost:8083/api/v1/equipments
+
+HTTP 200
+

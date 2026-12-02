@@ -1,0 +1,49 @@
+# Déclaration : garantie vérifiée (SOAP) puis demande et intervention planifiée demain 09:00 (gRPC)
+$ curl -X POST http://localhost:8083/api/v1/equipments/10/maintenance-requests -d '{"description":"Écran noir au démarrage après une coupure d'électricité à l'agence de Sfax","scheduledAt":"2026-12-03T08:00:00.000Z"}'
+
+HTTP/1.1 201 
+{
+  "equipmentId": 10,
+  "assetTag": "AST-TN-1845",
+  "warranty": {
+    "assetTag": "AST-TN-1845",
+    "covered": true,
+    "status": "ACTIVE",
+    "expiryDate": "2028-09-14",
+    "coverageType": "STANDARD",
+    "message": "Équipement sous garantie valide jusqu'au 2028-09-14 (Distributeur informatique (Tunis) - STANDARD)",
+    "verified": true
+  },
+  "maintenanceRequest": {
+    "id": "39245ca5-69c4-48d3-b253-7c08edc7427c",
+    "assetTag": "AST-TN-1845",
+    "description": "Écran noir au démarrage après une coupure d'électricité à l'agence de Sfax",
+    "createdAt": "2026-12-02T17:45:59.768Z",
+    "status": "SCHEDULED"
+  },
+  "intervention": {
+    "id": "aecf6c99-5103-4f12-8202-03a875daecb0",
+    "maintenanceRequestId": "39245ca5-69c4-48d3-b253-7c08edc7427c",
+    "assetTag": "AST-TN-1845",
+    "scheduledAt": "2026-12-03T08:00:00Z",
+    "status": "SCHEDULED"
+  }
+}
+
+# État de l'équipement après la déclaration
+$ curl -X GET http://localhost:8083/api/v1/equipments/10
+
+HTTP/1.1 200 
+{
+  "id": 10,
+  "assetTag": "AST-TN-1845",
+  "name": "Portable HP ProBook 450 G10 — agence de Sfax",
+  "type": "LAPTOP",
+  "brand": "HP",
+  "model": "ProBook 450 G10",
+  "serialNumber": "SN-HP-450-AST-TN-1845",
+  "purchaseDate": "2026-09-15",
+  "status": "IN_MAINTENANCE",
+  "warranty": null
+}
+
