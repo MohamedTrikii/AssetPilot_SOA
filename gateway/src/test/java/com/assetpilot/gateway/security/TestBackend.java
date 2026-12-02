@@ -95,6 +95,14 @@ final class TestBackend {
             return;
         }
 
+        if (path.endsWith("/test-downstream-slow")) {
+            // Service lent mais valide : par exemple l'Asset Service qui applique son repli de garantie
+            try {
+                Thread.sleep(2500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
         if (path.endsWith("/test-downstream-500")) {
             serverErrorRequests.incrementAndGet();
 

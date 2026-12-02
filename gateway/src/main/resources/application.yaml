@@ -12,7 +12,8 @@ spring:
         webmvc:
           http-client:
             connect-timeout: 3s
-            read-timeout: 5s
+            # Doit couvrir le pire cas de l'Asset Service : repli de garantie après retries (~9 s mesurées)
+            read-timeout: 15s
 
           routes:
             # Asset Service — API REST versionnée
@@ -52,6 +53,16 @@ spring:
                       - 504
 
 resilience4j:
+  # Sans cette section, Resilience4j coupe chaque appel au bout de 1 s (valeur par défaut) :
+  # pendant une panne du Warranty Service, le repli de l'Asset Service (garantie UNKNOWN) arrivait
+  # trop tard, la Gateway répondait 503 et ouvrait son propre circuit (panne en cascade).
+  timelimiter:
+    instances:
+      assetService:
+        timeoutDuration: 15s
+      warrantyService:
+        timeoutDuration: 10s
+
   circuitbreaker:
     instances:
       assetService:
