@@ -29,13 +29,50 @@ Dépôt : https://github.com/MohamedTrikii/AssetPilot_SOA · Décembre 2026
 Infrastructure : RabbitMQ (événements, outbox), Keycloak (authentification), Prometheus et Grafana (supervision), Jaeger (traçage), MailHog (emails de test).
 Contrats : [OpenAPI](../contracts/openapi.yaml) · [maintenance.proto](../contracts/maintenance.proto) · [warranty.xsd](../contracts/warranty.xsd) · [warranty.wsdl](../contracts/warranty.wsdl).
 
-## 3. Justification des protocoles
+## 3. Chaque service : comment il fonctionne et pourquoi ce choix
 
-*À rédiger ensemble (1 page).*
+Tous les services sont écrits en **Java 17 avec Spring Boot 3.3**. Chacun a sa propre base PostgreSQL et s'exécute dans son propre conteneur Docker.
 
-- **REST** pour les clients web : ressources, verbes et codes HTTP standards, documentation OpenAPI, facile à consommer depuis le front-end React.
-- **gRPC** pour la maintenance : appels internes rapides et typés par le `.proto`, **server-streaming** pour suivre une intervention en direct, codes de statut (`NOT_FOUND`, `FAILED_PRECONDITION`) et deadlines.
-- **SOAP** pour les garanties : interopérabilité avec un système fournisseur ou hérité, contrat strict XSD/WSDL écrit avant le code, erreurs métier en **SOAP Fault**.
+### 3.1 API Gateway — REST, Spring Cloud Gateway (port 8083)
+
+- **Comment.** Spring Cloud Gateway (WebMVC, Spring Boot 4.1) route `/api/v1/**` vers l'Asset Service et `/ws/**` (SOAP) vers le Warranty Service. Elle applique le CORS du front-end, expose le Swagger de l'Asset Service et vérifie le jeton JWT Keycloak quand `SECURITY_ENABLED=true`. Ses timeouts sont de 3 s pour la connexion et 5 s pour la lecture. Un circuit breaker renvoie **503** au format Problem Details quand un service est tombé.
+- **Pourquoi.** Le client ne connaît qu'une seule adresse. La sécurité, le CORS et les erreurs sont gérés au même endroit, et l'on peut déplacer ou redimensionner un service sans toucher au front-end. Le gRPC n'y passe pas : c'est un échange interne entre services.
+
+### 3.2 Asset Service — REST + OpenAPI (port 8081)
+
+- **Comment.** Spring Web expose les ressources `equipments`, `employees` et `assignments` sous `/api/v1`. On utilise les verbes HTTP standards et les codes 201, 204, 400, 404, 409 et 503. Les entrées sont validées par `@Valid`, et les erreurs suivent le format **Problem Details (RFC 7807)**. springdoc génère la spécification OpenAPI. Un **ETag** avec verrouillage optimiste évite d'écraser une modification concurrente. Le service orchestre les autres : un client **SOAP** (Spring WS, `WebServiceTemplate`) pour les garanties et un client **gRPC** pour la maintenance, tous deux protégés par Resilience4j.
+- **Pourquoi REST.** C'est le protocole naturel d'un navigateur ou d'une application mobile : il est lisible, peut être mis en cache et se documente en OpenAPI. Le front-end React le consomme directement.
+
+### 3.3 Warranty Service — SOAP, contract-first (port 8082)
+
+- **Comment.** Le contrat `warranty.xsd` a été écrit **avant le code**. Le plugin JAXB génère les classes Java, et Spring WS publie le WSDL (`/ws/warranties.wsdl`). Le service propose quatre opérations : `CheckWarranty`, `GetWarrantyDetails`, `RegisterWarranty` et `ListExpiringWarranties`. Les erreurs métier sont renvoyées en **SOAP Fault**, avec un code (`WARRANTY_NOT_FOUND`, `INVALID_WARRANTY_REQUEST`) dans `<detail>`. Des intercepteurs valident les messages contre le XSD et les journalisent.
+- **Pourquoi SOAP.** Les garanties viennent des fournisseurs, souvent des systèmes d'entreprise déjà en place. SOAP apporte un contrat strict et typé (XSD/WSDL), que tout partenaire peut utiliser pour générer son client, ainsi que des erreurs standardisées.
+
+### 3.4 Maintenance Service — gRPC (port 9090)
+
+- **Comment.** Le contrat `maintenance.proto` est versionné (`assetpilot.maintenance.v1`) et compilé par `protobuf-maven-plugin`. Le service propose des RPC **unaires** (`CreateMaintenanceRequest`, `ScheduleIntervention`, `UpdateInterventionStatus`, `GetIntervention`, `ListMaintenanceRequests`) et un RPC en **server-streaming**, `TrackInterventionStatus`. L'Asset Service relaie ce flux au navigateur en SSE. Les règles métier renvoient des statuts gRPC typés : `FAILED_PRECONDITION` pour une transition interdite (traduit en HTTP 409), `NOT_FOUND` (traduit en 404). Chaque appel est borné par une **deadline** de 3 s.
+- **Pourquoi gRPC.** C'est un échange interne entre services, fréquent et sensible à la latence : un binaire Protobuf compact sur HTTP/2, avec un contrat typé et du code généré. Le streaming permet de suivre une intervention en direct sans interroger le serveur en boucle.
+
+### 3.5 Notification Service — gRPC + RabbitMQ (port 9092)
+
+- **Comment.** Il consomme les événements métier de l'exchange RabbitMQ `assetpilot.events` (panne déclarée, intervention terminée, garantie qui expire…) depuis la file `notification-service.events`, qui a une file de rejet (DLQ). Les notifications sont stockées dans sa base, exposées en gRPC à l'Asset Service, qui les relaie au front-end en REST et en flux temps réel et copiées par email (SMTP, MailHog en démo). Les producteurs publient leurs événements via une **outbox transactionnelle** : l'événement est enregistré dans la même transaction que la donnée métier, puis relayé vers RabbitMQ.
+- **Pourquoi la messagerie asynchrone.** Une notification ne doit jamais bloquer ni faire échouer une déclaration de panne. Si le service est arrêté, les messages attendent dans la file et sont livrés à son redémarrage (cas 6).
+
+### 3.6 Technologies transverses : comment et pourquoi
+
+| Technologie | Comment elle est utilisée | Pourquoi |
+|---|---|---|
+| **PostgreSQL 16 + Flyway** | Une base par service (ports 5433 à 5436) ; schéma versionné par des migrations Flyway | Chaque service possède ses données (pas de base partagée) ; les données survivent aux redémarrages (BUG-001) |
+| **Resilience4j** | Asset Service : timeout (SOAP : 2 s de connexion, 3 s de lecture ; gRPC : deadline de 3 s) ; **retry** (3 tentatives, attente de 300 ms puis backoff exponentiel) ; **circuit breaker** (ouvert à 50 % d'échecs sur 10 appels, 15 s avant HALF_OPEN) ; **repli** (garantie `UNKNOWN`) | Une panne d'un service ne doit pas se propager ni bloquer l'utilisateur |
+| **RabbitMQ 3.13** | Exchange `assetpilot.events`, files durables et DLQ, outbox, messages différés pour l'escalade des tickets non pris en charge | Découpler les producteurs des consommateurs ; ne perdre aucun événement |
+| **Docker + Docker Compose** | Dockerfile multi-étapes par service (build Maven, puis image JRE 17) ; `docker compose up` démarre 5 services, 4 bases et l'infrastructure, avec healthchecks et réseaux séparés | Un démarrage identique sur toutes les machines, en une seule commande |
+| **Spring Boot Actuator** | `/actuator/health`, `/actuator/prometheus`, `/actuator/circuitbreakers` | Sondes de vie pour Docker, métriques et état de la résilience |
+| **Prometheus + Grafana** | Prometheus collecte les métriques Micrometer toutes les 5 s ; le tableau Grafana provisionné montre l'état des services, le trafic, les erreurs, la latence p95, les circuit breakers et les files RabbitMQ | Voir une panne en quelques secondes et prouver le comportement de la résilience |
+| **Micrometer Tracing + OpenTelemetry + Jaeger** | Chaque requête porte un identifiant de trace propagé en HTTP, SOAP et gRPC ; spans exportés en OTLP vers Jaeger ; identifiant de corrélation dans les logs | Suivre une requête à travers les services et trouver l'appel lent ou en échec |
+| **Keycloak 26** | Comptes employé et service IT avec rôles ; la Gateway vérifie le JWT, le front-end se connecte en OpenID Connect | Une authentification centralisée et standard, plutôt que développée à la main |
+| **React + Vite + MUI** | Front-end qui n'appelle que la Gateway : écrans équipements, employés, affectations, interventions (suivi en direct), portail employé, notifications | Démontrer les parcours métier sur une vraie interface |
+| **Tests : JUnit, `@WebMvcTest`, Spring WS Test, gRPC in-process, Testcontainers, Newman** | Tests unitaires et de couche web ; tests d'intégration par protocole ; PostgreSQL réel avec Testcontainers ; collection Postman rejouée par Newman | Vérifier chaque protocole et la persistance dans des conditions proches de la production |
+| **GitHub Actions + GitHub Projects** | La CI construit et teste chaque service à chaque PR ; le backlog (`backlog.json`) est synchronisé vers les issues et le tableau Kanban | Intégration continue et suivi Scrum traçable (branche, PR et commits par tâche) |
 
 ---
 
