@@ -1,0 +1,21 @@
+# GetWarrantyDetails sur un équipement sans garantie → SOAP Fault WARRANTY_NOT_FOUND
+# 2026-12-02 19:27:20
+$ curl -s -i -X POST http://localhost:8083/ws -H Content-Type: text/xml; charset=utf-8 --data-binary <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://assetpilot.com/warranty/v1"><soapenv:Body><w:GetWarrantyDetailsRequest><w:assetId>AST-999</w:assetId></w:GetWarrantyDetailsRequest></soapenv:Body></soapenv:Envelope>
+
+HTTP/1.1 503 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: cf01e6f8fdf96d68aa8f9c6013d91d1a
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 02 Dec 2026 18:27:20 GMT
+Connection: close
+
+{"detail":"The requested service is temporarily unavailable.","instance":"/ws","status":503,"title":"Service Unavailable","type":"about:blank","traceId":"cf01e6f8fdf96d68aa8f9c6013d91d1a"}

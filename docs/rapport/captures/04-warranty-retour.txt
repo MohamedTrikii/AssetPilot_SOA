@@ -1,0 +1,20 @@
+# Après redémarrage : la garantie est de nouveau vérifiée
+# 2026-12-02 19:29:52
+$ curl -s -i http://localhost:8083/api/v1/equipments/2/warranty
+
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: b738ff1c37962e03dafcf4f908a8272f
+date: Wed, 02 Dec 2026 18:29:52 GMT
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+
+{"assetTag":"AST-002","covered":false,"status":"EXPIRED","expiryDate":"2026-09-20","coverageType":"STANDARD","message":"Équipement non couvert par une garantie active (statut: EXPIRED, expiration: 2026-09-20)","verified":true}
