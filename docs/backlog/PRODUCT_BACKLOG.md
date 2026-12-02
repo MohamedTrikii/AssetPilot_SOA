@@ -5,8 +5,8 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **67** terminés (265 pts, 90 %)
-- Statuts : ⚪ Backlog (1) · 🔵 À faire (4) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (67)
+- **76** éléments, **296** points — **69** terminés (272 pts, 92 %)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (3) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (69)
 
 ## Équipe et charge
 
@@ -14,7 +14,7 @@
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 44 | 194 | 41 | 144,3 | 3,5 | **147,8** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 24 | 47,3 | 7,5 | **54,8** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 26 | 54,3 | 5,5 | **59,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
@@ -37,15 +37,15 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
-| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 7/9 | US-037, US-056 |
+| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 8/9 | US-056 |
 | C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 12/12 | ✅ |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 11/11 | ✅ |
-| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 9/10 | US-041 |
-| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 4/10 | US-033, US-034, US-035, US-037, US-051, US-056 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 14/15 | US-041 |
+| C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 10/10 | ✅ |
+| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 5/10 | US-033, US-034, US-035, US-051, US-056 |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 15/15 | ✅ |
 
 ## Backlog complet par partie
 
@@ -73,7 +73,7 @@ Composant : Documentation / Livrables · 5 éléments · 13 pts
 | US-005 | Définir le contrat .proto versionné du Maintenance Service | Tâche technique | Must have | 3 | S1 | Mohamed Triki | 🟢 Terminée | B06 |
 | US-006 | Définir le contrat XSD contract-first du Warranty Service | Tâche technique | Must have | 3 | S1 | Ibrahim Ben Abdallah | 🟢 Terminée | B07 |
 | US-007 | Exporter et versionner la spécification OpenAPI | Tâche technique | Must have | 2 | S1 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée | B05 |
-| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Tâche technique | Must have | 2 | S3 | Ibrahim Ben Abdallah | 🔵 À faire | B16 |
+| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Tâche technique | Must have | 2 | S3 | Ibrahim Ben Abdallah | 🟢 Terminée | B16 |
 
 ### EP-03 — Asset Service — API REST
 
@@ -199,7 +199,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 |---|---|---|---|---:|---|---|---|---|
 | US-039 | Pipeline CI GitHub Actions (build + tests Maven de chaque service) | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🟢 Terminée |  |
 | US-040 | Sécuriser la Gateway avec JWT | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
-| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | — | ⚪ Backlog |  |
+| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | User story | Could have | 5 | S5 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-042 | Publier un événement « intervention terminée » via RabbitMQ | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-043 | Traçage distribué (Micrometer Tracing + OpenTelemetry) | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-064 | Front-end web React pour la démonstration | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
@@ -298,7 +298,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
-29 éléments (12 individuels, 17 partagés) · 97 pts · 24 terminés
+30 éléments (13 individuels, 17 partagés) · 102 pts · 26 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -311,7 +311,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-019 | Renvoyer des SOAP Faults métier | Warranty Service — SOAP | S2 | 3 | — | 🟢 Terminée |
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée |
 | US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Mohamed Triki | 🟢 Terminée |
-| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Architecture et contrats interservices | S3 | 2 | — | 🔵 À faire |
+| US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Architecture et contrats interservices | S3 | 2 | — | 🟢 Terminée |
 | US-052 | Enregistrer une garantie (opération SOAP RegisterWarranty) | Warranty Service — SOAP | S3 | 5 | — | 🟢 Terminée |
 | US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | Warranty Service — SOAP | S3 | 3 | — | 🟢 Terminée |
 | US-054 | Valider et journaliser les messages SOAP (intercepteurs) | Warranty Service — SOAP | S3 | 3 | — | 🟢 Terminée |
@@ -326,6 +326,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟢 Terminée |
+| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
@@ -364,12 +365,6 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-
-### Innovation et créativité — à prendre librement
-
-| ID | Tâche | Sprint | Pts |
-|---|---|---|---:|
-| US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | S5 | 5 |
 
 ## Détail des éléments
 
@@ -1005,9 +1000,11 @@ _En tant qu'évaluatrice, je veux trouver tous les contrats au même endroit afi
 
 **Critères d’acceptation**
 
-- [ ] openapi.yaml, maintenance.proto, warranty.xsd et warranty.wsdl présents dans docs/contracts
-- [ ] Copies embarquées dans asset-service synchronisées avec les originaux
-- [ ] Liens depuis le README
+- [x] openapi.yaml, maintenance.proto, warranty.xsd et warranty.wsdl présents dans docs/contracts
+- [x] Copies embarquées dans asset-service synchronisées avec les originaux
+- [x] Liens depuis le README
+
+**Réalisation :** branche `docs/us-037-contracts` · PR [#139](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/139) · [`7f1770d`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7f1770d)
 
 </details>
 
@@ -1022,6 +1019,8 @@ _En tant qu'équipe, nous voulons vérifier le routage de la Gateway afin de gar
 - [x] Test des routes /api/v1/**, /ws/**, /swagger-ui/**
 - [x] Test de la configuration CORS
 - [x] Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; CORS testé par GatewayCorsTest (preflight sans jeton, origines refusées, en-têtes exposés ETag / Location / X-Trace-Id)
+
+**Réalisation :** branche `feature/api-gateway` · PR [#32](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/32), [#129](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/129) · [`8ccc994`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/8ccc994)
 
 </details>
 
@@ -1063,15 +1062,17 @@ _En tant qu'administrateur, je veux que seules les requêtes authentifiées pass
 
 _En tant qu'équipe, nous voulons tester la persistance contre une vraie base PostgreSQL afin d'éviter les écarts H2 / production._
 
-**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** — · **Grille :** BONUS, C7
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 5 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** BONUS, C7
 
 **Critères d’acceptation**
 
-- [ ] @Testcontainers + PostgreSQLContainer sur au moins un service
-- [ ] Exécuté par la CI
-- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
+- [x] @Testcontainers + PostgreSQLContainer sur au moins un service
+- [x] Exécuté par la CI
+- [x] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
 **Dépend de :** US-036
+
+**Réalisation :** branche `feature/us-041-postgresql-testcontainers` · PR [#140](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/140) · [`4433d57`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/4433d57)
 
 </details>
 

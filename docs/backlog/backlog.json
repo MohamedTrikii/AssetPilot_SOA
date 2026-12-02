@@ -27,7 +27,7 @@
       "name": "Ibrahim Ben Abdallah",
       "github": "Ibrahim5501",
       "role": "Warranty Service (SOAP)",
-      "keywords": "Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne"
+      "keywords": "Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · contrats regroupés (docs/contracts) · Newman · Testcontainers PostgreSQL · démo de panne"
     },
     {
       "id": "yessine",
@@ -1557,7 +1557,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "done",
       "grading": [
         "C1",
         "C8"
@@ -1568,6 +1568,13 @@
         "openapi.yaml, maintenance.proto, warranty.xsd et warranty.wsdl présents dans docs/contracts",
         "Copies embarquées dans asset-service synchronisées avec les originaux",
         "Liens depuis le README"
+      ],
+      "branch": "docs/us-037-contracts",
+      "commits": [
+        "7f1770d"
+      ],
+      "prs": [
+        139
       ]
     },
     {
@@ -1596,6 +1603,14 @@
         "Test des routes /api/v1/**, /ws/**, /swagger-ui/**",
         "Test de la configuration CORS",
         "Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; CORS testé par GatewayCorsTest (preflight sans jeton, origines refusées, en-têtes exposés ETag / Location / X-Trace-Id)"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "8ccc994"
+      ],
+      "prs": [
+        32,
+        129
       ]
     },
     {
@@ -1678,8 +1693,10 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
       "grading": [
         "BONUS",
         "C7"
@@ -1690,6 +1707,13 @@
         "@Testcontainers + PostgreSQLContainer sur au moins un service",
         "Exécuté par la CI",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+      ],
+      "branch": "feature/us-041-postgresql-testcontainers",
+      "commits": [
+        "4433d57"
+      ],
+      "prs": [
+        140
       ]
     },
     {
