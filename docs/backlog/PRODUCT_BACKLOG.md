@@ -5,14 +5,14 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **66** terminés (262 pts, 89 %)
-- Statuts : ⚪ Backlog (1) · 🔵 À faire (6) · 🟡 En cours (2) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (66)
+- **76** éléments, **296** points — **67** terminés (265 pts, 90 %)
+- Statuts : ⚪ Backlog (1) · 🔵 À faire (4) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (67)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 44 | 194 | 40 | 141,3 | 6,5 | **147,8** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 44 | 194 | 41 | 144,3 | 3,5 | **147,8** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 29 | 97 | 24 | 47,3 | 7,5 | **54,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
@@ -38,7 +38,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
 | C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 7/9 | US-037, US-056 |
-| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 11/12 | US-012 |
+| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 12/12 | ✅ |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
@@ -86,7 +86,7 @@ Composant : Asset Service (REST) · 8 éléments · 30 pts
 | US-009 | Gérer les employés (CRUD Employee) | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-010 | Affecter et restituer un équipement (Assignment) | User story | Must have | 5 | S1 | Yessine Koubaa | 🟢 Terminée | B04 |
 | US-011 | Valider les entrées et centraliser la gestion des erreurs | User story | Must have | 3 | S1 | Yessine Koubaa | 🟢 Terminée | B05 |
-| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | Mohamed Triki | 🟣 En revue |  |
+| US-012 | Paginer et filtrer les listes d'équipements | User story | Could have | 3 | S3 | Mohamed Triki | 🟢 Terminée |  |
 | US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | User story | Should have | 5 | S4 | Yessine Koubaa | 🟢 Terminée |  |
 | US-058 | Compléter la documentation OpenAPI | User story | Must have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
 | US-059 | Consulter l'historique des affectations | User story | Should have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
@@ -184,8 +184,8 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
 | US-033 | Compléter le README | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire | B16 |
-| US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🔵 À faire | B16 |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
+| US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🔵 À faire |  |
 | US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🟡 En cours |  |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | User story | Should have | 2 | S5 | Yessine Koubaa | 🟢 Terminée |  |
@@ -219,7 +219,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-44 éléments (25 individuels, 19 partagés) · 194 pts · 40 terminés
+44 éléments (25 individuels, 19 partagés) · 194 pts · 41 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -236,7 +236,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-020 | Appeler le Warranty Service depuis le Asset Service (SOAP) | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-021 | Appeler le Maintenance Service depuis le Asset Service (gRPC) | Communications interservices | S2 | 5 | Yessine Koubaa | 🟢 Terminée |
 | US-022 | Déclarer une panne de bout en bout | Communications interservices | S2 | 5 | Yessine Koubaa, Ibrahim Ben Abdallah | 🟢 Terminée |
-| US-012 | Paginer et filtrer les listes d'équipements | Asset Service — API REST | S3 | 3 | — | 🟣 En revue |
+| US-012 | Paginer et filtrer les listes d'équipements | Asset Service — API REST | S3 | 3 | — | 🟢 Terminée |
 | US-024 | Finaliser le routage, CORS et l'exposition de Swagger via la Gateway | API Gateway | S3 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-025 | Écrire les tests unitaires de chaque service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
@@ -264,8 +264,8 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | Ibrahim Ben Abdallah | 🟢 Terminée |
 
 ### Omar Ezzeddine — API Gateway
@@ -293,8 +293,8 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
@@ -328,8 +328,8 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟢 Terminée |
 | US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | Mohamed Triki | 🟢 Terminée |
 
 ### Yessine Koubaa — Asset Service (REST)
@@ -362,8 +362,8 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🔵 À faire |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🔵 À faire |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 
 ### Innovation et créativité — à prendre librement
 
@@ -562,12 +562,12 @@ _En tant que gestionnaire du parc, je veux paginer et filtrer les équipements p
 
 **Critères d’acceptation**
 
-- [ ] Paramètres page, size, sort
-- [ ] Filtres status et type
-- [ ] Réponse paginée documentée dans OpenAPI
-- [ ] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
+- [x] Paramètres page, size, sort
+- [x] Filtres status et type
+- [x] Réponse paginée documentée dans OpenAPI
+- [x] Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution
 
-**Réalisation :** branche `feature/equipment-pagination` · PR [#138](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/138)
+**Réalisation :** branche `feature/equipment-pagination` · PR [#138](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/138) · [`7d4113a`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/7d4113a)
 
 </details>
 

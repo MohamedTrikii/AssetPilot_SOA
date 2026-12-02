@@ -606,7 +606,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "in-review",
+      "status": "done",
       "refs": [],
       "title": "Paginer et filtrer les listes d'équipements",
       "story": "En tant que gestionnaire du parc, je veux paginer et filtrer les équipements par statut ou type afin de retrouver rapidement un matériel.",
@@ -622,6 +622,9 @@
       "branch": "feature/equipment-pagination",
       "prs": [
         138
+      ],
+      "commits": [
+        "7d4113a"
       ]
     },
     {
@@ -1412,7 +1415,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [
         "B16"
       ],
@@ -1445,7 +1448,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [
         "B16"
       ],
