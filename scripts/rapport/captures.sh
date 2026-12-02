@@ -40,12 +40,9 @@ done
 winpath() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$PWD/$1"; }
 
 # shot <fichier.png> <url> [largeur] [hauteur]
-shot() {
-  [ -n "$CHROME" ] || return 0
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
-    --window-size="${3:-1400},${4:-700}" --virtual-time-budget=20000 \
-    --screenshot="$(winpath "$OUT/$1")" "$2" >/dev/null 2>&1 \
-    && ok "capture $OUT/$1" || warn "capture $1 impossible"
+shot() { # <fichier.png> <url> [largeur] [hauteur] [attente ms] — via le protocole DevTools (screenshot.mjs)
+  [ -n "$CHROME" ] || { warn "pas de navigateur : $1 ignorée"; return 0; }
+  CHROME="$(winpath "$CHROME")" timeout 90 node --experimental-websocket scripts/rapport/screenshot.mjs     "$2" "$OUT/$1" "${3:-1400}" "${4:-700}" "${5:-6000}" >/dev/null 2>&1     && ok "capture $OUT/$1" || warn "capture $1 impossible"
 }
 # panel <fichier.png> <id du panneau Grafana> [période]
 panel() { shot "$1" "$GRAFANA/d-solo/$DASH/?orgId=1&panelId=$2&from=now-${3:-10m}&to=now&theme=light" 1200 450; }
