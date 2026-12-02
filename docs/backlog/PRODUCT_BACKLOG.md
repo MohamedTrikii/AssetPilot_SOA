@@ -927,6 +927,8 @@ _En tant qu'évaluateur, je veux un README complet afin de comprendre, lancer et
 - [ ] Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)
 - [ ] Répartition : chacun rédige la section de son service ; relecture croisée avant la remise
 
+**Réalisation :** PR [#136](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/136), [#142](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/142) · [`e385c12`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/e385c12)
+
 </details>
 
 <details><summary><b>US-034</b> — Rédiger le rapport final (8 à 12 pages)</summary>
