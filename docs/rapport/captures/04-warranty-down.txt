@@ -1,0 +1,53 @@
+# Déclaration pendant la panne : la demande est créée, garantie en repli UNKNOWN
+# 2026-12-02 19:27:30
+$ curl -s -i -X POST http://localhost:8083/api/v1/equipments/2/maintenance-requests -H Content-Type: application/json -d {"description":"Déclaration pendant la panne (rapport)"}
+
+HTTP/1.1 201 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: f867cfbf42a27a74930bc9d2e91dcf93
+date: Wed, 02 Dec 2026 18:27:30 GMT
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+
+{"equipmentId":2,"assetTag":"AST-002","warranty":{"assetTag":"AST-002","covered":false,"status":"UNKNOWN","expiryDate":null,"coverageType":null,"message":"Garantie non vérifiée : Warranty Service temporairement indisponible (circuit ouvert)","verified":false},"maintenanceRequest":{"id":"4b2f5cf8-f9b3-4a4a-9f72-19887d72918c","assetTag":"AST-002","description":"Déclaration pendant la panne (rapport) [Hors garantie : UNKNOWN]","createdAt":"2026-12-02T18:27:30.914Z","status":"OPEN"},"intervention":null}
+# État des circuit breakers (Actuator de l'Asset Service)
+# 2026-12-02 19:27:31
+$ bash -c curl -s 'http://localhost:8081/actuator/circuitbreakers' | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.stringify(JSON.parse(s),null,2)))"
+
+{
+  "circuitBreakers": {
+    "maintenance": {
+      "failureRate": "0.0%",
+      "slowCallRate": "0.0%",
+      "failureRateThreshold": "50.0%",
+      "slowCallRateThreshold": "100.0%",
+      "bufferedCalls": 10,
+      "failedCalls": 0,
+      "slowCalls": 0,
+      "slowFailedCalls": 0,
+      "notPermittedCalls": 0,
+      "state": "CLOSED"
+    },
+    "warranty": {
+      "failureRate": "60.0%",
+      "slowCallRate": "0.0%",
+      "failureRateThreshold": "50.0%",
+      "slowCallRateThreshold": "100.0%",
+      "bufferedCalls": 5,
+      "failedCalls": 3,
+      "slowCalls": 0,
+      "slowFailedCalls": 0,
+      "notPermittedCalls": 6,
+      "state": "OPEN"
+    }
+  }
+}
+

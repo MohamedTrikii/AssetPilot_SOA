@@ -1,0 +1,20 @@
+# REST via la Gateway : vérification de garantie (SOAP) puis création et planification (gRPC)
+# 2026-12-02 19:27:17
+$ curl -s -i -X POST http://localhost:8083/api/v1/equipments/1/maintenance-requests -H Content-Type: application/json -d {"description":"Écran qui clignote (rapport, cas nominal)","scheduledAt":"2026-12-03T18:27:17.527Z"}
+
+HTTP/1.1 201 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Trace-Id: b59d53de1dfeaabc8a37f399157fdb09
+date: Wed, 02 Dec 2026 18:27:19 GMT
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+
+{"equipmentId":1,"assetTag":"AST-001","warranty":{"assetTag":"AST-001","covered":true,"status":"ACTIVE","expiryDate":"2028-11-20","coverageType":"PREMIUM","message":"Équipement sous garantie valide jusqu'au 2028-11-20 (Dell Technologies Partner Care - 24/7 4h On-site Support)","verified":true},"maintenanceRequest":{"id":"83ab5c36-a065-4fa6-a332-4be6fef49105","assetTag":"AST-001","description":"Écran qui clignote (rapport, cas nominal)","createdAt":"2026-12-02T18:27:19.073Z","status":"SCHEDULED"},"intervention":{"id":"a586d7c4-0a03-42cf-be3b-a1f7893ff6d6","maintenanceRequestId":"83ab5c36-a065-4fa6-a332-4be6fef49105","assetTag":"AST-001","scheduledAt":"2026-12-03T18:27:17.527Z","status":"SCHEDULED"}}

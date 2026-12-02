@@ -1,0 +1,21 @@
+# Conteneurs démarrés par docker compose up
+# 2026-12-02 19:26:38
+$ docker compose ps --format table {{.Name}}\t{{.Status}}
+
+NAME                         STATUS
+assetpilot-asset             Up 2 minutes (healthy)
+assetpilot-asset-db          Up 2 minutes (healthy)
+assetpilot-gateway           Up 45 seconds (healthy)
+assetpilot-grafana           Up 3 minutes (healthy)
+assetpilot-jaeger            Up 2 minutes
+assetpilot-keycloak          Up About a minute (healthy)
+assetpilot-mailhog           Up 2 minutes
+assetpilot-maintenance       Up 2 minutes (healthy)
+assetpilot-maintenance-db    Up 2 minutes (healthy)
+assetpilot-notification      Up 3 minutes (healthy)
+assetpilot-notification-db   Up 3 minutes (healthy)
+assetpilot-prometheus        Up 2 minutes (healthy)
+assetpilot-rabbitmq          Up 2 minutes (healthy)
+assetpilot-warranty          Up 2 minutes (healthy)
+assetpilot-warranty-db       Up 2 minutes (healthy)
+
