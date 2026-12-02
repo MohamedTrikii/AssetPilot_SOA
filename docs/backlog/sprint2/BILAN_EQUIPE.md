@@ -7,9 +7,9 @@
 
 | Indicateur | Valeur |
 |---|---:|
-| Tâches terminées | 69 / 77 (90 %) |
-| Points terminés | 272 / 299 (91 %) |
-| 🔵 À faire | 3 |
+| Tâches terminées | 69 / 80 (86 %) |
+| Points terminés | 272 / 323 (84 %) |
+| 🔵 À faire | 6 |
 | 🟡 En cours | 4 |
 | 🟣 En revue | 1 |
 | 🟢 Terminée | 69 |
@@ -43,7 +43,7 @@ Tâches libres de l'épic EP-11 : chacun choisit de les prendre, elles s'ajouten
 
 | Membre | Tâches terminées | Points faits | Tâches |
 |---|---:|---:|---|
-| **Mohamed Triki** | 15 / 15 | 79,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 |
+| **Mohamed Triki** | 15 / 18 | 79,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 |
 | **Omar Ezzeddine** | 0 / 0 | 0 | — |
 | **Ibrahim Ben Abdallah** | 2 / 2 | 7,5 | US-041, US-068 |
 | **Yessine Koubaa** | 1 / 1 | 3 | US-074 |
@@ -59,7 +59,7 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | Sprint 2 – SOAP, gRPC & appels | 2026-11-23 → 2026-11-29 | 10 / 10 | 40 / 40 (100 %) |
 | Sprint 3 – Intégration & qualité | 2026-11-30 → 2026-12-06 | 15 / 15 | 48 / 48 (100 %) |
 | Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 15 / 17 | 58 / 64 (91 %) |
-| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 17 / 23 | 89 / 110 (81 %) |
+| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 17 / 26 | 89 / 134 (66 %) |
 
 ## Obligatoire restant (Must have)
 
