@@ -42,6 +42,10 @@ final class TestBackend {
             "Authorization"
     );
 
+    static final String SOAP_FAULT = "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\">"
+            + "<SOAP-ENV:Body><SOAP-ENV:Fault><faultcode>SOAP-ENV:Client</faultcode>"
+            + "<faultstring>WARRANTY_NOT_FOUND</faultstring></SOAP-ENV:Fault></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+
     private final AtomicInteger serverErrorRequests = new AtomicInteger(0);
     private final AtomicBoolean returnServerError = new AtomicBoolean(true);
 
@@ -87,6 +91,12 @@ final class TestBackend {
 
         if (path.endsWith("/test-downstream-404")) {
             respond(exchange, 404, "{\"error\":\"Equipment not found\"}");
+            return;
+        }
+
+        if (path.equals("/ws/test-fault")) {
+            // SOAP 1.1 : un Fault métier est renvoyé en HTTP 500
+            respond(exchange, 500, SOAP_FAULT);
             return;
         }
 
