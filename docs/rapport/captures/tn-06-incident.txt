@@ -1,0 +1,67 @@
+# Premières déclarations pendant la panne (le circuit 'warranty' compte les échecs)
+
+essai 1 : HTTP 503 en 1.014064 s
+essai 2 : HTTP 503 en 1.013847 s
+essai 3 : HTTP 503 en 1.017522 s
+essai 4 : HTTP 503 en 1.018312 s
+essai 5 : HTTP 503 en 1.037665 s
+essai 6 : HTTP 503 en 0.013911 s
+
+# Déclaration pendant la panne : acceptée, garantie en repli UNKNOWN
+$ curl -X POST http://localhost:8083/api/v1/equipments/10/maintenance-requests -d '{"description":"Clavier qui ne répond plus — agence de Sfax"}'
+
+HTTP/1.1 503 
+{
+  "detail": "The requested service is temporarily unavailable.",
+  "instance": "/api/v1/equipments/10/maintenance-requests",
+  "status": 503,
+  "title": "Service Unavailable",
+  "type": "about:blank",
+  "traceId": "96f77f87e90154872e70827aed207493"
+}
+
+# Circuit breakers de l'Asset Service pendant la panne
+$ curl http://localhost:8081/actuator/circuitbreakers
+
+{
+  "circuitBreakers": {
+    "maintenance": {
+      "failureRate": "0.0%",
+      "slowCallRate": "0.0%",
+      "failureRateThreshold": "50.0%",
+      "slowCallRateThreshold": "100.0%",
+      "bufferedCalls": 10,
+      "failedCalls": 0,
+      "slowCalls": 0,
+      "slowFailedCalls": 0,
+      "notPermittedCalls": 0,
+      "state": "CLOSED"
+    },
+    "warranty": {
+      "failureRate": "60.0%",
+      "slowCallRate": "0.0%",
+      "failureRateThreshold": "50.0%",
+      "slowCallRateThreshold": "100.0%",
+      "bufferedCalls": 10,
+      "failedCalls": 6,
+      "slowCalls": 0,
+      "slowFailedCalls": 0,
+      "notPermittedCalls": 2,
+      "state": "OPEN"
+    }
+  }
+}
+# Après le redémarrage : la garantie est de nouveau vérifiée
+$ curl -X GET http://localhost:8083/api/v1/equipments/10/warranty
+
+HTTP/1.1 200 
+{
+  "assetTag": "AST-TN-1845",
+  "covered": true,
+  "status": "ACTIVE",
+  "expiryDate": "2028-09-14",
+  "coverageType": "STANDARD",
+  "message": "Équipement sous garantie valide jusqu'au 2028-09-14 (Distributeur informatique (Tunis) - STANDARD)",
+  "verified": true
+}
+

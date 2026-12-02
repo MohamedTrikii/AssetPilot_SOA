@@ -1,0 +1,157 @@
+# Tentative de clôture directe : refusée par le Maintenance Service (gRPC FAILED_PRECONDITION)
+$ curl -X PATCH http://localhost:8083/api/v1/interventions/aecf6c99-5103-4f12-8202-03a875daecb0/status -d '{"status":"COMPLETED"}'
+
+HTTP/1.1 409 
+{
+  "type": "about:blank",
+  "title": "Erreur du service maintenance-service",
+  "status": 409,
+  "detail": "Transition interdite : SCHEDULED -> COMPLETED (autorisées : [IN_PROGRESS, CANCELLED])",
+  "instance": "/api/v1/interventions/aecf6c99-5103-4f12-8202-03a875daecb0/status",
+  "timestamp": "2026-12-02T17:46:00.984859003Z",
+  "service": "maintenance-service",
+  "remoteCode": "FAILED_PRECONDITION"
+}
+
+# Prise en charge par le technicien
+$ curl -X PATCH http://localhost:8083/api/v1/interventions/aecf6c99-5103-4f12-8202-03a875daecb0/status -d '{"status":"IN_PROGRESS"}'
+
+HTTP/1.1 200 
+{
+  "id": "aecf6c99-5103-4f12-8202-03a875daecb0",
+  "maintenanceRequestId": "39245ca5-69c4-48d3-b253-7c08edc7427c",
+  "assetTag": "AST-TN-1845",
+  "scheduledAt": "2026-12-03T08:00:00Z",
+  "status": "IN_PROGRESS"
+}
+
+# Réparation terminée : l'équipement est libéré et un événement part dans RabbitMQ
+$ curl -X PATCH http://localhost:8083/api/v1/interventions/aecf6c99-5103-4f12-8202-03a875daecb0/status -d '{"status":"COMPLETED"}'
+
+HTTP/1.1 200 
+{
+  "id": "aecf6c99-5103-4f12-8202-03a875daecb0",
+  "maintenanceRequestId": "39245ca5-69c4-48d3-b253-7c08edc7427c",
+  "assetTag": "AST-TN-1845",
+  "scheduledAt": "2026-12-03T08:00:00Z",
+  "status": "COMPLETED"
+}
+
+# État de l'équipement après l'intervention
+$ curl -X GET http://localhost:8083/api/v1/equipments/10
+
+HTTP/1.1 200 
+{
+  "id": 10,
+  "assetTag": "AST-TN-1845",
+  "name": "Portable HP ProBook 450 G10 — agence de Sfax",
+  "type": "LAPTOP",
+  "brand": "HP",
+  "model": "ProBook 450 G10",
+  "serialNumber": "SN-HP-450-AST-TN-1845",
+  "purchaseDate": "2026-09-15",
+  "status": "ASSIGNED",
+  "warranty": null
+}
+
+# Notifications reçues par le service IT (Notification Service, via RabbitMQ)
+$ curl -X GET http://localhost:8083/api/v1/notifications?recipient=it-service&size=5
+
+HTTP/1.1 200 
+{
+  "notifications": [
+    {
+      "id": "7891cb58-1f72-4449-a573-dc363b83a9bd",
+      "recipient": "it-service",
+      "category": "MAINTENANCE",
+      "eventType": "maintenance.intervention.completed",
+      "title": "Intervention terminée",
+      "message": "L'intervention sur AST-TN-1845 est terminée.",
+      "assetId": "AST-TN-1845",
+      "referenceId": "aecf6c99-5103-4f12-8202-03a875daecb0",
+      "createdAt": "2026-12-02T17:46:04.165Z",
+      "read": false,
+      "readAt": null
+    },
+    {
+      "id": "ee6c2378-2264-414e-9b3c-edc5bc17595f",
+      "recipient": "it-service",
+      "category": "MAINTENANCE",
+      "eventType": "maintenance.intervention.scheduled",
+      "title": "Intervention planifiée",
+      "message": "Intervention sur AST-TN-1845 planifiée le 03/12/2026 à 09:00.",
+      "assetId": "AST-TN-1845",
+      "referenceId": "aecf6c99-5103-4f12-8202-03a875daecb0",
+      "createdAt": "2026-12-02T17:46:00.113Z",
+      "read": false,
+      "readAt": null
+    },
+    {
+      "id": "891239e0-a495-492f-bb87-1bcd09d36a45",
+      "recipient": "it-service",
+      "category": "MAINTENANCE",
+      "eventType": "maintenance.request.created",
+      "title": "Nouvelle demande de maintenance",
+      "message": "Équipement AST-TN-1845 : Écran noir au démarrage après une coupure d'électricité à l'agence de Sfax",
+      "assetId": "AST-TN-1845",
+      "referenceId": "39245ca5-69c4-48d3-b253-7c08edc7427c",
+      "createdAt": "2026-12-02T17:46:00.086Z",
+      "read": false,
+      "readAt": null
+    },
+    {
+      "id": "c50f225a-8144-4332-9f09-fcf37ef23197",
+      "recipient": "it-service",
+      "category": "ASSIGNMENT",
+      "eventType": "asset.equipment.returned",
+      "title": "Équipement rendu",
+      "message": "Rania Trabelsi a rendu Portable HP ProBook 450 G10 — agence de Sfax (AST-TN-1841).",
+      "assetId": "AST-TN-1841",
+      "referenceId": "2",
+      "createdAt": "2026-12-02T17:45:43.880Z",
+      "read": false,
+      "readAt": null
+    },
+    {
+      "id": "975702ad-32bf-4867-bcd6-714cf7293ab8",
+      "recipient": "it-service",
+      "category": "MAINTENANCE",
+      "eventType": "maintenance.request.created",
+      "title": "Nouvelle demande de maintenance",
+      "message": "Équipement AST-TN-1841 : Test de chauffe (sera annulé)",
+      "assetId": "AST-TN-1841",
+      "referenceId": "8cfdfc6b-79e1-4d78-8b2b-d10c57415f75",
+      "createdAt": "2026-12-02T17:45:17.953Z",
+      "read": false,
+      "readAt": null
+    },
+    {
+      "id": "c34015dc-34a4-4cba-aef2-9fdb409c8b0d",
+      "recipient": "it-service",
+      "category": "MAINTENANCE",
+      "eventType": "maintenance.request.created",
+      "title": "Nouvelle demande de maintenance",
+      "message": "Équipement AST-TN-1841 : Test de chauffe (sera annulé)",
+      "assetId": "AST-TN-1841",
+      "referenceId": "fa840a79-d966-4998-b491-1c1d1585d00a",
+      "createdAt": "2026-12-02T17:45:16.922Z",
+      "read": false,
+      "readAt": null
+    },
+    {
+      "id": "b408f3f8-47f8-4d1e-8ba2-58123e50aebd",
+      "recipient": "it-service",
+      "category": "MAINTENANCE",
+      "eventType": "maintenance.request.created",
+      "title": "Nouvelle demande de maintenance",
+      "message": "Équipement AST-TN-1841 : Clavier qui ne répond plus — agence de Sfax [Hors garantie : UNKNOWN]",
+      "assetId": "AST-TN-1841",
+      "referenceId": "e1964a6d-3e82-4f9e-9cf5-084c456bc4ab",
+      "createdAt": "2026-12-02T17:43:06.523Z",
+      "read": false,
+      "readAt": null
+    }
+  ],
+  "unreadCount": 7
+}
+

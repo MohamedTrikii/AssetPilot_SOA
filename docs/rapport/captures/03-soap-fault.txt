@@ -1,0 +1,14 @@
+# GetWarrantyDetails sur un équipement sans garantie → SOAP Fault WARRANTY_NOT_FOUND (via la Gateway, après le correctif de la PR #146)
+# 2026-12-02 20:09:26
+$ curl -s -i -X POST http://localhost:8083/ws -H 'Content-Type: text/xml; charset=utf-8' --data-binary '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:w="http://assetpilot.com/warranty/v1"><soapenv:Body><w:GetWarrantyDetailsRequest><w:assetId>AST-999</w:assetId></w:GetWarrantyDetailsRequest></soapenv:Body></soapenv:Envelope>'
+
+HTTP/1.1 500 
+accept: text/xml, text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2
+soapaction: ""
+Content-Type: text/xml;charset=utf-8
+Content-Length: 624
+
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"><SOAP-ENV:Header/><SOAP-ENV:Body><SOAP-ENV:Fault><faultcode>SOAP-ENV:Client</faultcode><faultstring xml:lang="en">WARRANTY_NOT_FOUND</faultstring><detail><ns2:ServiceFault xmlns:ns2="http://assetpilot.com/warranty/v1"><ns2:errorCode>WARRANTY_NOT_FOUND</ns2:errorCode><ns2:errorMessage>Aucune garantie trouvée pour l'équipement avec l'identifiant : AST-999</ns2:errorMessage><ns2:assetId>AST-999</ns2:assetId><ns2:timestamp>2026-12-02T19:09:26.354Z</ns2:timestamp></ns2:ServiceFault></detail></SOAP-ENV:Fault></SOAP-ENV:Body></SOAP-ENV:Envelope>
+
+
+# Avant le correctif, la même requête renvoyait : HTTP/1.1 503 Service Unavailable (Problem Details générique de la Gateway)
