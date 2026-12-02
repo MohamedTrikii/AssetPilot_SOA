@@ -5,8 +5,8 @@
 Équipe : Mohamed Triki · Omar Ezzeddine · Ibrahim Ben Abdallah · Yessine Koubaa
 Dépôt : https://github.com/MohamedTrikii/AssetPilot_SOA · Décembre 2026
 
-> Brouillon de travail (US-034). Les sections 1 à 3 et 6 sont rédigées ensemble ; la section 4 est générée à partir de `docs/backlog/backlog.json` ;
-> les preuves de la section 5 sont produites par `scripts/rapport/captures.sh` sur la vraie stack Docker.
+> Version de travail (US-034). Sections 3 à 6 rédigées ; sections 1, 2 (schéma final, US-056) et 7 à compléter ensemble, puis relecture croisée et export PDF.
+> Toutes les preuves de la section 5 viennent de la vraie stack Docker : `scripts/rapport/scenario-tunisie.sh` (cas réel) et `scripts/rapport/captures.sh` (cas 0 à 7).
 
 ---
 
@@ -242,75 +242,52 @@ Preuves : [02-grpc-transition-refusee.txt](captures/02-grpc-transition-refusee.t
 
 ### Cas 3 — SOAP Fault métier
 
-**Contexte.** On demande les détails de garantie d'un équipement qui n'en a pas (`AST-999`).
-**Résultat attendu.** Une réponse SOAP **Fault** avec le code métier `WARRANTY_NOT_FOUND` dans l'élément `<detail>`, plutôt qu'une erreur technique. Le WSDL est publié via la Gateway (`/ws/warranties.wsdl`).
+**Contexte.** On demande, via la Gateway, les détails de garantie d'un équipement qui n'en a pas (`AST-999`).
+**Résultat.** Le Warranty Service renvoie un **SOAP Fault** (HTTP 500, comme le prévoit SOAP 1.1) : `faultcode` `SOAP-ENV:Client`, `faultstring` `WARRANTY_NOT_FOUND`, et dans `<detail>` un élément `ServiceFault` défini dans le XSD (`errorCode`, `errorMessage`, `assetId`, `timestamp`). Le WSDL est publié via la Gateway (`/ws/warranties.wsdl`).
 **Ce que ça prouve.** Le contrat SOAP couvre aussi les erreurs (contract-first).
+**Problème trouvé et corrigé.** Au premier essai, la Gateway remplaçait ce Fault par un 503 générique : sa route `/ws` considérait tout HTTP 500 comme une panne. Après le correctif (PR #146), le Fault arrive intact, même après 7 appels en erreur, et le circuit ne s'ouvre plus sur des erreurs métier.
 
 Preuves : [03-soap-fault.txt](captures/03-soap-fault.txt) · [03-soap-wsdl.txt](captures/03-soap-wsdl.txt).
 
 ### Cas 4 — Échec : le Warranty Service est en panne
 
-**Contexte.** On simule une panne serveur avec `docker compose stop warranty-service`, puis on continue à déclarer des pannes.
-**Ce qu'on observe.**
-1. Les déclarations **réussissent quand même** (HTTP 201) : la garantie revient en repli `UNKNOWN` au lieu de bloquer l'agent.
-2. Après quelques échecs, le **circuit breaker** de l'Asset Service passe à **OPEN** (`/actuator/circuitbreakers`). Les appels suivants ne sont même plus tentés : on obtient le repli immédiatement, sans attendre le timeout.
-3. Dans Grafana, `warranty-service` passe **DOWN**. L'historique des circuit breakers devient rouge (OPEN), et les retries puis les appels refusés apparaissent.
-4. Après `docker compose start warranty-service`, le circuit passe **HALF_OPEN** puis **CLOSED**, et la garantie est de nouveau vérifiée.
+Ce cas est détaillé dans le **cas réel tunisien** (figures 15 à 20) : les déclarations sont acceptées avec une garantie `UNKNOWN`, le circuit `warranty` passe OPEN puis HALF_OPEN puis CLOSED, et Grafana montre la panne en direct. Il a été rejoué une seconde fois de façon automatique, sur l'équipement AST-002 : 201 avec repli `UNKNOWN`, puis circuit `warranty` OPEN dans `/actuator/circuitbreakers`.
 
-![Warranty Service down dans Grafana](captures/04-grafana-warranty-down.png)
-*Figure 21 — Grafana : `warranty-service` n'est plus joignable (`up = 0`).*
-
-![Circuit breaker ouvert](captures/04-grafana-circuit-open.png)
-*Figure 22 — Historique des circuit breakers : passage CLOSED → OPEN au moment de la panne.*
-
-![Retries et appels refusés](captures/04-grafana-retries-repli.png)
-*Figure 23 — Retries puis appels refusés par le circuit ouvert (repli).*
-
-![Retour à la normale](captures/04-grafana-circuit-retour.png)
-*Figure 24 — Après le redémarrage : OPEN → HALF_OPEN → CLOSED.*
-
-**Ce que ça prouve.** Une panne d'un service ne se propage pas aux autres (timeout, retry avec backoff, circuit breaker, repli), et la supervision la rend visible immédiatement.
 Preuves : [04-warranty-down.txt](captures/04-warranty-down.txt) · [04-warranty-retour.txt](captures/04-warranty-retour.txt).
 
 ### Cas 5 — Échec : l'Asset Service est en panne, la Gateway répond proprement
 
 **Contexte.** `docker compose stop asset-service`, puis `GET /api/v1/equipments` via la Gateway.
-**Ce qu'on observe.** Pas de page d'erreur brute ni d'attente interminable : la Gateway répond **503** en Problem Details, grâce à son circuit breaker et à son repli. Grafana montre `asset-service` DOWN et une hausse des erreurs 5xx côté Gateway. Après redémarrage, les appels repassent en 200.
+**Ce qu'on observe.** Pas de page d'erreur brute ni d'attente interminable : la Gateway répond **503** au format Problem Details (`"title": "Service Unavailable"`, avec un `traceId`), grâce à son circuit breaker et à son repli. Grafana montre `asset-service` DOWN, les autres services restant UP. Après le redémarrage, l'appel repasse en 200.
 
 ![Asset Service down](captures/05-grafana-asset-down.png)
-*Figure 25 — Grafana : `asset-service` DOWN.*
-
-![Erreurs par seconde](captures/05-grafana-erreurs.png)
-*Figure 26 — Erreurs 5xx renvoyées par la Gateway pendant la panne.*
+*Figure 21 — Grafana : `asset-service` est DOWN, la Gateway et les autres services restent UP.*
 
 Preuves : [05-gateway-503.txt](captures/05-gateway-503.txt) · [05-gateway-retour.txt](captures/05-gateway-retour.txt).
 
 ### Cas 6 — Échec : le Notification Service est arrêté, aucun message n'est perdu
 
-**Contexte.** `docker compose stop notification-service`, puis 5 pannes déclarées.
-**Ce qu'on observe.** Les déclarations réussissent : elles ne dépendent pas du Notification Service. Les événements, publiés par l'**outbox** transactionnelle, **s'accumulent** dans la file RabbitMQ `notification-service.events`. Au redémarrage du service, la file se vide et toutes les notifications sont livrées.
+**Contexte.** `docker compose stop notification-service`, puis 5 pannes déclarées (`scripts/demo-notifications.sh`).
+**Ce qu'on observe.** Les 5 déclarations réussissent (201) : elles ne dépendent pas du Notification Service. Les événements, publiés par l'**outbox** transactionnelle, **s'accumulent** dans la file RabbitMQ `notification-service.events` (5 messages en attente). Au redémarrage, la file se vide, et le service IT passe de 53 à 58 notifications non lues : **les 5 sont livrées**.
 
 ![File RabbitMQ](captures/06-grafana-rabbitmq-file.png)
-*Figure 27 — Messages en attente : la file monte pendant la panne, puis redescend à 0 au redémarrage.*
+*Figure 22 — Messages en attente par file : `notification-service.events` (en bleu) monte à 5 pendant l'arrêt du service, puis redescend à 0 à son redémarrage.*
 
 ![Débit RabbitMQ](captures/06-grafana-rabbitmq-debit.png)
-*Figure 28 — Débit et nombre de consommateurs (0 pendant la panne).*
+*Figure 23 — Débit des messages et nombre de consommateurs par file.*
 
 Preuve : [06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt).
 
 ### Cas 7 — Suivre une requête à travers les services, et les emails envoyés
 
-**Traçage.** Jaeger affiche la trace d'une déclaration de panne : Gateway → Asset Service → Warranty Service (SOAP) → Maintenance Service (gRPC), avec la durée de chaque appel. Le même identifiant de corrélation apparaît dans les logs.
-**Emails.** Le déclenchement des alertes d'expiration de garantie envoie des emails, visibles dans MailHog.
+**Traçage.** Jaeger affiche la trace complète d'une déclaration de panne (figure 13 du cas tunisien : 5 services, 24 spans). La liste des traces récentes permet de retrouver n'importe quelle requête, et le même identifiant (`traceId`) figure dans les logs et dans les réponses d'erreur de la Gateway.
+**Emails.** Le déclenchement des alertes d'expiration de garantie (`POST /api/v1/equipments/warranty-expiring/alerts`, HTTP 200) envoie des emails, visibles dans MailHog.
 
 ![Traces Jaeger](captures/07-jaeger-traces.png)
-*Figure 29 — Jaeger : traces récentes de l'Asset Service.*
-
-![Trace d'une déclaration de panne](captures/07-jaeger-trace-panne.png)
-*Figure 30 — Détail d'une trace : chaque appel interservices est un span.*
+*Figure 24 — Jaeger : traces récentes de l'Asset Service.*
 
 ![Emails MailHog](captures/07-mailhog-emails.png)
-*Figure 31 — MailHog : emails d'alerte d'expiration de garantie.*
+*Figure 25 — MailHog : emails envoyés par le Notification Service.*
 
 Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 
@@ -325,6 +302,7 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 | Difficulté | Ce qui se passait | Solution retenue |
 |---|---|---|
 | **Délais en cascade** (découvert en jouant le cas réel) | La Gateway coupait à 1 s alors que le repli de l'Asset Service prend quelques secondes : 503 pour tout le monde, puis circuit de la Gateway ouvert | Time limiter et délai de lecture de la Gateway plus longs que le pire cas de l'Asset Service ; test de non-régression (PR #146) |
+| **SOAP Faults masqués** (découvert en jouant le cas 3) | En SOAP 1.1, un Fault métier est renvoyé en HTTP 500 ; la route `/ws` de la Gateway le prenait pour une panne et renvoyait un 503 générique | Seuls 502, 504, les connexions refusées et les délais dépassés comptent comme des pannes ; test de non-régression (PR #146) |
 | **Premier appel « à froid »** | Juste après `docker compose up`, le premier appel gRPC peut dépasser la deadline de 3 s (`DEADLINE_EXCEEDED`, HTTP 504) | La deadline joue son rôle et l'erreur est propre ; avant la démo, on préchauffe les services (étape 0 du scénario) |
 | **Ne perdre aucun événement** | Publier dans RabbitMQ après la transaction peut perdre un événement si le service tombe entre les deux | Outbox transactionnelle relayée vers RabbitMQ, avec file de rejet (DLQ) |
 | **Traduire les erreurs entre protocoles** | Un SOAP Fault ou un statut gRPC doit devenir un code HTTP compréhensible | Correspondance centralisée : `NOT_FOUND` → 404, `FAILED_PRECONDITION` → 409, `DEADLINE_EXCEEDED` → 504, indisponible → 503, au format Problem Details |

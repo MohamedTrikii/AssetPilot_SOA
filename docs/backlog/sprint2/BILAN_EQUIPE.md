@@ -7,11 +7,12 @@
 
 | Indicateur | Valeur |
 |---|---:|
-| Tâches terminées | 67 / 76 (88 %) |
-| Points terminés | 265 / 296 (90 %) |
+| Tâches terminées | 67 / 77 (87 %) |
+| Points terminés | 265 / 299 (89 %) |
 | ⚪ Backlog | 1 |
 | 🔵 À faire | 4 |
 | 🟡 En cours | 4 |
+| 🟣 En revue | 1 |
 | 🟢 Terminée | 67 |
 
 ## Ce que chacun a fait
@@ -31,11 +32,11 @@ Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la 
 
 | Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 26 / 29 | 64,8 | 68,3 | 95 % | 36 % | US-033, US-034, US-035 |
-| **Omar Ezzeddine** | API Gateway | 15 / 21 | 23,5 | 35 | 67 % | 13 % | US-033, US-034, US-035, US-044, US-049, US-051 |
+| **Mohamed Triki** | Maintenance Service (gRPC) | 26 / 30 | 64,8 | 69,8 | 93 % | 36 % | US-033, US-034, US-035, BUG-002 |
+| **Omar Ezzeddine** | API Gateway | 15 / 22 | 23,5 | 36,5 | 64 % | 13 % | US-033, US-034, US-035, US-044, US-049, US-051, BUG-002 |
 | **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 23 / 28 | 44,8 | 52,3 | 86 % | 25 % | US-033, US-034, US-035, US-037, US-056 |
 | **Yessine Koubaa** | Asset Service (REST) | 22 / 25 | 46,8 | 50,3 | 93 % | 26 % | US-033, US-034, US-035 |
-| **Équipe** | | 51 / 59 | 180 | 206 | 87 % | 100 % | |
+| **Équipe** | | 51 / 60 | 180 | 209 | 86 % | 100 % | |
 
 ## Innovation par membre (en plus du travail minimum)
 
@@ -59,7 +60,7 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | Sprint 2 – SOAP, gRPC & appels | 2026-11-23 → 2026-11-29 | 10 / 10 | 40 / 40 (100 %) |
 | Sprint 3 – Intégration & qualité | 2026-11-30 → 2026-12-06 | 14 / 15 | 46 / 48 (96 %) |
 | Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 15 / 17 | 58 / 64 (91 %) |
-| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 16 / 22 | 84 / 107 (79 %) |
+| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 16 / 23 | 84 / 110 (76 %) |
 
 ## Obligatoire restant (Must have)
 
@@ -71,3 +72,4 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | Ibrahim Ben Abdallah | 🔵 À faire |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Omar Ezzeddine | 🔵 À faire |
 | US-056 | Schéma d'architecture final | Ibrahim Ben Abdallah | 🟡 En cours |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | Mohamed Triki, Omar Ezzeddine | 🟣 En revue |
