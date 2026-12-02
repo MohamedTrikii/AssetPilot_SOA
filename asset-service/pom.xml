@@ -180,6 +180,22 @@
             <artifactId>spring-ws-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Test de persistance avec une vraie base PostgreSQL -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Requis à l'exécution par grpc-client-spring-boot-starter (séparé de grpc-core depuis gRPC 1.6x) ;
              sert aussi au serveur gRPC en mémoire des tests -->
         <dependency>
