@@ -1,0 +1,39 @@
+# Création de l'équipement ; l'Asset Service enregistre la garantie par SOAP (RegisterWarranty)
+$ curl -X POST http://localhost:8083/api/v1/equipments -d '{"assetTag":"AST-TN-1845","name":"Portable HP ProBook 450 G10 — agence de Sfax","type":"LAPTOP","brand":"HP","model":"ProBook 450 G10","serialNumber":"SN-HP-450-AST-TN-1845","purchaseDate":"2026-09-15","warranty":{"contractNumber":"GAR-TN-2026-0457-AST-TN-1845","provider":"Distributeur informatique (Tunis)","startDate":"2026-09-15","endDate":"2028-09-14"}}'
+
+HTTP/1.1 201 
+{
+  "id": 10,
+  "assetTag": "AST-TN-1845",
+  "name": "Portable HP ProBook 450 G10 — agence de Sfax",
+  "type": "LAPTOP",
+  "brand": "HP",
+  "model": "ProBook 450 G10",
+  "serialNumber": "SN-HP-450-AST-TN-1845",
+  "purchaseDate": "2026-09-15",
+  "status": "AVAILABLE",
+  "warranty": {
+    "assetTag": "AST-TN-1845",
+    "covered": true,
+    "status": "ACTIVE",
+    "expiryDate": "2028-09-14",
+    "coverageType": "STANDARD",
+    "message": "Garantie enregistrée avec succès",
+    "verified": true
+  }
+}
+
+# Vérification de la garantie auprès du Warranty Service (SOAP CheckWarranty)
+$ curl -X GET http://localhost:8083/api/v1/equipments/10/warranty
+
+HTTP/1.1 200 
+{
+  "assetTag": "AST-TN-1845",
+  "covered": true,
+  "status": "ACTIVE",
+  "expiryDate": "2028-09-14",
+  "coverageType": "STANDARD",
+  "message": "Équipement sous garantie valide jusqu'au 2028-09-14 (Distributeur informatique (Tunis) - STANDARD)",
+  "verified": true
+}
+

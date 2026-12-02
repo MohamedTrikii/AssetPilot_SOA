@@ -5,15 +5,15 @@
 
 ## Vue d’ensemble
 
-- **79** éléments, **320** points — **69** terminés (272 pts, 85 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (6) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (69)
+- **77** éléments, **299** points — **69** terminés (272 pts, 91 %)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (3) · 🟡 En cours (4) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (69)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 47 | 218 | 41 | 144,3 | 27,5 | **171,8** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 45 | 197 | 41 | 144,3 | 5,0 | **149,3** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 15 | 23,5 | 13,0 | **36,5** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 26 | 54,3 | 5,5 | **59,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
@@ -133,7 +133,7 @@ Composant : Asset Service (REST) · 5 éléments · 23 pts
 ### EP-07 — API Gateway
 
 Point d'entrée unique, routage vers les services, CORS.  
-Composant : API Gateway · 5 éléments · 16 pts
+Composant : API Gateway · 6 éléments · 19 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
@@ -142,6 +142,7 @@ Composant : API Gateway · 5 éléments · 16 pts
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | User story | Must have | 5 | S4 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-047 | Réponses d'erreur homogènes de la Gateway | User story | Should have | 3 | S3 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-048 | Journaliser les requêtes traversant la Gateway | User story | Should have | 2 | S3 | Omar Ezzeddine | 🟢 Terminée |  |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | Anomalie | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine | 🟣 En revue |  |
 
 ### EP-08 — Qualité et tests
 
@@ -269,6 +270,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Omar Ezzeddine | 🟣 En revue |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -276,7 +278,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 
 ### Omar Ezzeddine — API Gateway
 
-21 éléments (7 individuels, 14 partagés) · 69 pts · 15 terminés
+22 éléments (7 individuels, 15 partagés) · 72 pts · 15 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -298,6 +300,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟣 En revue |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -1711,6 +1714,20 @@ _En tant que service IT, je veux gérer les licences logicielles (produits, siè
 - [ ] Tests : liens HATEOAS selon l'état, gRPC, saga de bout en bout (Testcontainers)
 
 **Dépend de :** US-067
+<details><summary><b>BUG-002</b> — La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade)</summary>
+
+_En tant qu'utilisateur, je veux que la panne d'un service ne bloque pas toute l'API et que les erreurs métier SOAP me parviennent._
+
+**Épic :** EP-07 · **Sprint :** S5 · **Points :** 3 · **Responsable(s) :** Mohamed Triki, Omar Ezzeddine · **Grille :** C6
+
+**Critères d’acceptation**
+
+- [ ] Pendant une panne du Warranty Service, les déclarations via la Gateway sont acceptées (201, garantie UNKNOWN)
+- [ ] Le circuit assetService de la Gateway ne s'ouvre pas à cause du repli de l'Asset Service
+- [ ] Un SOAP Fault WARRANTY_NOT_FOUND traverse la Gateway tel quel (HTTP 500)
+- [ ] Tests GatewayTimeoutTest et GatewaySoapFaultTest
+
+**Réalisation :** PR [#146](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/146) · [`df43b87`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/df43b87), [`39bddbe`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/39bddbe)
 
 </details>
 
