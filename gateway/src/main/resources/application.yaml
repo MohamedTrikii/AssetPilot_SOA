@@ -47,8 +47,10 @@ spring:
                   args:
                     id: warrantyService
                     fallbackUri: forward:/fallback
+                    # Pas de 500 ici : en SOAP 1.1, un SOAP Fault métier (WARRANTY_NOT_FOUND…) est renvoyé
+                    # en HTTP 500. Il doit arriver tel quel au client et ne pas compter comme une panne.
+                    # Une vraie panne reste détectée : connexion refusée, délai dépassé, 502, 504.
                     statusCodes:
-                      - 500
                       - 502
                       - 504
 
