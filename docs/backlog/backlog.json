@@ -27,7 +27,7 @@
       "name": "Ibrahim Ben Abdallah",
       "github": "Ibrahim5501",
       "role": "Warranty Service (SOAP)",
-      "keywords": "Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · Newman · démo de panne"
+      "keywords": "Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · contrats regroupés (docs/contracts) · Newman · Testcontainers PostgreSQL · démo de panne"
     },
     {
       "id": "yessine",
@@ -67,7 +67,8 @@
       "title": "Sprint 3 – Intégration & qualité",
       "start": "2026-11-30",
       "end": "2026-12-06",
-      "goal": "Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration."
+      "goal": "Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration.",
+      "review": "### Revue de sprint\n- **Objectif atteint (15/15, 48/48 points).** Gateway finalisée (routage, CORS, Swagger agrégé, réponses d’erreur homogènes, journal des requêtes) et routes testées ; pagination et filtres des équipements ; historique des affectations ; documentation OpenAPI complétée ; contrats regroupés dans `docs/contracts` (OpenAPI, .proto, XSD, WSDL) ; opérations SOAP RegisterWarranty et ListExpiringWarranties avec intercepteurs de validation et de journalisation.\n- **Qualité :** tests unitaires de chaque service, au moins un test d’intégration par style (REST, SOAP, gRPC), tests @WebMvcTest de l’Asset Service, PostgreSQL testé avec Testcontainers (US-041, avancée du Sprint 5), collection Postman et scripts curl / grpcurl.\n- **Livré en avance :** une grande partie du Sprint 4 (Dockerfiles, Docker Compose, résilience de la Gateway, Newman, verrouillage optimiste et ETag).\n- **Livraison :** commit « Sprint 3 — Intégration & qualité » sur `main` (PR #38 à #144 dans `develop`).\n\n### Rétrospective\n- **Ce qui a bien marché :** chaque membre a terminé tous ses éléments ; la CI est restée verte sur `develop` ; le backlog est resté à jour avec le code.\n- **À améliorer :** beaucoup d’éléments terminés en fin de sprint ; quelques PR de documentation du backlog séparées des PR de code.\n- **Actions :** mettre à jour le statut dans la PR qui livre l’élément ; terminer US-044 et US-049 en début de Sprint 4 ; démarrer tôt le rapport et la démonstration (Sprint 5)."
     },
     {
       "id": "S4",
@@ -1399,6 +1400,13 @@
       ],
       "grading": [
         "C8"
+      ],
+      "commits": [
+        "e385c12"
+      ],
+      "prs": [
+        136,
+        142
       ]
     },
     {
@@ -1550,7 +1558,7 @@
       "assignees": [
         "ibrahim"
       ],
-      "status": "todo",
+      "status": "done",
       "grading": [
         "C1",
         "C8"
@@ -1561,6 +1569,13 @@
         "openapi.yaml, maintenance.proto, warranty.xsd et warranty.wsdl présents dans docs/contracts",
         "Copies embarquées dans asset-service synchronisées avec les originaux",
         "Liens depuis le README"
+      ],
+      "branch": "docs/us-037-contracts",
+      "commits": [
+        "7f1770d"
+      ],
+      "prs": [
+        139
       ]
     },
     {
@@ -1589,6 +1604,14 @@
         "Test des routes /api/v1/**, /ws/**, /swagger-ui/**",
         "Test de la configuration CORS",
         "Fait : routes /api/v1/**, /ws/** et /v3/api-docs testées (GatewaySecurity*Test, GatewayCircuitBreakerTest) ; CORS testé par GatewayCorsTest (preflight sans jeton, origines refusées, en-têtes exposés ETag / Location / X-Trace-Id)"
+      ],
+      "branch": "feature/api-gateway",
+      "commits": [
+        "8ccc994"
+      ],
+      "prs": [
+        32,
+        129
       ]
     },
     {
@@ -1671,8 +1694,10 @@
       "points": 5,
       "sprint": "S5",
       "component": "infra",
-      "assignees": [],
-      "status": "backlog",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "done",
       "grading": [
         "BONUS",
         "C7"
@@ -1683,6 +1708,13 @@
         "@Testcontainers + PostgreSQLContainer sur au moins un service",
         "Exécuté par la CI",
         "Innovation libre, en plus du travail minimum : à prendre par un membre volontaire (s’attribuer la tâche avant de commencer) ; elle s’ajoute à sa contribution"
+      ],
+      "branch": "feature/us-041-postgresql-testcontainers",
+      "commits": [
+        "4433d57"
+      ],
+      "prs": [
+        140
       ]
     },
     {
