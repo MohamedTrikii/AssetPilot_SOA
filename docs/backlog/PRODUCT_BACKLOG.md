@@ -5,15 +5,15 @@
 
 ## Vue d’ensemble
 
-- **80** éléments, **323** points — **69** terminés (272 pts, 84 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (6) · 🟡 En cours (4) · 🟣 En revue (1) · 🔴 Bloquée (0) · 🟢 Terminée (69)
+- **80** éléments, **323** points — **70** terminés (275 pts, 85 %)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (6) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (70)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 48 | 221 | 41 | 144,3 | 29,0 | **173,3** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 15 | 23,5 | 13,0 | **36,5** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 48 | 221 | 42 | 145,8 | 27,5 | **173,3** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 16 | 25,0 | 11,5 | **36,5** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 26 | 54,3 | 5,5 | **59,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
@@ -42,7 +42,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021, US-076, US-078 | 6/8 | US-076, US-078 |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054, US-076, US-078 | 8/10 | US-076, US-078 |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
-| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075, BUG-002, US-076, US-077 | 11/14 | BUG-002, US-076, US-077 |
+| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075, BUG-002, US-076, US-077 | 12/14 | US-076, US-077 |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 10/10 | ✅ |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 5/10 | US-033, US-034, US-035, US-051, US-056 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077, US-078 | 15/18 | US-076, US-077, US-078 |
@@ -142,7 +142,7 @@ Composant : API Gateway · 6 éléments · 19 pts
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | User story | Must have | 5 | S4 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-047 | Réponses d'erreur homogènes de la Gateway | User story | Should have | 3 | S3 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-048 | Journaliser les requêtes traversant la Gateway | User story | Should have | 2 | S3 | Omar Ezzeddine | 🟢 Terminée |  |
-| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | Anomalie | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine | 🟣 En revue |  |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | Anomalie | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine | 🟢 Terminée |  |
 
 ### EP-08 — Qualité et tests
 
@@ -223,7 +223,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-48 éléments (28 individuels, 20 partagés) · 221 pts · 41 terminés
+48 éléments (28 individuels, 20 partagés) · 221 pts · 42 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -270,7 +270,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
-| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Omar Ezzeddine | 🟣 En revue |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -278,7 +278,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 
 ### Omar Ezzeddine — API Gateway
 
-22 éléments (7 individuels, 15 partagés) · 72 pts · 15 terminés
+22 éléments (7 individuels, 15 partagés) · 72 pts · 16 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -300,7 +300,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
-| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟣 En revue |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -1665,10 +1665,10 @@ _En tant qu'utilisateur, je veux que la panne d'un service ne bloque pas toute l
 
 **Critères d’acceptation**
 
-- [ ] Pendant une panne du Warranty Service, les déclarations via la Gateway sont acceptées (201, garantie UNKNOWN)
-- [ ] Le circuit assetService de la Gateway ne s'ouvre pas à cause du repli de l'Asset Service
-- [ ] Un SOAP Fault WARRANTY_NOT_FOUND traverse la Gateway tel quel (HTTP 500)
-- [ ] Tests GatewayTimeoutTest et GatewaySoapFaultTest
+- [x] Pendant une panne du Warranty Service, les déclarations via la Gateway sont acceptées (201, garantie UNKNOWN)
+- [x] Le circuit assetService de la Gateway ne s'ouvre pas à cause du repli de l'Asset Service
+- [x] Un SOAP Fault WARRANTY_NOT_FOUND traverse la Gateway tel quel (HTTP 500)
+- [x] Tests GatewayTimeoutTest et GatewaySoapFaultTest
 
 **Réalisation :** PR [#146](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/146) · [`df43b87`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/df43b87), [`39bddbe`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/39bddbe)
 
