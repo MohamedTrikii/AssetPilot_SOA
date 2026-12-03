@@ -72,6 +72,8 @@ Chaque service possède sa propre base de données : PostgreSQL 16 en Docker, H2
 | **Warranty Service** | garanties (système partenaire simulé) : vérification, contrat, enregistrement, renouvellement, garanties qui expirent | [warranty-service/README.md](warranty-service/README.md) |
 | **Maintenance Service** | demandes de maintenance, planification et suivi des interventions (streaming), escalade | [maintenance-service/README.md](maintenance-service/README.md) |
 | **Notification Service** | notifications des employés et du service IT à partir des événements, messagerie des interventions, emails, préférences | [notification-service/README.md](notification-service/README.md) |
+| **Audit Service** | journal d'audit infalsifiable de tous les événements (Event Sourcing, chaîne SHA-256), recherche et replay gRPC, export SOAP signé WS-Security | [audit-service/README.md](audit-service/README.md) |
+| **Reporting Service** | tableau de bord du parc en **GraphQL** (CQRS) : projections alimentées par les événements, reconstruites par replay gRPC du journal d'audit | [reporting-service/README.md](reporting-service/README.md) |
 | **Front-end** | application React pour les employés et le service IT | [frontend/README.md](frontend/README.md) |
 
 ### Contrats
@@ -80,8 +82,11 @@ Chaque service possède sa propre base de données : PostgreSQL 16 en Docker, H2
 |---|---|---|
 | REST | OpenAPI 3 généré par springdoc, export versionné : [`docs/openapi/openapi.yaml`](docs/openapi/openapi.yaml) / [`.json`](docs/openapi/openapi.json) ([régénérer](docs/openapi/README.md)) ; servi sur http://localhost:8083/v3/api-docs | front-end, Postman |
 | SOAP | XSD *contract-first* : [`warranty.xsd`](warranty-service/src/main/resources/xsd/warranty.xsd) ; WSDL publié sur http://localhost:8083/ws/warranties.wsdl | Asset Service |
+| SOAP signé | [`audit.xsd`](audit-service/src/main/resources/xsd/audit.xsd) ; WSDL sur http://localhost:8086/ws/audit.wsdl, réponses signées WS-Security | auditeur externe |
 | gRPC | [`maintenance.proto`](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto), [`notification.proto`](notification-service/src/main/proto/assetpilot/notification/v1/notification.proto) (package `v1`) | Asset Service |
-| Événements | enveloppe JSON, routing keys et topologie : [docs/events/README.md](docs/events/README.md) | Notification, Asset, Maintenance |
+| gRPC | [`audit.proto`](audit-service/src/main/proto/assetpilot/audit/v1/audit.proto) (package `v1`) | reporting (replay), grpcurl |
+| GraphQL | [`reporting.graphqls`](reporting-service/src/main/resources/graphql/reporting.graphqls) ; `POST /graphql` via la Gateway, éditeur http://localhost:8087/graphiql | front-end, application mobile |
+| Événements | enveloppe JSON, routing keys et topologie : [docs/events/README.md](docs/events/README.md) | Notification, Asset, Maintenance, Audit |
 
 L'Asset Service embarque une copie de `warranty.xsd`, `maintenance.proto` et `notification.proto` pour générer ses clients. Toute modification d'un contrat doit être reportée dans `asset-service/src/main/resources/contracts` ou `asset-service/src/main/proto`.
 
@@ -117,7 +122,7 @@ docker compose up --build -d
 cd frontend && npm ci && npm run dev
 ```
 
-L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL et RabbitMQ → Warranty + Maintenance + Notification → Asset → Gateway). Les données sont conservées dans des volumes Docker (`docker compose down -v` pour repartir de zéro). Les identifiants et options se changent dans `.env` (modèle : [`.env.example`](.env.example)).
+L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL et RabbitMQ → Warranty + Maintenance + Notification + Audit → Asset et Reporting → Gateway). Les données sont conservées dans des volumes Docker (`docker compose down -v` pour repartir de zéro). Les identifiants et options se changent dans `.env` (modèle : [`.env.example`](.env.example)).
 
 ### Option 2 — En local avec Maven (Java 17+ et Node.js)
 
@@ -125,6 +130,8 @@ L'ordre de démarrage est géré par les healthchecks (bases PostgreSQL et Rabbi
 cd warranty-service     && mvn spring-boot:run
 cd maintenance-service  && mvn spring-boot:run
 cd notification-service && mvn spring-boot:run
+cd audit-service        && mvn spring-boot:run
+cd reporting-service    && mvn spring-boot:run
 cd asset-service        && mvn spring-boot:run
 cd gateway              && mvn spring-boot:run
 cd frontend             && npm ci && npm run dev
@@ -145,14 +152,16 @@ Sans Docker, il n'y a pas de RabbitMQ : les événements sont désactivés et au
 | Warranty Service direct | http://localhost:8082/ws |
 | Maintenance Service gRPC | localhost:9090 (réflexion activée) |
 | Notification Service gRPC | localhost:9092 (réflexion activée) |
+| Audit Service | localhost:9093 gRPC (réflexion activée), http://localhost:8086/ws/audit.wsdl (SOAP) |
+| Reporting Service | http://localhost:8083/graphql (via la Gateway), http://localhost:8087/graphiql (éditeur GraphQL) |
 | RabbitMQ (Docker) | localhost:5672 (AMQP), http://localhost:15672 (console, `guest` / `guest`) |
 | Keycloak (Docker) | http://localhost:8180 (console `admin` / `admin`, realm `assetpilot`) |
 | MailHog (Docker) | http://localhost:8025 (emails envoyés par le Notification Service) |
 | Jaeger (Docker) | http://localhost:16686 (traces distribuées) |
 | Prometheus (Docker) | http://localhost:9091 (cibles : `/targets`) |
 | Grafana (Docker) | http://localhost:3001 (`admin` / `admin`) |
-| Healthchecks | `/actuator/health` sur 8081, 8082, 8083, 8084, 8085 |
-| Métriques Prometheus | `/actuator/prometheus` sur 8081, 8082, 8083, 8084, 8085 ; RabbitMQ sur 15692 |
+| Healthchecks | `/actuator/health` sur 8081 à 8087 |
+| Métriques Prometheus | `/actuator/prometheus` sur 8081 à 8087 ; RabbitMQ sur 15692 |
 
 Chaque service possède sa propre base de données (PostgreSQL en Docker, H2 en mémoire en local et en test), dont le schéma est versionné par Flyway — voir [Bases de données](docs/architecture-configuration.md#29-bases-de-données). Les contrats sont regroupés dans [docs/contracts](docs/contracts) pour être consultés sans lancer les services : [OpenAPI](docs/contracts/openapi.yaml), [gRPC](docs/contracts/maintenance.proto), [XSD](docs/contracts/warranty.xsd) et [WSDL](docs/contracts/warranty.wsdl). Les sources maintenues sont [OpenAPI](docs/openapi/openapi.yaml), [proto](maintenance-service/src/main/proto/assetpilot/maintenance/v1/maintenance.proto) et [XSD](warranty-service/src/main/resources/xsd/warranty.xsd) ; les copies proto et XSD embarquées dans l'Asset Service doivent rester synchronisées avec ces originaux.
 
@@ -245,7 +254,7 @@ Chaque service expose ses métriques Micrometer sur `/actuator/prometheus`. Prom
 
 | Panneau | Ce qu'il montre |
 |---|---|
-| État des services | `UP` / `DOWN` de chacun des 5 services (dernière collecte) |
+| État des services | `UP` / `DOWN` de chaque service (dernière collecte) |
 | Requêtes et erreurs par seconde | HTTP (REST, SOAP, Gateway) et gRPC, erreurs HTTP 5xx et statuts gRPC autres que `OK` |
 | Latence p95 | 95e centile du temps de réponse HTTP et gRPC (histogrammes Micrometer) |
 | Circuit breakers | état courant et historique `CLOSED` / `OPEN` / `HALF_OPEN`, taux d'échec, retries et appels servis par le repli |
@@ -262,11 +271,10 @@ Les comptes employé et service IT sont gérés par **Keycloak** (realm `assetpi
 
 | Compte | Mot de passe | Rôle | Remarque |
 |---|---|---|---|
-| `amine.gharbi` | `amine` | `EMPLOYEE` | employé n° 1 de l'Asset Service (claim `employee_id`) |
-| `sarra.bensalah` | `sarra` | `EMPLOYEE` | employée n° 2 |
-| `it.agent` | `it` | `IT_AGENT` | service IT |
-| `admin` | `admin` | `ADMIN`, `IT_AGENT` | console Keycloak : http://localhost:8180 (`admin` / `admin`) |
-| `mohamed.triki`, `omar.ezzeddine`, `ibrahim.benabdallah`, `yessine.koubaa` | prénom en minuscules (ex. `mohamed`) | `ADMIN`, `IT_AGENT` | comptes de l'équipe |
+| `mohamed.triki`, `omar.ezzeddine`, `ibrahim.benabdallah`, `yessine.koubaa` | prénom en minuscules (ex. `mohamed`) | `ADMIN`, `IT_AGENT` | l'équipe projet, administrateurs du parc (employés n° 2 à 5) |
+| `demo` | `demo` | `EMPLOYEE` | compte de démonstration du portail employé : Salma Ben Ammar, employée n° 1 (claim `employee_id`) |
+
+Console d'administration Keycloak : http://localhost:8180 (`admin` / `admin` par défaut, variables `KEYCLOAK_ADMIN_*`).
 
 Ces mots de passe sont des valeurs de développement : à changer (console Keycloak) avant toute démonstration publique.
 
@@ -276,7 +284,7 @@ Droits appliqués par la Gateway (seul point d'entrée) :
 |---|---|
 | `/actuator/health`, `/actuator/prometheus`, documentation OpenAPI, `/auth/config` | public |
 | `GET /api/v1/**`, déclarer une panne, notifications et préférences, messages d'une intervention | tout compte connecté (l'Asset Service vérifie ensuite le destinataire ou le détenteur) |
-| autres écritures `/api/v1/**`, SOAP `/ws/**` | `IT_AGENT`, `ADMIN` |
+| autres écritures `/api/v1/**`, SOAP `/ws/**`, GraphQL `/graphql` | `IT_AGENT`, `ADMIN` |
 | `DELETE /api/v1/**`, autres endpoints Actuator | `ADMIN` |
 
 - Sans jeton (ou jeton expiré, mal signé, d'un autre émetteur ou d'un autre client) : `401` ; rôle insuffisant : `403`. Les deux sont au format Problem Details.
@@ -288,7 +296,7 @@ Obtenir un jeton en ligne de commande (tests, Postman) :
 
 ```bash
 curl -s -d grant_type=password -d client_id=assetpilot-frontend \
-  -d username=it.agent -d password=it \
+  -d username=mohamed.triki -d password=mohamed \
   http://localhost:8180/realms/assetpilot/protocol/openid-connect/token
 # puis : curl -H "Authorization: Bearer <access_token>" http://localhost:8083/api/v1/equipments
 ```
@@ -336,9 +344,17 @@ grpcurl -plaintext -d '{"recipient":"employee:1"}' \
 
 ### Données de démonstration
 
+Sur une base vide (premier lancement, ou après `docker compose down -v`), les services chargent le parc d'une PME tunisienne fictive : siège aux Berges du Lac 2 (Tunis), agences de Sfax et de Sousse, dépôt de Radès.
+
+- **25 équipements** (portables Dell, HP, Lenovo, Asus et Apple ; imprimantes ; écrans ; serveur Dell PowerEdge et NAS ; pare-feu FortiGate, switch Cisco, borne Wi-Fi ; smartphones, tablette, onduleur, vidéoprojecteur) et leurs **contrats de garantie** dans le Warranty Service. AST-008, AST-012 et AST-019 expirent dans moins de 30 jours (alertes US-072).
+- **15 employés** : le compte de démonstration (n° 1), l'équipe projet à la DSI (n° 2 à 5) et dix collaborateurs (direction, finance, RH, marketing, juridique, logistique, commercial).
+- **13 affectations**, dont une restituée (historique). En Docker, **4 tickets de maintenance** passent aussi par le vrai parcours SOAP → gRPC → RabbitMQ : un terminé, un planifié, un en cours et un ouvert (`SEED_MAINTENANCE_TICKETS`). Le journal d'audit, le tableau de bord GraphQL et les notifications démarrent donc avec des données.
+
+Les cinq premiers équipements sont réservés à la collection Postman (ne pas changer leur garantie) :
+
 | id | assetTag | Garantie (Warranty Service) |
 |---|---|---|
-| 1 | AST-001 | ACTIVE / PREMIUM — affecté à l'employé 1 |
+| 1 | AST-001 | ACTIVE / PREMIUM — affecté au compte `demo` (employée n° 1) |
 | 2 | AST-002 | EXPIRED |
 | 3 | AST-003 | ACTIVE / EXTENDED |
 | 4 | AST-004 | VOIDED |
@@ -351,7 +367,7 @@ mvn verify                 # dans chaque dossier de service (JDK 17 à 21)
 cd frontend && npm test    # front-end (Vitest) ; npm run lint, npm run typecheck, npm run build
 ```
 
-La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lance tout cela à chaque pull request, puis construit les images Docker des cinq services.
+La CI GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lance tout cela à chaque pull request, puis construit les images Docker des sept services (Gateway comprise).
 
 | Composant | Tests |
 |---|---|

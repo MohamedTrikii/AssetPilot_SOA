@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+// Journal d'audit infalsifiable d'AssetPilot (US-076).
+// Chaque événement métier publié sur l'exchange assetpilot.events est ajouté à un Event Store
+// en ajout seul ; chaque entrée contient le SHA-256 de l'entrée précédente (chaîne de hachage).
+package assetpilot.audit.v1;
+
+option java_multiple_files = true;
+option java_package = "com.assetpilot.audit.grpc.v1";
+option java_outer_classname = "AuditProto";
+
+import "google/protobuf/timestamp.proto";
+
+service AuditService {
+  // Recherche paginée dans le journal (filtres facultatifs, ordre chronologique de la chaîne).
+  rpc QueryAuditTrail (QueryAuditTrailRequest) returns (QueryAuditTrailResponse);
+
+  // Rejoue les événements à partir d'une position (server streaming), dans l'ordre de la chaîne.
+  // Utilisé pour reconstruire des projections (read models) sans dépendre de RabbitMQ.
+  rpc ReplayEvents (ReplayEventsRequest) returns (stream AuditEvent);
+
+  // Recalcule toute la chaîne de hachage et signale la première entrée falsifiée.
+  rpc VerifyChain (VerifyChainRequest) returns (VerifyChainResponse);
+}
+
+message AuditEvent {
+  int64 sequence = 1;                          // position dans la chaîne (1, 2, 3… sans trou)
+  string event_id = 2;                         // identifiant de l'événement d'origine
+  string type = 3;                             // ex. maintenance.intervention.completed
+  string source = 4;                           // service émetteur
+  string actor = 5;                            // qui a agi (vide si inconnu)
+  string subject = 6;                          // équipement concerné (assetId), vide si aucun
+  google.protobuf.Timestamp occurred_at = 7;   // quand l'action a eu lieu
+  google.protobuf.Timestamp recorded_at = 8;   // quand le journal l'a enregistrée
+  string payload_json = 9;                     // données de l'événement (JSON, clés triées)
+  string previous_hash = 10;                   // SHA-256 de l'entrée précédente (64 zéros pour la première)
+  string hash = 11;                            // SHA-256 de cette entrée
+}
+
+message QueryAuditTrailRequest {
+  string type_prefix = 1;                      // ex. "maintenance." ; vide : tous les types
+  string source = 2;
+  string actor = 3;
+  string subject = 4;
+  google.protobuf.Timestamp from = 5;          // inclus (occurred_at)
+  google.protobuf.Timestamp to = 6;            // exclu (occurred_at)
+  int32 page = 7;                              // à partir de 0
+  int32 page_size = 8;                         // 1 à 200, 50 par défaut
+}
+
+message QueryAuditTrailResponse {
+  repeated AuditEvent events = 1;
+  int64 total_count = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ReplayEventsRequest {
+  int64 from_sequence = 1;                     // première position rejouée (0 ou 1 : depuis le début)
+  repeated string type_prefixes = 2;           // vide : tous les types
+}
+
+message VerifyChainRequest {
+}
+
+message VerifyChainResponse {
+  bool valid = 1;
+  int64 checked_count = 2;
+  int64 first_invalid_sequence = 3;            // 0 si la chaîne est intacte
+  string reason = 4;                           // explication si la chaîne est rompue
+  string head_hash = 5;                        // hash de la dernière entrée (vide si journal vide)
+}

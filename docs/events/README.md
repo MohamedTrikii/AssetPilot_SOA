@@ -10,6 +10,8 @@ Les événements sont **activés dans Docker Compose** (`EVENTS_ENABLED=true`) e
                               exchange topic « assetpilot.events » (durable)
  maintenance-service ──maintenance.*──┐
                                       ├──► maintenance.#, asset.#  ──► notification-service.events ──► notification-service
+                                      ├──► #  (tous les événements)  ──► audit-service.events ──► audit-service (US-076)
+                                      ├──► asset.#, maintenance.#, license.#  ──► reporting-service.events ──► reporting-service (US-077)
  asset-service ───────asset.*─────────┘
                                       └──► maintenance.intervention.completed
                                            maintenance.intervention.cancelled ──► asset-service.maintenance-events ──► asset-service
@@ -17,7 +19,7 @@ Les événements sont **activés dans Docker Compose** (`EVENTS_ENABLED=true`) e
                                                message expiré ──► maintenance-service.escalation.due ──► maintenance-service (US-071)
 
  Message rejeté (illisible, incomplet, ou en échec après 3 tentatives) :
-   ──► exchange direct « assetpilot.events.dlx » ──► <file>.dlq   (notification-service.events.dlq, asset-service.maintenance-events.dlq)
+   ──► exchange direct « assetpilot.events.dlx » ──► <file>.dlq   (notification-service.events.dlq, audit-service.events.dlq, reporting-service.events.dlq, asset-service.maintenance-events.dlq)
 ```
 
 - Chaque consommateur déclare **sa** file et ses liaisons au démarrage ; l'exchange est déclaré par tous (déclaration idempotente).
@@ -53,16 +55,16 @@ Règle d'évolution : on peut **ajouter** des champs dans `data` (les consommate
 
 | Type | Émetteur | `data` | Consommateurs |
 |---|---|---|---|
-| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description`, `requestedBy` (`employee:<id>`, si un employé l'a déclarée) | notification, escalade (US-071) |
-| `maintenance.intervention.scheduled` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `scheduledAt` | notification |
-| `maintenance.intervention.status-changed` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `previousStatus`, `status` (ex. `IN_PROGRESS`) | notification |
-| `maintenance.intervention.completed` | maintenance-service | idem, `status` = `COMPLETED` | notification, **asset** |
-| `maintenance.intervention.cancelled` | maintenance-service | idem, `status` = `CANCELLED` | notification, **asset** |
-| `maintenance.request.escalated` | maintenance-service (US-071) | `maintenanceRequestId`, `assetId`, `description`, `createdAt`, `waitedMinutes`, `delayMinutes` | notification |
-| `asset.equipment.assigned` | asset-service | `assignmentId`, `equipmentId`, `assetId`, `equipmentName`, `employeeId`, `employeeName` | notification |
-| `asset.equipment.returned` | asset-service | idem | notification |
-| `asset.warranty.renewed` | asset-service | `assetId`, `equipmentId`, `equipmentName`, `contractNumber`, `provider`, `startDate`, `endDate`, `coverageType` | notification |
-| `asset.warranty.expiring` | asset-service (tâche planifiée, US-072) | `assetId`, `equipmentId`, `equipmentName`, `warrantyId`, `contractNumber`, `provider`, `coverageType`, `endDate`, `daysLeft` | notification |
+| `maintenance.request.created` | maintenance-service | `maintenanceRequestId`, `assetId`, `description`, `requestedBy` (`employee:<id>`, si un employé l'a déclarée) | notification, escalade (US-071), audit, reporting |
+| `maintenance.intervention.scheduled` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `scheduledAt` | notification, audit, reporting |
+| `maintenance.intervention.status-changed` | maintenance-service | `interventionId`, `maintenanceRequestId`, `assetId`, `previousStatus`, `status` (ex. `IN_PROGRESS`) | notification, audit, reporting |
+| `maintenance.intervention.completed` | maintenance-service | idem, `status` = `COMPLETED` | notification, **asset**, audit, reporting |
+| `maintenance.intervention.cancelled` | maintenance-service | idem, `status` = `CANCELLED` | notification, **asset**, audit, reporting |
+| `maintenance.request.escalated` | maintenance-service (US-071) | `maintenanceRequestId`, `assetId`, `description`, `createdAt`, `waitedMinutes`, `delayMinutes` | notification, audit, reporting |
+| `asset.equipment.assigned` | asset-service | `assignmentId`, `equipmentId`, `assetId`, `equipmentName`, `employeeId`, `employeeName` | notification, audit, reporting |
+| `asset.equipment.returned` | asset-service | idem | notification, audit, reporting |
+| `asset.warranty.renewed` | asset-service | `assetId`, `equipmentId`, `equipmentName`, `contractNumber`, `provider`, `startDate`, `endDate`, `coverageType` | notification, audit, reporting |
+| `asset.warranty.expiring` | asset-service (tâche planifiée, US-072) | `assetId`, `equipmentId`, `equipmentName`, `warrantyId`, `contractNumber`, `provider`, `coverageType`, `endDate`, `daysLeft` | notification, audit, reporting |
 
 ## Qui est notifié
 

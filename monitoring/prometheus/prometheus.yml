@@ -26,6 +26,14 @@ scrape_configs:
       - targets: ["notification-service:8085"]
         labels:
           application: notification-service
+      # Journal d'audit (US-076) : gRPC sur 9093, SOAP et Actuator sur 8086
+      - targets: ["audit-service:8086"]
+        labels:
+          application: audit-service
+      # Tableau de bord GraphQL (US-077)
+      - targets: ["reporting-service:8087"]
+        labels:
+          application: reporting-service
 
   # Broker RabbitMQ (plugin rabbitmq_prometheus) : files, messages en attente, consommateurs (US-073)
   # /metrics/per-object donne une série par file (libellé queue) ; /metrics n'en donne que le total
