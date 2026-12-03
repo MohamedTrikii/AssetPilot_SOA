@@ -5,6 +5,8 @@
 #   Warranty Service    http://localhost:8082   (SOAP / WSDL)
 #   Maintenance Service localhost:9090 (gRPC)  + http://localhost:8084/actuator/health
 #   Notification Service localhost:9092 (gRPC) + http://localhost:8085/actuator/health
+#   Audit Service       localhost:9093 (gRPC)  + http://localhost:8086/ws/audit.wsdl (SOAP signé)
+#   Reporting Service   http://localhost:8087/graphiql (GraphQL, aussi via la Gateway : /graphql)
 #
 # Messagerie (événements métier, exchange « assetpilot.events ») :
 #   RabbitMQ            localhost:5672 (AMQP) + http://localhost:15672 (console, guest / guest par défaut)
@@ -21,6 +23,8 @@
 #   warranty-db     localhost:5434  (warrantydb)
 #   maintenance-db  localhost:5435  (maintenancedb)
 #   notification-db localhost:5436  (notificationdb)
+#   audit-db        localhost:5437  (auditdb, ajout seul)
+#   reporting-db    localhost:5438  (reportingdb, read models CQRS)
 # Identifiants : variables du fichier .env (voir .env.example), valeurs par défaut sinon.
 # Remise à zéro des données : docker compose down -v
 
@@ -106,6 +110,42 @@ services:
       - "5436:5432"
     volumes:
       - notification-db-data:/var/lib/postgresql/data
+    networks: [assetpilot-net]
+    healthcheck:
+      <<: *db-healthcheck
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  # Event Store du journal d'audit (US-076) : table en ajout seul protégée par un trigger
+  audit-db:
+    image: postgres:16-alpine
+    container_name: assetpilot-audit-db
+    environment:
+      POSTGRES_DB: auditdb
+      POSTGRES_USER: ${AUDIT_DB_USERNAME:-audit}
+      POSTGRES_PASSWORD: ${AUDIT_DB_PASSWORD:-audit_pwd}
+    ports:
+      - "5437:5432"
+    volumes:
+      - audit-db-data:/var/lib/postgresql/data
+    networks: [assetpilot-net]
+    healthcheck:
+      <<: *db-healthcheck
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    restart: unless-stopped
+
+  # Read models du tableau de bord (US-077) : projections CQRS reconstructibles depuis le journal d'audit
+  reporting-db:
+    image: postgres:16-alpine
+    container_name: assetpilot-reporting-db
+    environment:
+      POSTGRES_DB: reportingdb
+      POSTGRES_USER: ${REPORTING_DB_USERNAME:-reporting}
+      POSTGRES_PASSWORD: ${REPORTING_DB_PASSWORD:-reporting_pwd}
+    ports:
+      - "5438:5432"
+    volumes:
+      - reporting-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
     healthcheck:
       <<: *db-healthcheck
@@ -226,6 +266,72 @@ services:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8085 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
     restart: unless-stopped
 
+  # Journal d'audit infalsifiable (US-076) : consomme tous les événements (clé #),
+  # gRPC (QueryAuditTrail, ReplayEvents, VerifyChain) et SOAP signé (ExportAuditTrail, /ws/audit.wsdl)
+  audit-service:
+    build: ./audit-service
+    container_name: assetpilot-audit
+    environment:
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
+      SERVER_PORT: 8086
+      GRPC_PORT: 9093
+      AUDIT_DB_URL: jdbc:postgresql://audit-db:5432/auditdb
+      AUDIT_DB_USERNAME: ${AUDIT_DB_USERNAME:-audit}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:-audit_pwd}
+      # Clé de signature WS-Security : keystore de démonstration embarqué sauf si AUDIT_KEYSTORE est défini
+      AUDIT_KEYSTORE_PASSWORD: ${AUDIT_KEYSTORE_PASSWORD:-audit-demo}
+      EVENTS_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "9093:9093"
+      - "8086:8086"
+    networks: [assetpilot-net]
+    depends_on:
+      audit-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8086 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    restart: unless-stopped
+
+  # Tableau de bord GraphQL (US-077) : côté lecture CQRS, projections mises à jour par les événements
+  # (file reporting-service.events) et reconstruites par replay gRPC du journal d'audit
+  reporting-service:
+    build: ./reporting-service
+    container_name: assetpilot-reporting
+    environment:
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
+      SERVER_PORT: 8087
+      REPORTING_DB_URL: jdbc:postgresql://reporting-db:5432/reportingdb
+      REPORTING_DB_USERNAME: ${REPORTING_DB_USERNAME:-reporting}
+      REPORTING_DB_PASSWORD: ${REPORTING_DB_PASSWORD:-reporting_pwd}
+      AUDIT_GRPC_ADDRESS: static://audit-service:9093
+      # Base neuve : le tableau de bord est reconstruit depuis le journal d'audit au démarrage
+      REBUILD_ON_STARTUP: "true"
+      GRAPHIQL_ENABLED: "true"
+      EVENTS_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "8087:8087"
+    networks: [assetpilot-net]
+    depends_on:
+      reporting-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      audit-service:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8087 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    restart: unless-stopped
+
   asset-service:
     build: ./asset-service
     container_name: assetpilot-asset
@@ -242,6 +348,8 @@ services:
       NOTIFICATION_GRPC_ADDRESS: static://notification-service:9092
       GATEWAY_PUBLIC_URL: http://localhost:8083
       ASSET_SERVICE_PUBLIC_URL: http://localhost:8081
+      # Base vide : parc de démonstration + quelques tickets réels (SOAP, gRPC, événements)
+      SEED_MAINTENANCE_TICKETS: "true"
       EVENTS_ENABLED: "true"
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
@@ -256,6 +364,9 @@ services:
         condition: service_healthy
       # La file des notifications doit exister avant les premiers événements (données de démo)
       notification-service:
+        condition: service_healthy
+      # Idem pour la file du journal d'audit (US-076) : aucun événement de démo ne lui échappe
+      audit-service:
         condition: service_healthy
       warranty-service:
         condition: service_healthy
@@ -276,6 +387,7 @@ services:
       SERVER_PORT: 8083
       ASSET_SERVICE_URL: http://asset-service:8081
       WARRANTY_SERVICE_URL: http://warranty-service:8082
+      REPORTING_SERVICE_URL: http://reporting-service:8087
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:4200,http://localhost:5173
       # Authentification Keycloak (US-065) : SECURITY_ENABLED=true dans .env pour l'activer
       SECURITY_ENABLED: ${SECURITY_ENABLED:-false}
@@ -400,6 +512,8 @@ volumes:
   warranty-db-data:
   maintenance-db-data:
   notification-db-data:
+  audit-db-data:
+  reporting-db-data:
   rabbitmq-data:
   prometheus-data:
   grafana-data:

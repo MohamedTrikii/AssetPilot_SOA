@@ -64,6 +64,8 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/ws/**").hasAnyRole(IT_AGENT, ADMIN)
+                        // Tableau de bord GraphQL du Reporting Service (US-077) : réservé au service IT
+                        .requestMatchers("/graphql", "/graphql/**").hasAnyRole(IT_AGENT, ADMIN)
                         // Un employé déclare lui-même une panne sur un équipement
                         .requestMatchers(HttpMethod.POST, "/api/v1/equipments/*/maintenance-requests").authenticated()
                         // Chacun gère ses notifications et écrit dans le fil de ses interventions :
