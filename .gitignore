@@ -23,3 +23,6 @@ Thumbs.db
 
 # Logs des scripts de lancement
 logs/
+
+# Documents du cours (énoncé, supports) gardés en local
+/*.pdf
