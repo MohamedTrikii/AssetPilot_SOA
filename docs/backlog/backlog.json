@@ -2874,7 +2874,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-067",
@@ -2896,7 +2896,8 @@
         "SOAP (audit.xsd + WSDL) : ExportAuditTrail(période) pour un auditeur externe, réponse signée WS-Security (XML Signature)",
         "Conteneur Docker, base dédiée, health check, traces Jaeger et métriques Prometheus",
         "Tests : Testcontainers (PostgreSQL + RabbitMQ), test de falsification détectée, test du replay"
-      ]
+      ],
+      "branch": "feature/US-076-audit-service"
     },
     {
       "id": "US-077",
@@ -2909,7 +2910,7 @@
       "assignees": [
         "mohamed"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [
         "US-076"
@@ -2930,7 +2931,8 @@
         "Route /graphql exposée par la Gateway, protégée par JWT (rôle IT)",
         "Page Tableau de bord dans le front React",
         "Tests : projections (unitaires), requêtes GraphQL (GraphQlTester), rebuild (Testcontainers)"
-      ]
+      ],
+      "branch": "feature/US-077-reporting-service"
     },
     {
       "id": "US-078",
