@@ -392,7 +392,7 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 
 1. `grpcurl -plaintext -d '{"subject":"AST-009"}' localhost:9093 assetpilot.audit.v1.AuditService/QueryAuditTrail` : l'historique complet d'un portable (affectation, panne, intervention terminée), dans l'ordre et avec l'acteur.
 2. `grpcurl -plaintext localhost:9093 assetpilot.audit.v1.AuditService/VerifyChain` : la chaîne est valide.
-3. Requête GraphQL `dashboard` via la Gateway (`POST /graphql`) : chiffres du parc, KPI des interventions, garanties qui expirent sous 30 jours (AST-008, AST-012, AST-019).
+3. `POST /api/v1/equipments/warranty-expiring/alerts` (sinon, la tâche planifiée US-072 s'en charge), puis la requête GraphQL `dashboard` via la Gateway (`POST /graphql`) : équipements suivis, KPI des interventions (4 demandes, dont 1 terminée), garanties qui expirent sous 30 jours (AST-008 dans 12 jours, AST-019 dans 18, AST-012 dans 25).
 4. Mutation `rebuildProjections` : les read models sont vidés puis reconstruits par replay gRPC du journal. La requête `dashboard` relancée donne le même résultat.
 
 **Ce que ça prouve.** Le journal est la source de vérité, et le tableau de bord n'est qu'une vue reconstructible (CQRS). Le même événement sert à trois consommateurs indépendants (notification, audit, reporting) sans que le producteur les connaisse. Les tests automatiques couvrent les mêmes propriétés : falsification détectée (`AuditLedgerTest`), reconstruction identique sur PostgreSQL réel (`RebuildIntegrationTest`).
@@ -410,6 +410,7 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 | **Premier appel « à froid »** | Juste après `docker compose up`, le premier appel gRPC peut dépasser la deadline de 3 s (`DEADLINE_EXCEEDED`, HTTP 504) | La deadline joue son rôle et l'erreur est propre ; avant la démo, on préchauffe les services (étape 0 du scénario) |
 | **Ne perdre aucun événement** | Publier dans RabbitMQ après la transaction peut perdre un événement si le service tombe entre les deux | Outbox transactionnelle relayée vers RabbitMQ, avec file de rejet (DLQ) |
 | **Événement reçu deux fois** | RabbitMQ garantit « au moins une fois » ; un replay du journal renvoie aussi des événements déjà vus | Consommateurs idempotents : chaque `eventId` n'est appliqué qu'une fois (audit, reporting) |
+| **Dépendance absente en production seulement** | Le Reporting Service passait ses tests, mais ne démarrait pas dans Docker : le client gRPC référence `InProcessChannelBuilder`, sorti de `grpc-core` depuis gRPC 1.58, et `grpc-inprocess` n'était déclaré que pour les tests | Dépendance en portée compile (comme dans l'Asset Service) ; vérifié en lançant la vraie stack, pas seulement les tests |
 | **Identifiants différents d'un service à l'autre** | Le Reporting Service attendait un identifiant numérique de demande de maintenance, alors que le Maintenance Service envoie un UUID : les KPI d'intervention restaient à zéro | Identifiant traité comme une chaîne dans le read model ; tests réécrits avec des UUID comme en production |
 | **Traduire les erreurs entre protocoles** | Un SOAP Fault ou un statut gRPC doit devenir un code HTTP compréhensible | Correspondance centralisée : `NOT_FOUND` → 404, `FAILED_PRECONDITION` → 409, `DEADLINE_EXCEEDED` → 504, indisponible → 503, au format Problem Details |
 | **Données perdues au redémarrage** | Les bases H2 en mémoire étaient vidées à chaque redémarrage Docker (BUG-001) | Une base PostgreSQL par service, avec un volume Docker et des migrations Flyway |
@@ -421,6 +422,7 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 - Une seule instance par service : pas de répartition de charge ni de haute disponibilité.
 - Sécurité Keycloak désactivée par défaut pour simplifier la démonstration (`SECURITY_ENABLED=true` pour l'activer) ; la configuration des comptes sera finalisée après la soutenance.
 - Côté service IT, la liste de tous les tickets n'a pas d'écran dédié : on suit les interventions ouvertes depuis le navigateur, le portail employé (« mes tickets ») et les KPI du tableau de bord GraphQL.
+- Le tableau de bord ne compte que les équipements qui ont eu au moins un événement (affectation, panne, garantie) : la création d'un équipement ne publie pas encore d'événement `asset.equipment.created`.
 - La clé de signature du journal d'audit est une clé de démonstration embarquée ; en production, elle viendrait d'un coffre de secrets.
 - Pas de déploiement Kubernetes ni d'alerting automatique.
 
