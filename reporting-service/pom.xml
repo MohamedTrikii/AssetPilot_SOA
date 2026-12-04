@@ -130,10 +130,11 @@
             <artifactId>spring-boot-starter-webflux</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Portée compile, pas test : la fabrique de canaux du client net.devh 3.1 référence
+             InProcessChannelBuilder, sorti de grpc-core depuis gRPC 1.58 (sinon échec au démarrage) -->
         <dependency>
             <groupId>io.grpc</groupId>
             <artifactId>grpc-inprocess</artifactId>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
