@@ -27,6 +27,9 @@ step() { echo -e "\n${CYAN}━━━ $* ━━━${NC}"; }
 ok()   { echo -e "${GREEN}✔ $*${NC}"; }
 warn() { echo -e "${YELLOW}⚠ $*${NC}"; }
 
+# Jeton Keycloak ajouté aux appels de la Gateway quand la sécurité est activée
+source scripts/lib/auth.sh
+
 # Corps JSON envoyés depuis un fichier UTF-8 : passés en argument (-d), Windows abîme les accents
 curl() {
   local args=()
@@ -34,7 +37,7 @@ curl() {
     if [ "$1" = "-d" ]; then printf "%s" "$2" > "$OUT/.body.json"; args+=(--data-binary "@$OUT/.body.json"); shift 2
     else args+=("$1"); shift; fi
   done
-  command curl "${args[@]}"
+  ap_curl "${args[@]}"
 }
 
 # ---------------------------------------------------------------- navigateur

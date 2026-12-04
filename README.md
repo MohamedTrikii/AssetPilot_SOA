@@ -267,7 +267,7 @@ Grafana est seul sur le réseau `monitoring-net` : il interroge Prometheus et n'
 
 ### Authentification (Keycloak)
 
-Les comptes employé et service IT sont gérés par **Keycloak** (realm `assetpilot`, importé au démarrage depuis [`keycloak/assetpilot-realm.json`](keycloak/assetpilot-realm.json)). La sécurité est **désactivée par défaut** : Postman, Newman et les scripts de démonstration fonctionnent sans jeton. Pour l'activer, mettre `SECURITY_ENABLED=true` dans `.env`, puis `docker compose up -d gateway`. Le front-end lit `GET /auth/config` sur la Gateway et affiche alors l'écran de connexion (OIDC, *authorization code* + PKCE).
+Les comptes employé et service IT sont gérés par **Keycloak** (realm `assetpilot`, importé au démarrage depuis [`keycloak/assetpilot-realm.json`](keycloak/assetpilot-realm.json)). La sécurité est **activée par défaut**. Postman, Newman et les scripts de démonstration obtiennent eux-mêmes un jeton Keycloak (compte `mohamed.triki`, modifiable : variables `keycloakUser` / `keycloakPassword` de la collection, `AP_USER` / `AP_PASSWORD` des scripts, voir [`scripts/lib/auth.sh`](scripts/lib/auth.sh)). Pour la couper, mettre `SECURITY_ENABLED=false` dans `.env`, puis `docker compose up -d gateway`. Le front-end lit `GET /auth/config` sur la Gateway et affiche alors l'écran de connexion (OIDC, *authorization code* + PKCE).
 
 | Compte | Mot de passe | Rôle | Remarque |
 |---|---|---|---|

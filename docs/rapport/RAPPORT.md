@@ -93,7 +93,7 @@ Tous les services sont écrits en **Java 17 avec Spring Boot 3.3** (la Gateway u
 
 ### 3.1 API Gateway — REST, Spring Cloud Gateway (port 8083)
 
-- **Comment.** Spring Cloud Gateway (WebMVC) route `/api/v1/**` vers l'Asset Service, `/ws/**` (SOAP) vers le Warranty Service et `/graphql` vers le Reporting Service. Elle applique le CORS du front-end, expose le Swagger de l'Asset Service et vérifie le jeton JWT Keycloak quand `SECURITY_ENABLED=true`. Ses timeouts sont de 3 s pour la connexion et de 15 s pour la lecture. Un circuit breaker par route renvoie **503** au format Problem Details quand un service est tombé.
+- **Comment.** Spring Cloud Gateway (WebMVC) route `/api/v1/**` vers l'Asset Service, `/ws/**` (SOAP) vers le Warranty Service et `/graphql` vers le Reporting Service. Elle applique le CORS du front-end, expose le Swagger de l'Asset Service et vérifie le jeton JWT Keycloak de chaque requête (rôles `EMPLOYEE`, `IT_AGENT`, `ADMIN`) : sans jeton, 401 ; rôle insuffisant, 403. Ses timeouts sont de 3 s pour la connexion et de 15 s pour la lecture. Un circuit breaker par route renvoie **503** au format Problem Details quand un service est tombé.
 - **Pourquoi.** Le client ne connaît qu'une seule adresse. La sécurité, le CORS et les erreurs sont gérés au même endroit, et l'on peut déplacer ou redimensionner un service sans toucher au front-end. Le gRPC n'y passe pas : c'est un échange interne entre services.
 
 ### 3.2 Asset Service — REST + OpenAPI (port 8081)
@@ -203,7 +203,7 @@ Chaque membre présente et défend la partie qu'il a réalisée ; les questions 
 | 6. Cloud-native et résilience (3) | Config externalisée, sans état, Actuator, logs ; timeout, retry ou CB avec repli démontrés | `.env` / variables d'environnement, Actuator ; Resilience4j démontré par une panne réelle (cas réel tunisien, cas 4 et 5) |
 | 7. Code et tests (1,5) | Couches, tests unitaires et d'intégration, historique Git de chacun | Tests par protocole (WebMvc, Spring WS, gRPC in-process, GraphQL), Testcontainers, Newman en CI ; une branche et une PR par tâche |
 | 8. Documentation et soutenance (1,5) | README complet, rapport, démo fluide | [README](../../README.md) (lancement, ports, exemples), ce rapport, plan de soutenance ci-dessus |
-| Bonus (+2) | Démontrés, pas seulement mentionnés | RabbitMQ (cas 6), JWT Keycloak sur la Gateway, traçage Jaeger (cas 7), CI GitHub Actions, Testcontainers |
+| Bonus (+2) | Démontrés, pas seulement mentionnés | RabbitMQ (cas 6), JWT Keycloak sur la Gateway (activé par défaut : connexion du compte `demo` puis d'un administrateur), traçage Jaeger (cas 7), CI GitHub Actions, Testcontainers |
 
 **Données de démonstration.** Au premier `docker compose up` (ou après `docker compose down -v`), les bases sont vides et les services chargent le parc de la PME tunisienne. Il compte 25 équipements avec leurs contrats de garantie, dont trois qui expirent dans moins de 30 jours. S'y ajoutent 15 employés répartis entre le siège du Lac 2, Sfax, Sousse et Radès, et 13 affectations, dont une restituée. Quatre tickets de maintenance passent par le vrai parcours SOAP → gRPC → RabbitMQ. Les membres de l'équipe sont administrateurs ; le compte `demo` est un employé qui utilise le portail.
 
@@ -420,7 +420,7 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 ### Limites
 
 - Une seule instance par service : pas de répartition de charge ni de haute disponibilité.
-- Sécurité Keycloak désactivée par défaut pour simplifier la démonstration (`SECURITY_ENABLED=true` pour l'activer) ; la configuration des comptes sera finalisée après la soutenance.
+- Comptes Keycloak de développement (mot de passe = prénom), realm réimporté à chaque recréation du conteneur : en production, mots de passe forts et base Keycloak persistante.
 - Côté service IT, la liste de tous les tickets n'a pas d'écran dédié : on suit les interventions ouvertes depuis le navigateur, le portail employé (« mes tickets ») et les KPI du tableau de bord GraphQL.
 - Le tableau de bord ne compte que les équipements qui ont eu au moins un événement (affectation, panne, garantie) : la création d'un équipement ne publie pas encore d'événement `asset.equipment.created`.
 - La clé de signature du journal d'audit est une clé de démonstration embarquée ; en production, elle viendrait d'un coffre de secrets.

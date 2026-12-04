@@ -35,6 +35,9 @@ for c in "/c/Program Files/Google/Chrome/Application/chrome.exe" \
          "$(command -v google-chrome 2>/dev/null)" "$(command -v chromium 2>/dev/null)"; do
   [ -z "$CHROME" ] && [ -n "$c" ] && [ -x "$c" ] && CHROME="$c"
 done
+# Jeton Keycloak ajouté aux appels de la Gateway quand la sécurité est activée
+source scripts/lib/auth.sh
+
 winpath() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$PWD/$1"; }
 shot() { # <fichier.png> <url> [largeur] [hauteur] [attente ms] — via le protocole DevTools (screenshot.mjs)
   [ -n "$CHROME" ] || { warn "pas de navigateur : $1 ignorée"; return 0; }
