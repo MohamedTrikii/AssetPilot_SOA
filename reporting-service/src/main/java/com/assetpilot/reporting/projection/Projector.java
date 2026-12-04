@@ -50,6 +50,7 @@ public class Projector {
         }
         Instant at = event.occurredAt() != null ? event.occurredAt() : clock.instant();
         boolean projected = switch (event.type()) {
+            case "asset.equipment.created" -> created(event, at);
             case "asset.equipment.assigned" -> assigned(event, at);
             case "asset.equipment.returned" -> returned(event, at);
             case "asset.warranty.renewed", "asset.warranty.expiring" -> warranty(event, at);
@@ -69,6 +70,15 @@ public class Projector {
             log.debug("Événement sans projection : {}", event.type());
         }
         return projected;
+    }
+
+    /** Équipement ajouté au parc : il est compté même s'il n'a encore été ni affecté ni en panne. */
+    private boolean created(DomainEvent e, Instant at) {
+        EquipmentStats stats = equipment(e);
+        if (stats == null) return false;
+        stats.rename(e.text("equipmentName"));
+        stats.touch(at);
+        return true;
     }
 
     private boolean assigned(DomainEvent e, Instant at) {

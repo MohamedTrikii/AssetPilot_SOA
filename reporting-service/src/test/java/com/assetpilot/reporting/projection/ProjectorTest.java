@@ -77,6 +77,16 @@ class ProjectorTest {
     }
 
     @Test
+    void createdEquipmentIsCountedBeforeAnyAssignmentOrFailure() {
+        assertThat(projector.apply(TestEvents.event("asset.equipment.created", TestEvents.T0,
+                "assetId", "PC-NEW", "equipmentName", "Laptop HP ProBook 450 G10", "type", "LAPTOP"))).isTrue();
+        EquipmentStats stats = equipments.findById("PC-NEW").orElseThrow();
+        assertThat(stats.getName()).isEqualTo("Laptop HP ProBook 450 G10");
+        assertThat(stats.getAssignmentCount()).isZero();
+        assertThat(stats.getFailureCount()).isZero();
+    }
+
+    @Test
     void unknownTypeIsIgnoredWithoutError() {
         assertThat(projector.apply(TestEvents.event("audit.something", TestEvents.T0, "x", 1))).isFalse();
         assertThat(requests.count()).isZero();
