@@ -15,7 +15,7 @@
 #   Prometheus          http://localhost:9091
 #   Grafana             http://localhost:3001   (admin / admin par défaut, tableau « AssetPilot »)
 #
-# Authentification (activée par SECURITY_ENABLED=true dans .env) :
+# Authentification (activée par défaut ; SECURITY_ENABLED=false dans .env pour la couper) :
 #   Keycloak            http://localhost:8180   (console : admin / admin ; realm « assetpilot »)
 #
 # Bases de données : une instance PostgreSQL par service (database per service).
@@ -389,8 +389,8 @@ services:
       WARRANTY_SERVICE_URL: http://warranty-service:8082
       REPORTING_SERVICE_URL: http://reporting-service:8087
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:4200,http://localhost:5173
-      # Authentification Keycloak (US-065) : SECURITY_ENABLED=true dans .env pour l'activer
-      SECURITY_ENABLED: ${SECURITY_ENABLED:-false}
+      # Authentification Keycloak (US-065) : activée par défaut, SECURITY_ENABLED=false dans .env pour la couper
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
       KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/assetpilot
       KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/assetpilot/protocol/openid-connect/certs
     ports:
@@ -400,6 +400,9 @@ services:
       asset-service:
         condition: service_healthy
       warranty-service:
+        condition: service_healthy
+      # Clés de signature des jetons lues sur Keycloak dès la première requête
+      keycloak:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
