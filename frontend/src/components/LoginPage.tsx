@@ -12,14 +12,15 @@ import { useState } from 'react'
 import { login } from '../lib/auth'
 
 /**
- * Comptes de démonstration par rôle du realm (keycloak/assetpilot-realm.json). Les comptes de
- * l'équipe (prenom.nom, administrateurs) n'y figurent pas : voir le README.
+ * Comptes du realm (keycloak/assetpilot-realm.json) : un compte de démonstration (portail employé) et les
+ * membres de l'équipe, administrateurs du parc (mot de passe = prénom).
  */
 const DEMO_ACCOUNTS = [
-  { username: 'amine.gharbi', password: 'amine', role: 'Employé (employé n° 1)' },
-  { username: 'sarra.bensalah', password: 'sarra', role: 'Employée (employée n° 2)' },
-  { username: 'it.agent', password: 'it', role: 'Service IT' },
-  { username: 'admin', password: 'admin', role: 'Administrateur' },
+  { username: 'demo', password: 'demo', role: 'Employée (portail, employée n° 1)' },
+  { username: 'mohamed.triki', password: 'mohamed', role: 'Administrateur' },
+  { username: 'omar.ezzeddine', password: 'omar', role: 'Administrateur' },
+  { username: 'ibrahim.benabdallah', password: 'ibrahim', role: 'Administrateur' },
+  { username: 'yessine.koubaa', password: 'yessine', role: 'Administrateur' },
 ]
 
 /** Écran affiché quand la sécurité est activée et que personne n'est connecté. */
