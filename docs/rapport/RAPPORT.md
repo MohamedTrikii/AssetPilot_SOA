@@ -392,7 +392,7 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 
 1. `grpcurl -plaintext -d '{"subject":"AST-009"}' localhost:9093 assetpilot.audit.v1.AuditService/QueryAuditTrail` : l'historique complet d'un portable (affectation, panne, intervention terminée), dans l'ordre et avec l'acteur.
 2. `grpcurl -plaintext localhost:9093 assetpilot.audit.v1.AuditService/VerifyChain` : la chaîne est valide.
-3. `POST /api/v1/equipments/warranty-expiring/alerts` (sinon, la tâche planifiée US-072 s'en charge), puis la requête GraphQL `dashboard` via la Gateway (`POST /graphql`) : équipements suivis, KPI des interventions (4 demandes, dont 1 terminée), garanties qui expirent sous 30 jours (AST-008 dans 12 jours, AST-019 dans 18, AST-012 dans 25).
+3. `POST /api/v1/equipments/warranty-expiring/alerts` (sinon, la tâche planifiée US-072 s'en charge), puis la requête GraphQL `dashboard` via la Gateway (`POST /graphql`) : les 25 équipements du parc, KPI des interventions (4 demandes, dont 1 terminée), garanties qui expirent sous 30 jours (AST-008 dans 12 jours, AST-019 dans 18, AST-012 dans 25).
 4. Mutation `rebuildProjections` : les read models sont vidés puis reconstruits par replay gRPC du journal. La requête `dashboard` relancée donne le même résultat.
 
 **Ce que ça prouve.** Le journal est la source de vérité, et le tableau de bord n'est qu'une vue reconstructible (CQRS). Le même événement sert à trois consommateurs indépendants (notification, audit, reporting) sans que le producteur les connaisse. Les tests automatiques couvrent les mêmes propriétés : falsification détectée (`AuditLedgerTest`), reconstruction identique sur PostgreSQL réel (`RebuildIntegrationTest`).
@@ -422,7 +422,6 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 - Une seule instance par service : pas de répartition de charge ni de haute disponibilité.
 - Comptes Keycloak de développement (mot de passe = prénom), realm réimporté à chaque recréation du conteneur : en production, mots de passe forts et base Keycloak persistante.
 - Côté service IT, la liste de tous les tickets n'a pas d'écran dédié : on suit les interventions ouvertes depuis le navigateur, le portail employé (« mes tickets ») et les KPI du tableau de bord GraphQL.
-- Le tableau de bord ne compte que les équipements qui ont eu au moins un événement (affectation, panne, garantie) : la création d'un équipement ne publie pas encore d'événement `asset.equipment.created`.
 - La clé de signature du journal d'audit est une clé de démonstration embarquée ; en production, elle viendrait d'un coffre de secrets.
 - Pas de déploiement Kubernetes ni d'alerting automatique.
 
