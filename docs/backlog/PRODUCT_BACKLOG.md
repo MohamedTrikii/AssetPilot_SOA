@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **80** éléments, **323** points — **72** terminés (291 pts, 90 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (4) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (72)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (2) · 🟡 En cours (6) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (72)
 
 ## Équipe et charge
 
@@ -172,9 +172,9 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🟢 Terminée | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🟡 En cours |  |
 | US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🟡 En cours |  |
 | US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟢 Terminée |  |
 
 ### EP-10 — Documentation et livraison
@@ -293,9 +293,9 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Qualité et tests | S3 | 2 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Mohamed Triki | 🟢 Terminée |
-| US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🟡 En cours |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | API Gateway | S4 | 5 | — | 🟢 Terminée |
-| US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🟡 En cours |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
@@ -1133,6 +1133,8 @@ _En tant qu'équipe, je veux des images Docker légères afin d'accélérer le d
 - [ ] Taille des images mesurée avant/après et reportée dans le rapport
 - [ ] docker compose up --build fonctionne toujours, healthchecks UP
 
+**Réalisation :** branche `feature/US-044-049-docker-hardening`
+
 </details>
 
 <details><summary><b>US-045</b> — Script de démonstration de la panne du Warranty Service</summary>
@@ -1212,6 +1214,8 @@ _En tant qu'équipe, je veux un Compose proche de la production afin de montrer 
 - [ ] Limites de mémoire et de CPU pour chaque conteneur
 - [ ] Ports des bases de données publiés seulement dans un profil ou un fichier dev
 - [ ] Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement
+
+**Réalisation :** branche `feature/US-044-049-docker-hardening`
 
 </details>
 

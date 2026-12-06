@@ -18,8 +18,10 @@
 # Authentification (activée par défaut ; SECURITY_ENABLED=false dans .env pour la couper) :
 #   Keycloak            http://localhost:8180   (console : admin / admin ; realm « assetpilot »)
 #
-# Bases de données : une instance PostgreSQL par service (database per service).
-#   asset-db        localhost:5433  (assetdb)
+# Bases de données : une instance PostgreSQL par service (database per service), joignables
+# seulement sur le réseau Docker. Ports sur l'hôte (psql, DBeaver) avec le fichier de développement :
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#   asset-db        localhost:5433  (assetdb)       -- ports publiés par docker-compose.dev.yml
 #   warranty-db     localhost:5434  (warrantydb)
 #   maintenance-db  localhost:5435  (maintenancedb)
 #   notification-db localhost:5436  (notificationdb)
@@ -30,7 +32,7 @@
 
 name: assetpilot
 
-# Healthcheck sans dépendance (curl/wget absents de l'image JRE) : requête HTTP via bash /dev/tcp
+# Healthcheck des services Java : wget de BusyBox, présent dans l'image eclipse-temurin:17-jre-alpine (US-044)
 x-healthcheck: &healthcheck
   interval: 10s
   timeout: 5s
@@ -44,6 +46,20 @@ x-db-healthcheck: &db-healthcheck
   retries: 10
   start_period: 10s
 
+# Limites de ressources (US-049) : plafonds par conteneur, sans réservation ; la JVM dimensionne
+# son tas sur la limite mémoire (-XX:MaxRAMPercentage=75 dans les Dockerfiles, soit 576 Mo de tas au plus)
+x-limits-java: &limits-java
+  resources:
+    limits:
+      cpus: "1.0"
+      memory: 768M
+
+x-limits-db: &limits-db
+  resources:
+    limits:
+      cpus: "0.5"
+      memory: 256M
+
 services:
 
   # ------------------------------------------------------------ bases de données
@@ -55,8 +71,6 @@ services:
       POSTGRES_DB: assetdb
       POSTGRES_USER: ${ASSET_DB_USERNAME:-asset}
       POSTGRES_PASSWORD: ${ASSET_DB_PASSWORD:-asset_pwd}
-    ports:
-      - "5433:5432"
     volumes:
       - asset-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -64,6 +78,7 @@ services:
       <<: *db-healthcheck
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
+    deploy: *limits-db
 
   warranty-db:
     image: postgres:16-alpine
@@ -72,8 +87,6 @@ services:
       POSTGRES_DB: warrantydb
       POSTGRES_USER: ${WARRANTY_DB_USERNAME:-warranty}
       POSTGRES_PASSWORD: ${WARRANTY_DB_PASSWORD:-warranty_pwd}
-    ports:
-      - "5434:5432"
     volumes:
       - warranty-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -81,6 +94,7 @@ services:
       <<: *db-healthcheck
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
+    deploy: *limits-db
 
   maintenance-db:
     image: postgres:16-alpine
@@ -89,8 +103,6 @@ services:
       POSTGRES_DB: maintenancedb
       POSTGRES_USER: ${MAINTENANCE_DB_USERNAME:-maintenance}
       POSTGRES_PASSWORD: ${MAINTENANCE_DB_PASSWORD:-maintenance_pwd}
-    ports:
-      - "5435:5432"
     volumes:
       - maintenance-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -98,6 +110,7 @@ services:
       <<: *db-healthcheck
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
+    deploy: *limits-db
 
   notification-db:
     image: postgres:16-alpine
@@ -106,8 +119,6 @@ services:
       POSTGRES_DB: notificationdb
       POSTGRES_USER: ${NOTIFICATION_DB_USERNAME:-notification}
       POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification_pwd}
-    ports:
-      - "5436:5432"
     volumes:
       - notification-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -115,6 +126,7 @@ services:
       <<: *db-healthcheck
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
+    deploy: *limits-db
 
   # Event Store du journal d'audit (US-076) : table en ajout seul protégée par un trigger
   audit-db:
@@ -124,8 +136,6 @@ services:
       POSTGRES_DB: auditdb
       POSTGRES_USER: ${AUDIT_DB_USERNAME:-audit}
       POSTGRES_PASSWORD: ${AUDIT_DB_PASSWORD:-audit_pwd}
-    ports:
-      - "5437:5432"
     volumes:
       - audit-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -133,6 +143,7 @@ services:
       <<: *db-healthcheck
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
+    deploy: *limits-db
 
   # Read models du tableau de bord (US-077) : projections CQRS reconstructibles depuis le journal d'audit
   reporting-db:
@@ -142,8 +153,6 @@ services:
       POSTGRES_DB: reportingdb
       POSTGRES_USER: ${REPORTING_DB_USERNAME:-reporting}
       POSTGRES_PASSWORD: ${REPORTING_DB_PASSWORD:-reporting_pwd}
-    ports:
-      - "5438:5432"
     volumes:
       - reporting-db-data:/var/lib/postgresql/data
     networks: [assetpilot-net]
@@ -151,6 +160,7 @@ services:
       <<: *db-healthcheck
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
     restart: unless-stopped
+    deploy: *limits-db
 
   # ------------------------------------------------------------ messagerie
 
@@ -173,6 +183,11 @@ services:
       # check_port_connectivity : prêt seulement quand le port AMQP accepte les connexions (ping répond plus tôt)
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
 
   # ------------------------------------------------------------ services
 
@@ -195,8 +210,9 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8082 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   maintenance-service:
     build: ./maintenance-service
@@ -227,8 +243,9 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8084 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   # Consomme les événements (maintenance.#, asset.#) et expose les notifications en gRPC
   notification-service:
@@ -263,8 +280,9 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8085 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   # Journal d'audit infalsifiable (US-076) : consomme tous les événements (clé #),
   # gRPC (QueryAuditTrail, ReplayEvents, VerifyChain) et SOAP signé (ExportAuditTrail, /ws/audit.wsdl)
@@ -295,8 +313,9 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8086 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8086/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   # Tableau de bord GraphQL (US-077) : côté lecture CQRS, projections mises à jour par les événements
   # (file reporting-service.events) et reconstruites par replay gRPC du journal d'audit
@@ -329,8 +348,9 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8087 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8087/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   asset-service:
     build: ./asset-service
@@ -374,8 +394,9 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   gateway:
     build: ./gateway
@@ -401,13 +422,17 @@ services:
         condition: service_healthy
       warranty-service:
         condition: service_healthy
+      # Route /graphql vers le tableau de bord (US-077)
+      reporting-service:
+        condition: service_healthy
       # Clés de signature des jetons lues sur Keycloak dès la première requête
       keycloak:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8083 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8083/actuator/health | grep -q UP"]
     restart: unless-stopped
+    deploy: *limits-java
 
   # ------------------------------------------------------------ authentification (US-065)
 
@@ -433,6 +458,11 @@ services:
       <<: *healthcheck
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1280M
 
   # ------------------------------------------------------------ supervision (US-062)
 
@@ -455,6 +485,11 @@ services:
       start_period: 10s
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
 
   # Traçage distribué (US-043) : réception OTLP et interface de recherche des traces
   # Serveur SMTP de démonstration (US-072) : garde les emails envoyés, sans rien envoyer vraiment
@@ -465,6 +500,11 @@ services:
       - "8025:8025"   # interface web des emails reçus
     networks: [assetpilot-net]
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
 
   jaeger:
     image: jaegertracing/all-in-one:1.62.0
@@ -476,6 +516,11 @@ services:
       - "4318:4318"     # OTLP HTTP (services lancés hors Docker)
     networks: [assetpilot-net, monitoring-net]
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
 
   grafana:
     image: grafana/grafana:11.4.0
@@ -500,6 +545,11 @@ services:
       start_period: 20s
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
 
 networks:
   assetpilot-net:

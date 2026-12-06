@@ -1798,7 +1798,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1811,7 +1811,8 @@
         "Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code",
         "Taille des images mesurée avant/après et reportée dans le rapport",
         "docker compose up --build fonctionne toujours, healthchecks UP"
-      ]
+      ],
+      "branch": "feature/US-044-049-docker-hardening"
     },
     {
       "id": "US-045",
@@ -1957,7 +1958,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1969,7 +1970,8 @@
         "Limites de mémoire et de CPU pour chaque conteneur",
         "Ports des bases de données publiés seulement dans un profil ou un fichier dev",
         "Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement"
-      ]
+      ],
+      "branch": "feature/US-044-049-docker-hardening"
     },
     {
       "id": "US-050",

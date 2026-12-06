@@ -119,8 +119,8 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-044 | Alléger les images Docker des services | Should have | 🔵 À faire | — |
-| US-049 | Durcir le docker-compose.yml | Should have | 🔵 À faire | — |
+| US-044 | Alléger les images Docker des services | Should have | 🟡 En cours | — |
+| US-049 | Durcir le docker-compose.yml | Should have | 🟡 En cours | — |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
 
 <a id="ibrahim"></a>

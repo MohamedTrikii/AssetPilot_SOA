@@ -96,7 +96,7 @@ Dans le réseau Compose, les conteneurs utilisent les noms DNS internes :
 `maintenance-service:9090` et `notification-service:9092` pour gRPC, et
 `rabbitmq:5672` pour AMQP. Ils ne doivent pas être remplacés par `localhost`
 depuis un conteneur. Depuis la machine hôte, les ports publiés sont notamment
-PostgreSQL `localhost:5433`, Warranty `localhost:8082`, Maintenance gRPC
+PostgreSQL `localhost:5433` (avec `docker-compose.dev.yml`), Warranty `localhost:8082`, Maintenance gRPC
 `localhost:9090`, Notification gRPC `localhost:9092` et RabbitMQ
 `localhost:5672`. L'URL JDBC PostgreSQL utilisée en Compose est
 `jdbc:postgresql://asset-db:5432/assetdb`.
