@@ -130,7 +130,7 @@ Les erreurs REST sont renvoyées au format **Problem Details (RFC 7807)**, avec 
 | API Gateway | 8083 | Point d'entrée HTTP |
 | Asset Service | 8081 | REST, Swagger UI, console H2 (mode local) |
 | Warranty Service | 8082 | SOAP (`/ws`), WSDL, console H2 (mode local) |
-| PostgreSQL assetdb · warrantydb · maintenancedb | 5433 · 5434 · 5435 | Accès direct aux bases Docker (psql, DBeaver) |
+| PostgreSQL assetdb · warrantydb · maintenancedb · notificationdb · auditdb · reportingdb | 5433 à 5438 | Accès direct aux bases Docker (psql, DBeaver), seulement avec `docker-compose.dev.yml` |
 | Maintenance Service | 9090 | gRPC |
 | Maintenance Service | 8084 | HTTP d'administration (Actuator) |
 
@@ -250,7 +250,7 @@ Chaque service possède sa propre base (*database per service*). Aucun service n
 
 **Persistance et remise à zéro.** En Docker, les données des trois bases survivent aux redémarrages (`docker compose restart`, `down` puis `up`). `docker compose down -v` (ou `stop.bat reset`) supprime les volumes et repart d'une base vide, recréée par Flyway et remplie par les jeux de démonstration. Les identifiants PostgreSQL se définissent dans `.env` (modèle `.env.example`, fichier non versionné).
 
-**Accès direct aux bases Docker** : `docker exec -it assetpilot-asset-db psql -U asset -d assetdb` (idem `assetpilot-warranty-db` / `warranty` / `warrantydb` et `assetpilot-maintenance-db` / `maintenance` / `maintenancedb`), ou un client SQL sur `localhost:5433`, `5434`, `5435`.
+**Accès direct aux bases Docker** : `docker exec -it assetpilot-asset-db psql -U asset -d assetdb` (idem `assetpilot-warranty-db` / `warranty` / `warrantydb` et `assetpilot-maintenance-db` / `maintenance` / `maintenancedb`), ou un client SQL sur `localhost:5433` à `5438` après un lancement avec le fichier de développement : `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` (ports liés à 127.0.0.1). Sans ce fichier, les bases ne sont joignables que depuis le réseau Docker.
 
 ### 2.10 Supervision
 

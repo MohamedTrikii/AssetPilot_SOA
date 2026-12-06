@@ -9,8 +9,8 @@
 |---|---:|
 | Tâches terminées | 72 / 80 (90 %) |
 | Points terminés | 291 / 323 (90 %) |
-| 🔵 À faire | 4 |
-| 🟡 En cours | 4 |
+| 🔵 À faire | 2 |
+| 🟡 En cours | 6 |
 | 🟢 Terminée | 72 |
 
 ## Ce que chacun a fait

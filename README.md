@@ -100,7 +100,7 @@ L'Asset Service embarque une copie de `warranty.xsd`, `maintenance.proto` et `no
 | Node.js et npm | 20+ | front-end, Newman |
 | grpcurl | facultatif | appels gRPC en ligne de commande |
 
-Ports utilisés : 3001, 4318, 5173, 5433-5436, 5672, 8025, 8081-8085, 8180, 9090-9092, 15672, 16686. Le script de lancement vérifie qu'ils sont libres.
+Ports utilisés : 3001, 4318, 5173, 5672, 8025, 8081-8085, 8180, 9090-9092, 15672, 16686. Le script de lancement vérifie qu'ils sont libres. Les bases PostgreSQL ne sont pas publiées sur l'hôte ; pour y accéder (ports 5433-5438) : `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`.
 
 ## Lancement
 
