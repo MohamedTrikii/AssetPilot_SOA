@@ -15,12 +15,28 @@
 param(
     [string]$AssetUrl          = "http://localhost:8083",
     [string]$WarrantyUrl       = "http://localhost:8082",
-    [string]$WarrantyContainer = "warranty-service"
+    [string]$WarrantyContainer = "warranty-service",
+    # Compte Keycloak utilisé si la Gateway exige une connexion (SECURITY_ENABLED=true)
+    [string]$User              = "mohamed.triki",
+    [string]$Password          = "mohamed"
 )
 
 $ErrorActionPreference = "Continue"
 
-function Write-Step { param($num, $msg) Write-Host "`n━━━ Step $num: $msg ━━━" -ForegroundColor Cyan }
+# Jeton Keycloak si la sécurité est activée sur la Gateway ; sinon aucun en-tête
+$AuthHeaders = @{}
+try {
+    $cfg = Invoke-RestMethod -Uri "$AssetUrl/auth/config" -TimeoutSec 5
+    if ($cfg.enabled) {
+        $tok = Invoke-RestMethod -Method Post -Uri "$($cfg.issuer)/protocol/openid-connect/token" -TimeoutSec 10 `
+            -Body @{ grant_type = "password"; client_id = $cfg.clientId; username = $User; password = $Password }
+        $AuthHeaders = @{ Authorization = "Bearer $($tok.access_token)" }
+    }
+} catch {
+    Write-Host "Configuration d'authentification illisible : appels sans jeton" -ForegroundColor Yellow
+}
+
+function Write-Step { param($num, $msg) Write-Host "`n━━━ Step ${num}: $msg ━━━" -ForegroundColor Cyan }
 function Write-Ok   { param($msg) Write-Host "✔ $msg" -ForegroundColor Green }
 function Write-Warn { param($msg) Write-Host "⚠ $msg" -ForegroundColor Yellow }
 function Write-Fail { param($msg) Write-Host "✘ $msg" -ForegroundColor Red }
@@ -45,7 +61,7 @@ Write-Host "Envoi d'une demande de maintenance pour l'équipement 1..."
 try {
     $body = @{ description = "Clavier défaillant (test nominal)" } | ConvertTo-Json
     $response = Invoke-RestMethod -Uri "$AssetUrl/api/v1/equipments/1/maintenance-requests" `
-        -Method Post -Body $body -ContentType "application/json" -TimeoutSec 10
+        -Method Post -Body $body -ContentType "application/json" -TimeoutSec 10 -Headers $AuthHeaders
     Write-Ok "Demande nominale créée avec succès (id=$($response.id))."
 } catch {
     Write-Warn "Erreur lors de la requête nominale : $_"
@@ -66,7 +82,7 @@ foreach ($eqId in @(2, 3)) {
     try {
         $body = @{ description = "Panne équipement $eqId pendant panne garantie" } | ConvertTo-Json
         $resp = Invoke-RestMethod -Uri "$AssetUrl/api/v1/equipments/$eqId/maintenance-requests" `
-            -Method Post -Body $body -ContentType "application/json" -TimeoutSec 10
+            -Method Post -Body $body -ContentType "application/json" -TimeoutSec 10 -Headers $AuthHeaders
         Write-Ok "Demande créée en mode dégradé pour équipement $eqId (statut garantie repli)."
     } catch {
         Write-Warn "Requête équipement $eqId : $_"
@@ -77,7 +93,7 @@ foreach ($eqId in @(2, 3)) {
 Write-Step 5 "Inspection du Circuit Breaker dans Actuator"
 # -----------------------------------------------------------------------------
 try {
-    $cb = Invoke-RestMethod -Uri "$AssetUrl/actuator/circuitbreakers" -TimeoutSec 5
+    $cb = Invoke-RestMethod -Uri "$AssetUrl/actuator/circuitbreakers" -TimeoutSec 5 -Headers $AuthHeaders
     Write-Host ($cb | ConvertTo-Json -Depth 5)
 } catch {
     Write-Warn "Actuator circuitbreakers non disponible : $_"

@@ -1,0 +1,89 @@
+spring:
+  application:
+    name: reporting-service
+
+  # Read models : H2 en mémoire en local et en test, PostgreSQL (reportingdb) en Docker
+  datasource:
+    url: ${REPORTING_DB_URL:jdbc:h2:mem:reportingdb;DB_CLOSE_DELAY=-1}
+    username: ${REPORTING_DB_USERNAME:sa}
+    password: ${REPORTING_DB_PASSWORD:}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  graphql:
+    path: /graphql
+    schema:
+      locations: classpath:graphql/
+    # Éditeur de requêtes sur http://localhost:8087/graphiql (désactivé en Docker par défaut)
+    graphiql:
+      enabled: ${GRAPHIQL_ENABLED:true}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        observation-enabled: true
+        concurrency: 1
+        max-concurrency: 1
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+        default-requeue-rejected: false
+
+assetpilot:
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    exchange: assetpilot.events
+    queue: reporting-service.events
+    dead-letter-exchange: assetpilot.events.dlx
+    dead-letter-queue: reporting-service.events.dlq
+  reporting:
+    # Fenêtre par défaut des garanties « qui expirent bientôt »
+    expiring-within-days: 30
+    # Reconstruction automatique au démarrage si les read models sont vides (base neuve)
+    rebuild-on-startup: ${REBUILD_ON_STARTUP:false}
+
+grpc:
+  client:
+    audit:
+      address: ${AUDIT_GRPC_ADDRESS:static://localhost:9093}
+      negotiation-type: plaintext
+
+server:
+  port: ${SERVER_PORT:8087}
+
+management:
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    rabbit:
+      enabled: false
+
+logging:
+  level:
+    com.assetpilot.reporting: INFO

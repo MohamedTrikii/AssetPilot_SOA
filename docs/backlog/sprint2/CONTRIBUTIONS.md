@@ -17,7 +17,7 @@
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
 **Travail minimum :** 27 / 30 tâches terminées · 66,3 / 69,8 points (part réelle, tâches partagées divisées)  
-**Innovation :** 15 tâche(s) terminée(s) · 79,5 points, en plus du travail minimum
+**Innovation :** 17 tâche(s) terminée(s) · 95,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -70,6 +70,8 @@
 | US-072 | Alerte d’expiration de garantie et notifications par email | 3 | seul | feature/warranty-expiry-alerts |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | 3 | seul | feature/rabbitmq-monitoring |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | 5 | seul | feature/transactional-outbox |
+| US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | 8 | seul | feature/US-076-audit-service |
+| US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | 8 | seul | feature/US-077-reporting-service |
 
 ### Reste à faire
 
@@ -78,8 +80,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
-| US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | Could have | 🔵 À faire | — |
-| US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | Could have | 🔵 À faire | — |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Could have | 🔵 À faire | — |
 
 <a id="omar"></a>

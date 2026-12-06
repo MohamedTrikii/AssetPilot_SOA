@@ -54,6 +54,20 @@ spring:
                       - 502
                       - 504
 
+            # Reporting Service — tableau de bord GraphQL, côté lecture CQRS (US-077)
+            - id: reporting-graphql
+              uri: ${REPORTING_SERVICE_URL:http://localhost:8087}
+              predicates:
+                - Path=/graphql,/graphql/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: reportingService
+                    fallbackUri: forward:/fallback
+                    statusCodes:
+                      - 502
+                      - 504
+
 resilience4j:
   # Sans cette section, Resilience4j coupe chaque appel au bout de 1 s (valeur par défaut) :
   # pendant une panne du Warranty Service, le repli de l'Asset Service (garantie UNKNOWN) arrivait
@@ -64,6 +78,8 @@ resilience4j:
         timeoutDuration: 15s
       warrantyService:
         timeoutDuration: 10s
+      reportingService:
+        timeoutDuration: 5s
 
   circuitbreaker:
     instances:
@@ -76,6 +92,14 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 3
 
       warrantyService:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+      reportingService:
         slidingWindowType: COUNT_BASED
         slidingWindowSize: 10
         minimumNumberOfCalls: 5

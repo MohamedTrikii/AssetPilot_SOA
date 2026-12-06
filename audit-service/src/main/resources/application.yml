@@ -1,0 +1,99 @@
+spring:
+  application:
+    name: audit-service
+
+  # Event Store propre au service : H2 en mémoire en local et en test, PostgreSQL (auditdb) en Docker.
+  datasource:
+    url: ${AUDIT_DB_URL:jdbc:h2:mem:auditdb;DB_CLOSE_DELAY=-1}
+    username: ${AUDIT_DB_USERNAME:sa}
+    password: ${AUDIT_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${AUDIT_DB_POOL_SIZE:10}
+
+  # Migrations communes + trigger « ajout seul » propre à chaque base (postgresql ou h2)
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/common,classpath:db/migration/{vendor}
+
+  jpa:
+    # Le schéma appartient à Flyway (payload en TEXT)
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    template:
+      observation-enabled: true
+    listener:
+      simple:
+        observation-enabled: true
+        # Un seul consommateur : les entrées sont chaînées dans l'ordre de réception
+        concurrency: 1
+        max-concurrency: 1
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+        default-requeue-rejected: false
+        prefetch: 20
+
+assetpilot:
+  events:
+    # Désactivés par défaut (mode local et tests) ; activés dans Docker Compose
+    enabled: ${EVENTS_ENABLED:false}
+    exchange: assetpilot.events
+    queue: audit-service.events
+    dead-letter-exchange: assetpilot.events.dlx
+    dead-letter-queue: audit-service.events.dlq
+  audit:
+    # Taille maximale d'un export SOAP (au-delà : SOAP Fault, réduire la période)
+    export-max-entries: ${AUDIT_EXPORT_MAX_ENTRIES:5000}
+    # Signature WS-Security des réponses SOAP. Clé de démonstration fournie ; en production, monter
+    # un autre keystore (AUDIT_KEYSTORE=file:/run/secrets/audit-signing.p12) et changer le mot de passe.
+    signing:
+      keystore: ${AUDIT_KEYSTORE:classpath:security/audit-signing.p12}
+      keystore-password: ${AUDIT_KEYSTORE_PASSWORD:audit-demo}
+      key-alias: ${AUDIT_KEY_ALIAS:audit-signing}
+
+# Port HTTP : SOAP (/ws, WSDL /ws/audit.wsdl) et Actuator
+server:
+  port: ${SERVER_PORT:8086}
+
+grpc:
+  server:
+    port: ${GRPC_PORT:9093}
+    reflection-service-enabled: true
+
+management:
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  # Une panne de RabbitMQ ne rend pas le service DOWN : le journal reste consultable
+  health:
+    rabbit:
+      enabled: false
+  metrics:
+    distribution:
+      percentiles-histogram:
+        grpc.server.processing.duration: true
+
+logging:
+  level:
+    com.assetpilot.audit: INFO
