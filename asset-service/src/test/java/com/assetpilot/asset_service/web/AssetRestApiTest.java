@@ -42,6 +42,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest(properties = {
         "assetpilot.seed-data=false",
+        // Base H2 dédiée : le jeu de démo chargé par les autres contextes de test ne doit pas fausser les classements
+        "spring.datasource.url=jdbc:h2:mem:asset-rest-api-test;DB_CLOSE_DELAY=-1",
         "spring.jpa.properties.hibernate.generate_statistics=true"
 })
 @AutoConfigureMockMvc
