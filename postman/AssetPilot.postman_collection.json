@@ -13,7 +13,12 @@
     { "key": "assignmentId", "value": "" },
     { "key": "maintenanceRequestId", "value": "" },
     { "key": "interventionId", "value": "" },
-    { "key": "scheduledAt", "value": "" }
+    { "key": "scheduledAt", "value": "" },
+    { "key": "keycloakUser", "value": "mohamed.triki" },
+    { "key": "keycloakPassword", "value": "mohamed" },
+    { "key": "securityEnabled", "value": "" },
+    { "key": "accessToken", "value": "" },
+    { "key": "accessTokenExpiresAt", "value": "" }
   ],
   "event": [
     {
@@ -22,7 +27,40 @@
         "type": "text/javascript",
         "exec": [
           "// Date de planification toujours dans le futur (J+1)",
-          "pm.collectionVariables.set('scheduledAt', new Date(Date.now() + 86400000).toISOString());"
+          "pm.collectionVariables.set('scheduledAt', new Date(Date.now() + 86400000).toISOString());",
+          "// Jeton Keycloak si la Gateway exige une connexion (SECURITY_ENABLED=true) : lu une fois, renouvelé avant expiration.",
+          "// Sécurité désactivée : aucun en-tête. Seuls les appels à {{baseUrl}} (la Gateway) reçoivent le jeton.",
+          "(function () {",
+          "  const base = pm.collectionVariables.get('baseUrl');",
+          "  const raw = pm.request.url.toString();",
+          "  if (!(raw.includes('{{baseUrl}}') || raw.startsWith(base))) return;",
+          "  if (pm.collectionVariables.get('securityEnabled') === 'false') return;",
+          "  const bearer = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+          "  const token = pm.collectionVariables.get('accessToken');",
+          "  if (token && Date.now() < Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0)) { bearer(token); return; }",
+          "  pm.sendRequest(base + '/auth/config', (err, res) => {",
+          "    if (err || res.code !== 200) return;",
+          "    const cfg = res.json();",
+          "    if (!cfg.enabled) { pm.collectionVariables.set('securityEnabled', 'false'); return; }",
+          "    pm.sendRequest({",
+          "      url: cfg.issuer + '/protocol/openid-connect/token',",
+          "      method: 'POST',",
+          "      header: { 'Content-Type': 'application/x-www-form-urlencoded' },",
+          "      body: { mode: 'urlencoded', urlencoded: [",
+          "        { key: 'grant_type', value: 'password' },",
+          "        { key: 'client_id', value: cfg.clientId },",
+          "        { key: 'username', value: pm.collectionVariables.get('keycloakUser') },",
+          "        { key: 'password', value: pm.collectionVariables.get('keycloakPassword') }",
+          "      ] }",
+          "    }, (e, r) => {",
+          "      if (e || r.code !== 200) { console.warn('Jeton Keycloak non obtenu : les appels recevront 401'); return; }",
+          "      const j = r.json();",
+          "      pm.collectionVariables.set('accessToken', j.access_token);",
+          "      pm.collectionVariables.set('accessTokenExpiresAt', String(Date.now() + (j.expires_in - 60) * 1000));",
+          "      bearer(j.access_token);",
+          "    });",
+          "  });",
+          "})();"
         ]
       }
     }

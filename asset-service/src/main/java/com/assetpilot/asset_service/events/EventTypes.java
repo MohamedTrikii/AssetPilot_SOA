@@ -4,6 +4,7 @@ package com.assetpilot.asset_service.events;
 public final class EventTypes {
 
     /** Publiés par l'Asset Service. */
+    public static final String EQUIPMENT_CREATED = "asset.equipment.created";
     public static final String EQUIPMENT_ASSIGNED = "asset.equipment.assigned";
     public static final String EQUIPMENT_RETURNED = "asset.equipment.returned";
     public static final String WARRANTY_RENEWED = "asset.warranty.renewed";

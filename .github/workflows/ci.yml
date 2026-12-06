@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [asset-service, maintenance-service, warranty-service, notification-service, gateway]
+        service: [asset-service, maintenance-service, warranty-service, notification-service, audit-service, reporting-service, gateway]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [asset-service, maintenance-service, warranty-service, notification-service, gateway]
+        service: [asset-service, maintenance-service, warranty-service, notification-service, audit-service, reporting-service, gateway]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

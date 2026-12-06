@@ -25,6 +25,10 @@ YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
+# Jeton Keycloak ajouté aux appels de la Gateway quand la sécurité est activée
+AP_GATEWAY="${AP_GATEWAY:-$ASSET_URL}"
+source "$(dirname "$0")/lib/auth.sh"
+
 step() { echo -e "\n${CYAN}━━━ Step $1: $2 ━━━${NC}"; }
 ok()   { echo -e "${GREEN}✔ $*${NC}"; }
 warn() { echo -e "${YELLOW}⚠ $*${NC}"; }
