@@ -71,6 +71,12 @@ jobs:
         with:
           context: ${{ matrix.service }}
           push: false
+          load: true
           tags: assetpilot/${{ matrix.service }}:ci
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      # Taille de l'image (US-044), visible dans le résumé du job
+      - name: Taille de l'image
+        run: |
+          size=$(docker image inspect assetpilot/${{ matrix.service }}:ci --format '{{.Size}}')
+          echo "| ${{ matrix.service }} | $((size / 1024 / 1024)) Mo |" >> "$GITHUB_STEP_SUMMARY"
