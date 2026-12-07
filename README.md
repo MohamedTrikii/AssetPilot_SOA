@@ -372,6 +372,7 @@ curl -s -d grant_type=password -d client_id=assetpilot-frontend \
 - **Swagger UI** : http://localhost:8083/swagger-ui.html (choisir le serveur « Via l'API Gateway »).
 - **Postman** : importer [`postman/AssetPilot.postman_collection.json`](postman/AssetPilot.postman_collection.json). Les dossiers s'exécutent dans l'ordre avec le Runner ; les IDs créés sont chaînés automatiquement.
 - **Newman** (la même collection, en ligne de commande) : `./scripts/run-api-tests.sh` ou `.\scripts\run-api-tests.ps1`. L'option `--export` / `-Export` produit un rapport JUnit XML dans `target/newman/results.xml`.
+- **Jeton Keycloak** : l'authentification est activée par défaut, la Gateway répond `401` sans jeton. Dans Git Bash, `source scripts/lib/auth.sh` ajoute automatiquement le jeton à chaque `curl` vers la Gateway (ou `SECURITY_ENABLED=false` dans `.env`).
 - **REST** avec curl :
 
 ```bash
