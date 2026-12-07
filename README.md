@@ -29,39 +29,84 @@ Un employé déclare une panne sur son équipement. Le service IT la voit arrive
 
 ## Architecture
 
-```
-          Front-end React :5173  /  Postman  /  Swagger UI            Keycloak :8180
-                              │  HTTP + JWT (CORS)                      (OIDC, rôles)
-                              ▼                                              │
-                ┌───────────────────────────┐   validation du jeton  ◀───────┘
-                │  API Gateway  :8083       │  /api/v1/**, /swagger-ui/**, /v3/api-docs/** → Asset
-                │  Spring Cloud Gateway MVC │  /ws/**                                     → Warranty
-                └─────────────┬─────────────┘  circuit breaker, Problem Details, journal des requêtes
-                              ▼
-                ┌───────────────────────────┐   SOAP (CheckWarranty,      ┌──────────────────────┐
-                │  Asset Service  :8081     │──── ListExpiring…) ────────▶│ Warranty Service     │
-                │  REST /api/v1 + OpenAPI   │                             │ :8082  SOAP/XSD/WSDL │
-                │  PostgreSQL assetdb       │   gRPC (unaire + stream)    └──────────────────────┘
-                │                           │────────────────────────────▶┌──────────────────────┐
-                │                           │                             │ Maintenance Service  │
-                │                           │   gRPC (notifications,      │ :9090 gRPC  :8084 HC │
-                │                           │──── messages, préférences)  └──────────┬───────────┘
-                └─────────────┬─────────────┘            │                           │ maintenance.*
-                              │ asset.*                   ▼                           │
-                              ▼                 ┌───────────────────────────┐         │
-                ┌─────────────────────────────────────────────────────────────────────┴──┐
-                │  RabbitMQ :5672 — exchange topic « assetpilot.events » (outbox, DLQ)    │
-                └──────────────┬──────────────────────────────────────┬─────────────────┘
-                               │ maintenance.#, asset.#               │ fin d'intervention → Asset
-                               ▼                                      │ demande créée → escalade (TTL)
-                ┌───────────────────────────┐   SMTP   ┌─────────────────────┐
-                │  Notification Service     │─────────▶│ MailHog :8025       │
-                │  :9092 gRPC  :8085 HC     │          └─────────────────────┘
-                └───────────────────────────┘
+```mermaid
+flowchart TB
+    classDef client fill:#eef2ff,stroke:#4f46e5,color:#1e1b4b
+    classDef edge fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef svc fill:#ecfdf5,stroke:#059669,color:#022c22
+    classDef db fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef infra fill:#fdf2f8,stroke:#db2777,color:#500724
+    classDef obs fill:#f8fafc,stroke:#94a3b8,color:#334155,stroke-dasharray: 4 3
 
-  Observabilité : Prometheus :9091 → Grafana :3001 (métriques de tous les services et de RabbitMQ),
-                  Jaeger :16686 (traces distribuées, y compris à travers RabbitMQ)
+    FE["Front-end React :5173<br/>Postman · Swagger UI · app mobile"]:::client
+    KC["Keycloak :8180<br/>OIDC, rôles ADMIN / IT_AGENT / EMPLOYEE"]:::edge
+    GW["API Gateway :8083<br/>Spring Cloud Gateway<br/>routage · CORS · JWT · circuit breaker → 503"]:::edge
+
+    subgraph SERVICES["Services métier (un conteneur et une base chacun)"]
+        direction TB
+        AS["Asset Service :8081<br/>REST /api/v1 + OpenAPI<br/>équipements · employés · affectations"]:::svc
+        WS["Warranty Service :8082<br/>SOAP contract-first (XSD / WSDL)"]:::svc
+        MS["Maintenance Service :9090<br/>gRPC unaire + streaming"]:::svc
+        NS["Notification Service :9092<br/>gRPC unaire + streaming"]:::svc
+        AU["Audit Service :9093 / :8086<br/>Event Sourcing · gRPC · SOAP signé"]:::svc
+        RS["Reporting Service :8087<br/>GraphQL · read models CQRS"]:::svc
+    end
+
+    subgraph DATA["PostgreSQL 16 — database per service"]
+        direction LR
+        ADB[("assetdb")]:::db
+        WDB[("warrantydb")]:::db
+        MDB[("maintenancedb")]:::db
+        NDB[("notificationdb")]:::db
+        AUDB[("auditdb<br/>ajout seul")]:::db
+        RDB[("reportingdb")]:::db
+    end
+
+    MQ{{"RabbitMQ :5672<br/>exchange topic « assetpilot.events »<br/>outbox · DLQ · file à TTL (escalade)"}}:::infra
+    MH["MailHog :8025<br/>SMTP de démonstration"]:::infra
+
+    subgraph OBS["Observabilité"]
+        direction LR
+        PR["Prometheus :9091"]:::obs
+        GF["Grafana :3001"]:::obs
+        JG["Jaeger :16686"]:::obs
+    end
+
+    FE -- "HTTP REST · SSE · GraphQL + JWT" --> GW
+    FE -. "connexion OIDC" .-> KC
+    GW -- "clés JWK (validation du jeton)" --> KC
+    GW -- "REST /api/v1/**" --> AS
+    GW -- "SOAP /ws/**" --> WS
+    GW -- "GraphQL /graphql" --> RS
+
+    AS -- "SOAP CheckWarranty · RegisterWarranty · ListExpiringWarranties" --> WS
+    AS -- "gRPC CreateMaintenanceRequest · TrackInterventionStatus (stream)" --> MS
+    AS -- "gRPC notifications · messages · préférences" --> NS
+    RS -- "gRPC ReplayEvents (stream)" --> AU
+
+    AS -. "asset.* (outbox)" .-> MQ
+    MS -. "maintenance.* (outbox)" .-> MQ
+    MQ -. "maintenance.intervention.completed · cancelled" .-> AS
+    MQ -. "maintenance.request.created → escalade (TTL)" .-> MS
+    MQ -. "notifications : asset.# · maintenance.#" .-> NS
+    MQ -. "# (tous les événements)" .-> AU
+    MQ -. "projections CQRS" .-> RS
+
+    NS -- "SMTP" --> MH
+
+    AS === ADB
+    WS === WDB
+    MS === MDB
+    NS === NDB
+    AU === AUDB
+    RS === RDB
+
+    PR -. "scrape /actuator/prometheus" .-> SERVICES
+    GF --> PR
+    SERVICES -. "traces OTLP" .-> JG
 ```
+
+*Flèches pleines : appels synchrones (protocole indiqué) ; pointillés : événements RabbitMQ ; traits épais : accès à la base du service. Source : [docs/architecture/architecture.mmd](docs/architecture/architecture.mmd).*
 
 Chaque service possède sa propre base de données : PostgreSQL 16 en Docker, H2 en mémoire en local et en test. Leur schéma est versionné par Flyway. Détail complet de l'architecture et de la configuration : [docs/architecture-configuration.md](docs/architecture-configuration.md).
 
@@ -100,7 +145,7 @@ L'Asset Service embarque une copie de `warranty.xsd`, `maintenance.proto` et `no
 | Node.js et npm | 20+ | front-end, Newman |
 | grpcurl | facultatif | appels gRPC en ligne de commande |
 
-Ports utilisés : 3001, 4318, 5173, 5672, 8025, 8081-8085, 8180, 9090-9092, 15672, 16686. Le script de lancement vérifie qu'ils sont libres. Les bases PostgreSQL ne sont pas publiées sur l'hôte ; pour y accéder (ports 5433-5438) : `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`.
+Ports utilisés : 3001, 4318, 5173, 5672, 8025, 8081-8087, 8180, 9090-9093, 15672, 16686. Le script de lancement vérifie qu'ils sont libres. Les bases PostgreSQL ne sont pas publiées sur l'hôte ; pour y accéder (ports 5433-5438) : `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`.
 
 ## Lancement
 
@@ -138,6 +183,26 @@ cd frontend             && npm ci && npm run dev
 ```
 
 Sans Docker, il n'y a pas de RabbitMQ : les événements sont désactivés et aucune notification n'est créée. Pour les activer, lancer un broker (`docker compose up -d rabbitmq`) et démarrer les services avec `EVENTS_ENABLED=true`.
+
+## Dépannage
+
+Premier lancement : `docker compose up --build` télécharge les images de base et les dépendances Maven, puis construit les sept services. Comptez **10 à 20 minutes** la première fois (selon la connexion), puis moins d'une minute aux lancements suivants. Pour suivre le démarrage : `docker compose ps` (colonne `STATUS`, attendre `healthy`) et `docker compose logs -f <service>`.
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| `Bind for 0.0.0.0:8083 failed: port is already allocated` | Un autre programme (ou une ancienne stack) utilise le port | Trouver le processus : `netstat -ano \| findstr :8083` (Windows) ou `lsof -i :8083` (Linux / macOS), l'arrêter ; ou arrêter l'ancienne stack avec `docker compose down`. Liste des ports dans [Prérequis](#prérequis) |
+| Un service reste `starting` / `unhealthy`, ou redémarre en boucle ; `docker inspect <conteneur>` indique `OOMKilled: true` | Mémoire de Docker insuffisante (la stack complète utilise environ 3,5 Go) | Donner au moins **6 Go** à Docker : Docker Desktop → *Settings* → *Resources*, ou, avec WSL 2, un fichier `%UserProfile%\.wslconfig` contenant `[wsl2]` puis `memory=8GB`, suivi de `wsl --shutdown`. Vérifier avec `docker stats` |
+| Pendant le premier `docker compose up --build`, Docker s'arrête (`500 Internal Server Error`, `error reading from server: EOF`) | Les sept builds Maven tournent en parallèle et épuisent la mémoire de la machine (constaté sur un PC de 16 Go déjà chargé) | Construire les services un par un, puis démarrer : `for s in warranty-service maintenance-service notification-service audit-service reporting-service asset-service gateway; do docker compose build $s; done` puis `docker compose up -d` (PowerShell : `foreach ($s in 'warranty-service','maintenance-service','notification-service','audit-service','reporting-service','asset-service','gateway') { docker compose build $s }`). Fermer les applications gourmandes et relancer Docker (`wsl --shutdown`) si besoin |
+| Une base PostgreSQL redémarre en boucle (`initdb: directory "/var/lib/postgresql/data" exists but is not empty`) ou Flyway refuse de démarrer (`checksum mismatch`) | Volume laissé à moitié initialisé (arrêt brutal de Docker) ou créé par une autre version du schéma | Repartir de volumes neufs : `docker compose down -v` (ou `stop.bat reset`), puis `docker compose up -d`. Les données de démonstration sont rechargées automatiquement |
+| `PRECONDITION_FAILED - inequivalent arg 'x-message-ttl'` dans les logs du Maintenance Service | `ESCALATION_DELAY` modifié alors que la file d'attente d'escalade existe déjà | Supprimer la file `maintenance-service.escalation.wait` dans la console RabbitMQ (http://localhost:15672), ou `docker compose down -v` |
+| Docker Desktop reste sur *Starting the Docker Engine*, ou les commandes renvoient `500 Internal Server Error` / `cannot find the file specified` (Windows) | Moteur WSL 2 bloqué | `wsl --shutdown`, puis relancer Docker Desktop. Si le problème revient, mettre Docker Desktop à jour (les anciennes versions ne démarrent plus avec les WSL récents) |
+| `authentication required - incorrect username or password` pendant le téléchargement des images | Identifiants Docker Hub périmés, ou trop de téléchargements en parallèle | `docker logout`, puis `docker compose pull` (télécharge les images une à une) avant `docker compose up --build` |
+| La Gateway répond `401 Unauthorized` | Authentification Keycloak activée par défaut | Se connecter par le front-end, ou obtenir un jeton (voir [Authentification](#authentification-keycloak)) ; pour une démonstration sans connexion : `SECURITY_ENABLED=false` dans `.env`, puis `docker compose up -d` |
+| Premier appel après le démarrage : `504` / `DEADLINE_EXCEEDED` | Services encore « à froid » : le premier appel gRPC dépasse la deadline de 3 s | Normal une seule fois ; relancer l'appel (les suivants répondent en quelques millisecondes) |
+| `Connection refused` sur `localhost:5433` à `5438` | Les bases ne sont pas publiées sur l'hôte | Lancer avec le fichier de développement : `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d`, ou `docker exec -it assetpilot-asset-db psql -U asset -d assetdb` |
+| Le front-end affiche une erreur réseau / CORS | Gateway pas encore `healthy`, ou front-end servi sur un autre port | Attendre `healthy` pour `gateway` ; le front-end doit tourner sur 5173, 3000 ou 4200 (`CORS_ALLOWED_ORIGINS`) |
+
+Tout remettre à zéro (conteneurs, volumes, images construites) : `docker compose down -v --rmi local`, puis `docker compose up --build -d`.
 
 ## Ports et URLs
 

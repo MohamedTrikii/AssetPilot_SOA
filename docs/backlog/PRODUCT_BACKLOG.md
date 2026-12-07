@@ -6,7 +6,7 @@
 ## Vue d’ensemble
 
 - **80** éléments, **323** points — **74** terminés (297 pts, 92 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (2) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (74)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (1) · 🟡 En cours (5) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (74)
 
 ## Équipe et charge
 
@@ -187,7 +187,7 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 | US-033 | Compléter le README | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
 | US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🔵 À faire |  |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🟡 En cours |  |
 | US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🟡 En cours |  |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | User story | Should have | 2 | S5 | Yessine Koubaa | 🟢 Terminée |  |
 
@@ -299,7 +299,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
@@ -1245,6 +1245,8 @@ _En tant qu'enseignante, je veux lancer le projet sans aide sur ma machine afin 
 
 - [ ] git clone + docker compose up --build testé sur une machine sans cache Docker
 - [ ] Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser
+
+**Réalisation :** branche `docs/US-051-depannage`
 
 </details>
 
