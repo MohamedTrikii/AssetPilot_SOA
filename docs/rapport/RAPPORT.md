@@ -130,10 +130,10 @@ Tous les services sont écrits en **Java 17 avec Spring Boot 3.3** (la Gateway u
 
 | Technologie | Comment elle est utilisée | Pourquoi |
 |---|---|---|
-| **PostgreSQL 16 + Flyway** | Une base par service (ports 5433 à 5438) ; schéma versionné par des migrations Flyway | Chaque service possède ses données (pas de base partagée) ; les données survivent aux redémarrages (BUG-001) |
+| **PostgreSQL 16 + Flyway** | Une base par service, joignable seulement sur le réseau Docker (ports 5433 à 5438 ouverts sur l'hôte par `docker-compose.dev.yml`) ; schéma versionné par des migrations Flyway | Chaque service possède ses données (pas de base partagée) ; les données survivent aux redémarrages (BUG-001) |
 | **Resilience4j** | Asset Service : timeout (SOAP : 2 s de connexion, 3 s de lecture ; gRPC : deadline de 3 s) ; **retry** (3 tentatives, attente de 300 ms puis backoff exponentiel) ; **circuit breaker** (ouvert à 50 % d'échecs sur 10 appels, 15 s avant HALF_OPEN) ; **repli** (garantie `UNKNOWN`) | Une panne d'un service ne doit pas se propager ni bloquer l'utilisateur |
 | **RabbitMQ 3.13** | Exchange `assetpilot.events`, files durables et DLQ, outbox, messages différés pour l'escalade des tickets non pris en charge | Découpler les producteurs des consommateurs ; ne perdre aucun événement |
-| **Docker + Docker Compose** | Dockerfile multi-étapes par service (build Maven, puis image JRE 17, utilisateur non root) ; `docker compose up` démarre 7 services, 6 bases et l'infrastructure, avec healthchecks, volumes, ordre de démarrage et réseaux séparés | Un démarrage identique sur toutes les machines, en une seule commande |
+| **Docker + Docker Compose** | Dockerfile multi-étapes par service (build Maven, puis image JRE 17 **Alpine** avec le jar Spring Boot **en couches**, utilisateur non root) ; `docker compose up` démarre 7 services, 6 bases et l'infrastructure, avec healthchecks, volumes, ordre de démarrage, réseaux séparés et **limites CPU / mémoire** par conteneur | Un démarrage identique sur toutes les machines, en une seule commande ; des images ~20 % plus légères et un Compose proche de la production |
 | **Configuration externalisée** | URL, ports et identifiants injectés par variables d'environnement (`.env`, modèle `.env.example`) ; découverte des services par le DNS de Docker Compose ; logs sur la sortie standard | Aucun secret en dur ; le même conteneur tourne partout |
 | **Spring Boot Actuator** | `/actuator/health`, `/actuator/prometheus`, `/actuator/circuitbreakers` | Sondes de vie pour Docker, métriques et état de la résilience |
 | **Prometheus + Grafana** | Prometheus collecte les métriques Micrometer toutes les 5 s ; le tableau Grafana provisionné montre l'état des services, le trafic, les erreurs, la latence p95, les circuit breakers et les files RabbitMQ | Voir une panne en quelques secondes et prouver le comportement de la résilience |
@@ -142,6 +142,26 @@ Tous les services sont écrits en **Java 17 avec Spring Boot 3.3** (la Gateway u
 | **React + Vite + MUI** | Front-end qui n'appelle que la Gateway : écrans équipements, employés, affectations, interventions (suivi en direct), portail employé, notifications | Démontrer les parcours métier sur une vraie interface |
 | **Tests : JUnit, `@WebMvcTest`, Spring WS Test, gRPC in-process, Spring GraphQL Test, Testcontainers, Newman** | Tests unitaires et de couche web ; tests d'intégration par protocole ; PostgreSQL et RabbitMQ réels avec Testcontainers ; collection Postman rejouée par Newman | Vérifier chaque protocole et la persistance dans des conditions proches de la production |
 | **GitHub Actions + GitHub Projects** | La CI construit et teste chaque service à chaque PR, puis construit les images Docker ; le backlog (`backlog.json`) est synchronisé vers les issues et le tableau Kanban | Intégration continue et suivi Scrum traçable (branche, PR et commits par tâche) |
+
+
+### 3.9 Images Docker allégées et Compose durci (US-044, US-049)
+
+**Images.** L'image d'exécution est passée de `eclipse-temurin:17-jre-jammy` (Ubuntu) à `eclipse-temurin:17-jre-alpine`. Le jar Spring Boot est extrait en couches (`-Djarmode=tools extract --layers`) : dépendances, loader, dépendances SNAPSHOT et code applicatif sont copiés dans quatre couches Docker distinctes. Modifier le code ne reconstruit et ne retransfère plus que la dernière couche (environ 200 Ko), au lieu d'un jar de 60 Mo. Les fichiers de l'application appartiennent à root : le processus, lancé sous l'utilisateur `app`, ne peut pas les modifier.
+
+Tailles mesurées le 07/12/2026 avec `docker image inspect`, même code, avant (`develop`) et après le changement :
+
+| Service | Avant (Jammy, jar unique) | Après (Alpine, couches) | Gain |
+|---|---:|---:|---:|
+| asset-service | 545 Mo | 438 Mo | −20 % |
+| audit-service | 553 Mo | 444 Mo | −20 % |
+| gateway | 476 Mo | 367 Mo | −23 % |
+| maintenance-service | 530 Mo | 422 Mo | −20 % |
+| notification-service | 532 Mo | 423 Mo | −20 % |
+| reporting-service | 541 Mo | 432 Mo | −20 % |
+| warranty-service | 492 Mo | 383 Mo | −22 % |
+| **Total** | **3 669 Mo** | **2 909 Mo** | **−760 Mo (−21 %)** |
+
+**Compose.** Chaque conteneur a une limite de CPU et de mémoire (services Java : 1 CPU et 768 Mo, la JVM prenant au plus 75 % pour son tas ; PostgreSQL : 0,5 CPU et 256 Mo ; Keycloak : 1,5 CPU et 1,25 Go). Stack complète lancée avec ces limites : tous les conteneurs `healthy`, aucun redémarrage ni arrêt pour manque de mémoire ; le service le plus gourmand (Asset Service) utilise 372 Mo sur 768 Mo. Les bases ne publient plus de port sur l'hôte : elles ne sont joignables que par leur service, et le fichier `docker-compose.dev.yml` les ouvre sur `127.0.0.1` pour psql ou DBeaver. `docker compose config` ne signale aucun avertissement.
 
 ---
 
@@ -199,7 +219,7 @@ Chaque membre présente et défend la partie qu'il a réalisée ; les questions 
 | 2. REST (3) | URI et verbes, codes HTTP, validation, `@RestControllerAdvice`, OpenAPI, `/api/v1` | Asset Service (§3.2), [openapi.yaml](../openapi/openapi.yaml), Swagger via la Gateway |
 | 3. gRPC (2,5) | `.proto` versionné, RPC unaire et streaming, statuts, deadline | Maintenance (§3.4) : package `v1`, `TrackInterventionStatus` en streaming, `FAILED_PRECONDITION` / `NOT_FOUND`, deadline de 3 s ; aussi Notification et Audit |
 | 4. SOAP (2,5) | XSD avant le code, WSDL, ≥ 2 opérations, SOAP Fault | Warranty (§3.3) : 4 opérations, Fault `WARRANTY_NOT_FOUND` (cas 3) ; Audit : export SOAP signé |
-| 5. Docker (3) | Dockerfiles multi-stage, Compose complet, une seule commande | Un Dockerfile multi-stage par service ; `docker-compose.yml` : réseaux, volumes, healthchecks, `depends_on: service_healthy` ; cas 0 |
+| 5. Docker (3) | Dockerfiles multi-stage, Compose complet, une seule commande | Un Dockerfile multi-stage par service (JRE Alpine, jar en couches) ; `docker-compose.yml` : réseaux, volumes, healthchecks, `depends_on: service_healthy`, limites CPU / mémoire, bases non exposées ; cas 0 |
 | 6. Cloud-native et résilience (3) | Config externalisée, sans état, Actuator, logs ; timeout, retry ou CB avec repli démontrés | `.env` / variables d'environnement, Actuator ; Resilience4j démontré par une panne réelle (cas réel tunisien, cas 4 et 5) |
 | 7. Code et tests (1,5) | Couches, tests unitaires et d'intégration, historique Git de chacun | Tests par protocole (WebMvc, Spring WS, gRPC in-process, GraphQL), Testcontainers, Newman en CI ; une branche et une PR par tâche |
 | 8. Documentation et soutenance (1,5) | README complet, rapport, démo fluide | [README](../../README.md) (lancement, ports, exemples), ce rapport, plan de soutenance ci-dessus |
