@@ -9,8 +9,8 @@
 |---|---:|
 | Tâches terminées | 74 / 80 (93 %) |
 | Points terminés | 297 / 323 (92 %) |
-| 🔵 À faire | 2 |
-| 🟡 En cours | 4 |
+| 🔵 À faire | 1 |
+| 🟡 En cours | 5 |
 | 🟢 Terminée | 74 |
 
 ## Ce que chacun a fait
@@ -67,5 +67,5 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | US-033 | Compléter le README | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Omar Ezzeddine | 🔵 À faire |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Omar Ezzeddine | 🟡 En cours |
 | US-056 | Schéma d'architecture final | Ibrahim Ben Abdallah | 🟡 En cours |

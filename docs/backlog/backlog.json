@@ -2024,7 +2024,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "in-progress",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -2036,7 +2036,8 @@
       "acceptance": [
         "git clone + docker compose up --build testé sur une machine sans cache Docker",
         "Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser"
-      ]
+      ],
+      "branch": "docs/US-051-depannage"
     },
     {
       "id": "US-052",
