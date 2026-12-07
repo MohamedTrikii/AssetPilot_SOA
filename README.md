@@ -468,3 +468,14 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 - `develop` : intégration ; tout y arrive par pull request, après la CI.
 - `feature/*`, `fix/*`, `docs/*`, `test/*` : une branche par tâche.
 - Règles de contribution et *Definition of Done* : [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [Rapport final (PDF, 12 pages)](docs/rapport/RAPPORT.pdf) · [source](docs/rapport/RAPPORT.md) | Problème, architecture, choix des protocoles, services, cas réels, difficultés ; export : `py scripts/rapport/rapport-pdf.py` |
+| [Annexes du rapport](docs/rapport/ANNEXES.md) | Cas de démonstration complets avec captures, traçabilité Git par membre, tailles des images |
+| [Architecture et configuration](docs/architecture-configuration.md) | Détail des services, ports, variables d'environnement, persistance |
+| [Contrats](docs/contracts) | OpenAPI, `.proto`, XSD et WSDL |
+| [Événements](docs/events/README.md) | Exchange RabbitMQ, clés de routage, outbox, DLQ, escalade |
+| [Backlog](docs/backlog/README.md) | Product Backlog, sprints, revues et rétrospectives |
