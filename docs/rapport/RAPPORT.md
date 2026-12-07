@@ -24,33 +24,9 @@ Une contrainte forte guide l'architecture : **une panne d'un composant ne doit p
 
 ## 2. Architecture et découpage en services
 
-```
-                         Front-end React (5173) · future application mobile
-                                       │ REST / SSE / GraphQL
-                                       ▼
-                          ┌──────────────────────────┐        Keycloak (8180)
-                          │ API Gateway (8083)       │◄────── JWT, rôles
-                          │ routage, CORS, JWT, 503  │
-                          └──┬─────────┬─────────┬───┘
-                     REST /api/v1   SOAP /ws   GraphQL /graphql
-                             ▼         │         ▼
-   ┌──────────────────────────────┐    │    ┌───────────────────────────┐
-   │ Asset Service (8081)  REST   │    │    │ Reporting Service (8087)  │
-   │ équipements, employés,       │    │    │ GraphQL, read models CQRS │──► reporting-db
-   │ affectations, orchestration  │──► asset-db                       │
-   └──┬──────────────┬────────┬───┘    │    └─────▲────────────┬──────┘
-      │ SOAP         │ gRPC   │ gRPC   │          │ événements │ gRPC ReplayEvents (stream)
-      ▼ (WebService- ▼        ▼        ▼          │            ▼
-   ┌───────────────┐ ┌────────────────┐ ┌─────────┴──────┐ ┌──────────────────────────┐
-   │ Warranty (8082)│ │ Maintenance    │ │ Notification   │ │ Audit Service (9093/8086) │
-   │ SOAP, XSD/WSDL │ │ gRPC (9090)    │ │ gRPC (9092)    │ │ gRPC + SOAP signé         │
-   └──────┬────────┘ └──────┬─────────┘ └──────┬─────────┘ └────────────┬─────────────┘
-     warranty-db      maintenance-db     notification-db       audit-db (ajout seul)
-                            │                  ▲                          ▲
-                            └──── RabbitMQ « assetpilot.events » (outbox, DLQ) ───┘
-```
+<img src="../architecture/architecture.png" alt="Schéma d'architecture d'AssetPilot" style="max-height:95mm">
 
-*Figure A — Architecture d'AssetPilot. Chaque service a sa propre base PostgreSQL. Les flèches pleines sont des appels synchrones ; les événements passent par RabbitMQ.*
+*Figure A — Architecture d'AssetPilot. Chaque service a sa propre base PostgreSQL. Flèches pleines : appels synchrones (protocole indiqué) ; pointillés : événements RabbitMQ ; traits épais : accès à la base. Source : [architecture.mmd](../architecture/architecture.mmd).*
 
 | Service | Protocole exposé | Port | Responsabilité | Base |
 |---|---|---|---|---|
@@ -67,15 +43,7 @@ Contrats : [OpenAPI](../contracts/openapi.yaml) · [maintenance.proto](../contra
 
 **Pourquoi ce découpage.** Chaque service correspond à un domaine qui a son propre rythme de changement et sa propre source de données : l'inventaire appartient à l'entreprise, les garanties au fournisseur, les interventions au service IT. Ils ne partagent aucune base : ils se parlent par contrat (OpenAPI, WSDL, `.proto`) ou par événement. L'identifiant métier commun est l'étiquette d'inventaire (`assetTag`, par exemple `AST-012`). Il n'y a donc pas de clé étrangère entre bases.
 
-**Appels réels entre services.**
-
-| Appel | Protocole | Quand |
-|---|---|---|
-| Asset → Warranty | SOAP (`WebServiceTemplate`) : `CheckWarranty`, `GetWarrantyDetails`, `RegisterWarranty`, `ListExpiringWarranties` | vérifier la garantie avant une panne, enregistrer une garantie à l'achat |
-| Asset → Maintenance | gRPC unaire + server streaming | créer la demande, planifier, changer le statut, suivre l'intervention en direct (relayé en SSE) |
-| Asset → Notification | gRPC unaire + server streaming | notifications et messagerie du front-end |
-| Reporting → Audit | gRPC server streaming (`ReplayEvents`) | reconstruire le tableau de bord depuis le journal |
-| Maintenance, Asset → Notification, Audit, Reporting, Asset | RabbitMQ (exchange topic `assetpilot.events`) | panne déclarée, intervention terminée, affectation, garantie qui expire… |
+**Appels réels entre services.** La figure A les montre tous : Asset appelle Warranty en SOAP (`CheckWarranty`, `RegisterWarranty`, `ListExpiringWarranties`), Maintenance et Notification en gRPC (unaire et streaming, relayé en SSE au navigateur) ; Reporting rejoue le journal de l'Audit en gRPC streaming ; tout le reste passe par l'exchange RabbitMQ `assetpilot.events`.
 
 **Choix des protocoles.**
 

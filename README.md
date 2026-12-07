@@ -541,6 +541,9 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 |---|---|
 | [Rapport final (PDF, 12 pages)](docs/rapport/RAPPORT.pdf) · [source](docs/rapport/RAPPORT.md) | Problème, architecture, choix des protocoles, services, cas réels, difficultés ; export : `py scripts/rapport/rapport-pdf.py` |
 | [Annexes du rapport](docs/rapport/ANNEXES.md) | Cas de démonstration complets avec captures, traçabilité Git par membre, tailles des images |
+| [Schéma d'architecture](docs/architecture/architecture.png) · [source Mermaid](docs/architecture/architecture.mmd) | Services, bases, Gateway, protocoles, sens des appels et événements |
+| [Guide de soutenance](docs/soutenance/SOUTENANCE.md) | Liste de vérification, déroulé et commandes, plan B, questions types |
+| [Dépannage](#dépannage) | Ports occupés, mémoire Docker, volumes à réinitialiser, 401, 504 |
 | [Architecture et configuration](docs/architecture-configuration.md) | Détail des services, ports, variables d'environnement, persistance |
 | [Contrats](docs/contracts) | OpenAPI, `.proto`, XSD et WSDL |
 | [Événements](docs/events/README.md) | Exchange RabbitMQ, clés de routage, outbox, DLQ, escalade |

@@ -19,7 +19,7 @@ h3 { font-size: 11.5pt; margin: 10pt 0 4pt; }
 table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 6pt 0; page-break-inside: auto; }
 th, td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: top; } th { background: #f0f0f0; }
 code { font-family: Consolas, monospace; font-size: 9pt; } pre { font-size: 7.5pt; line-height: 1.15; background: #f7f7f7; padding: 6pt; overflow: hidden; }
-img { max-width: 100%; max-height: 80mm; display: block; margin: 4pt auto; }
+img { max-width: 100%; max-height: 70mm; display: block; margin: 4pt auto; }
 blockquote { color: #444; border-left: 3px solid #ccc; margin: 6pt 0; padding-left: 8pt; }
 hr { border: 0; border-top: 1px solid #ddd; }
 """
