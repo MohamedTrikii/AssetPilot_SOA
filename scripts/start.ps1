@@ -194,7 +194,7 @@ function Show-Summary {
         Write-Host ' Notification HTTP        http://localhost:8085'
         Write-Host ' Notification gRPC        localhost:9092'
         Write-Host ' RabbitMQ management      http://localhost:15672'
-        Write-Host ' PostgreSQL host ports    5433 / 5434 / 5435 / 5436'
+        Write-Host ' PostgreSQL host ports    5433-5438 (docker-compose.dev.yml only)'
     }
     else {
         Write-Host ' Asset Service (direct)   http://localhost:8081'

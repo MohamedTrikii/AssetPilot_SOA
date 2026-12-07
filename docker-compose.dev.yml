@@ -1,0 +1,35 @@
+# AssetPilot — surcharge de développement (US-049)
+#
+# Le docker-compose.yml ne publie pas les ports des bases PostgreSQL : elles ne sont joignables
+# que par leur service, sur le réseau Docker. Ce fichier les ouvre sur l'hôte pour psql ou DBeaver :
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+#   asset-db        localhost:5433  (assetdb)
+#   warranty-db     localhost:5434  (warrantydb)
+#   maintenance-db  localhost:5435  (maintenancedb)
+#   notification-db localhost:5436  (notificationdb)
+#   audit-db        localhost:5437  (auditdb, ajout seul)
+#   reporting-db    localhost:5438  (reportingdb, read models CQRS)
+#
+# Ports liés à 127.0.0.1 : les bases restent invisibles depuis le reste du réseau local.
+
+services:
+  asset-db:
+    ports:
+      - "127.0.0.1:5433:5432"
+  warranty-db:
+    ports:
+      - "127.0.0.1:5434:5432"
+  maintenance-db:
+    ports:
+      - "127.0.0.1:5435:5432"
+  notification-db:
+    ports:
+      - "127.0.0.1:5436:5432"
+  audit-db:
+    ports:
+      - "127.0.0.1:5437:5432"
+  reporting-db:
+    ports:
+      - "127.0.0.1:5438:5432"
