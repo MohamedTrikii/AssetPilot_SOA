@@ -5,8 +5,8 @@
 
 ## Vue d’ensemble
 
-- **80** éléments, **323** points — **74** terminés (297 pts, 92 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (2) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (74)
+- **80** éléments, **323** points — **75** terminés (299 pts, 93 %)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (1) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (75)
 
 ## Équipe et charge
 
@@ -14,7 +14,7 @@
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 48 | 221 | 44 | 161,8 | 11,5 | **173,3** |
 | Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 18 | 31,0 | 5,5 | **36,5** |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 26 | 54,3 | 5,5 | **59,8** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 27 | 56,3 | 3,5 | **59,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
@@ -37,14 +37,14 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
-| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056, US-077 | 9/10 | US-056 |
+| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056, US-077 | 10/10 | ✅ |
 | C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063, US-077, US-078 | 13/14 | US-078 |
 | C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021, US-076, US-078 | 7/8 | US-078 |
 | C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054, US-076, US-078 | 9/10 | US-078 |
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 6/7 | US-051 |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075, BUG-002, US-076, US-077 | 14/14 | ✅ |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 10/10 | ✅ |
-| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 5/10 | US-033, US-034, US-035, US-051, US-056 |
+| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 6/10 | US-033, US-034, US-035, US-051 |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077, US-078 | 17/18 | US-078 |
 
 ## Backlog complet par partie
@@ -187,8 +187,8 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 | US-033 | Compléter le README | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
 | US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🔵 À faire |  |
-| US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🟡 En cours |  |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🟡 En cours |  |
+| US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | User story | Should have | 2 | S5 | Yessine Koubaa | 🟢 Terminée |  |
 
 ### EP-11 — Innovation et créativité (en plus du travail minimum)
@@ -299,7 +299,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
 | BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
@@ -307,7 +307,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
-30 éléments (13 individuels, 17 partagés) · 102 pts · 26 terminés
+30 éléments (13 individuels, 17 partagés) · 102 pts · 27 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -336,7 +336,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟢 Terminée |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
-| US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟡 En cours |
+| US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -1246,6 +1246,8 @@ _En tant qu'enseignante, je veux lancer le projet sans aide sur ma machine afin 
 - [ ] git clone + docker compose up --build testé sur une machine sans cache Docker
 - [ ] Section « Dépannage » du README : ports occupés, mémoire Docker, volumes à réinitialiser
 
+**Réalisation :** branche `docs/US-051-depannage`
+
 </details>
 
 <details><summary><b>US-052</b> — Enregistrer une garantie (opération SOAP RegisterWarranty)</summary>
@@ -1324,10 +1326,10 @@ _En tant que lecteur du rapport, je veux un schéma exact de l'architecture afin
 
 **Critères d’acceptation**
 
-- [ ] Diagramme : services, bases, Gateway, protocoles et sens des appels
-- [ ] Source versionnée (Mermaid ou draw.io) et image exportée
-- [ ] Intégré au README et au rapport
-- [ ] Schéma ASCII déjà présent dans le README : reste la source Mermaid / draw.io et l'image exportée
+- [x] Diagramme : services, bases, Gateway, protocoles et sens des appels
+- [x] Source versionnée (Mermaid ou draw.io) et image exportée
+- [x] Intégré au README et au rapport
+- [x] Schéma ASCII déjà présent dans le README : reste la source Mermaid / draw.io et l'image exportée
 
 </details>
 

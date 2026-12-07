@@ -1,0 +1,78 @@
+%% Schéma d'architecture d'AssetPilot (US-056)
+%% Source versionnée ; image régénérée par : npx -y @mermaid-js/mermaid-cli -i docs/architecture/architecture.mmd -o docs/architecture/architecture.svg
+%% Flèches pleines : appels synchrones (protocole indiqué) ; pointillés : événements RabbitMQ ; traits épais : accès base de données.
+
+flowchart TB
+    classDef client fill:#eef2ff,stroke:#4f46e5,color:#1e1b4b
+    classDef edge fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef svc fill:#ecfdf5,stroke:#059669,color:#022c22
+    classDef db fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef infra fill:#fdf2f8,stroke:#db2777,color:#500724
+    classDef obs fill:#f8fafc,stroke:#94a3b8,color:#334155,stroke-dasharray: 4 3
+
+    FE["Front-end React :5173<br/>Postman · Swagger UI · app mobile"]:::client
+    KC["Keycloak :8180<br/>OIDC, rôles ADMIN / IT_AGENT / EMPLOYEE"]:::edge
+    GW["API Gateway :8083<br/>Spring Cloud Gateway<br/>routage · CORS · JWT · circuit breaker → 503"]:::edge
+
+    subgraph SERVICES["Services métier (un conteneur et une base chacun)"]
+        direction TB
+        AS["Asset Service :8081<br/>REST /api/v1 + OpenAPI<br/>équipements · employés · affectations"]:::svc
+        WS["Warranty Service :8082<br/>SOAP contract-first (XSD / WSDL)"]:::svc
+        MS["Maintenance Service :9090<br/>gRPC unaire + streaming"]:::svc
+        NS["Notification Service :9092<br/>gRPC unaire + streaming"]:::svc
+        AU["Audit Service :9093 / :8086<br/>Event Sourcing · gRPC · SOAP signé"]:::svc
+        RS["Reporting Service :8087<br/>GraphQL · read models CQRS"]:::svc
+    end
+
+    subgraph DATA["PostgreSQL 16 — database per service"]
+        direction LR
+        ADB[("assetdb")]:::db
+        WDB[("warrantydb")]:::db
+        MDB[("maintenancedb")]:::db
+        NDB[("notificationdb")]:::db
+        AUDB[("auditdb<br/>ajout seul")]:::db
+        RDB[("reportingdb")]:::db
+    end
+
+    MQ{{"RabbitMQ :5672<br/>exchange topic « assetpilot.events »<br/>outbox · DLQ · file à TTL (escalade)"}}:::infra
+    MH["MailHog :8025<br/>SMTP de démonstration"]:::infra
+
+    subgraph OBS["Observabilité"]
+        direction LR
+        PR["Prometheus :9091"]:::obs
+        GF["Grafana :3001"]:::obs
+        JG["Jaeger :16686"]:::obs
+    end
+
+    FE -- "HTTP REST · SSE · GraphQL + JWT" --> GW
+    FE -. "connexion OIDC" .-> KC
+    GW -- "clés JWK (validation du jeton)" --> KC
+    GW -- "REST /api/v1/**" --> AS
+    GW -- "SOAP /ws/**" --> WS
+    GW -- "GraphQL /graphql" --> RS
+
+    AS -- "SOAP CheckWarranty · RegisterWarranty · ListExpiringWarranties" --> WS
+    AS -- "gRPC CreateMaintenanceRequest · TrackInterventionStatus (stream)" --> MS
+    AS -- "gRPC notifications · messages · préférences" --> NS
+    RS -- "gRPC ReplayEvents (stream)" --> AU
+
+    AS -. "asset.* (outbox)" .-> MQ
+    MS -. "maintenance.* (outbox)" .-> MQ
+    MQ -. "maintenance.intervention.completed · cancelled" .-> AS
+    MQ -. "maintenance.request.created → escalade (TTL)" .-> MS
+    MQ -. "notifications : asset.# · maintenance.#" .-> NS
+    MQ -. "# (tous les événements)" .-> AU
+    MQ -. "projections CQRS" .-> RS
+
+    NS -- "SMTP" --> MH
+
+    AS === ADB
+    WS === WDB
+    MS === MDB
+    NS === NDB
+    AU === AUDB
+    RS === RDB
+
+    PR -. "scrape /actuator/prometheus" .-> SERVICES
+    GF --> PR
+    SERVICES -. "traces OTLP" .-> JG
