@@ -12,7 +12,8 @@ spring:
         webmvc:
           http-client:
             connect-timeout: 3s
-            read-timeout: 5s
+            # Doit couvrir le pire cas de l'Asset Service : repli de garantie après retries (~9 s mesurées)
+            read-timeout: 15s
 
           routes:
             # Asset Service — API REST versionnée
@@ -46,12 +47,40 @@ spring:
                   args:
                     id: warrantyService
                     fallbackUri: forward:/fallback
+                    # Pas de 500 ici : en SOAP 1.1, un SOAP Fault métier (WARRANTY_NOT_FOUND…) est renvoyé
+                    # en HTTP 500. Il doit arriver tel quel au client et ne pas compter comme une panne.
+                    # Une vraie panne reste détectée : connexion refusée, délai dépassé, 502, 504.
                     statusCodes:
-                      - 500
+                      - 502
+                      - 504
+
+            # Reporting Service — tableau de bord GraphQL, côté lecture CQRS (US-077)
+            - id: reporting-graphql
+              uri: ${REPORTING_SERVICE_URL:http://localhost:8087}
+              predicates:
+                - Path=/graphql,/graphql/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    id: reportingService
+                    fallbackUri: forward:/fallback
+                    statusCodes:
                       - 502
                       - 504
 
 resilience4j:
+  # Sans cette section, Resilience4j coupe chaque appel au bout de 1 s (valeur par défaut) :
+  # pendant une panne du Warranty Service, le repli de l'Asset Service (garantie UNKNOWN) arrivait
+  # trop tard, la Gateway répondait 503 et ouvrait son propre circuit (panne en cascade).
+  timelimiter:
+    instances:
+      assetService:
+        timeoutDuration: 15s
+      warrantyService:
+        timeoutDuration: 10s
+      reportingService:
+        timeoutDuration: 5s
+
   circuitbreaker:
     instances:
       assetService:
@@ -63,6 +92,14 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 3
 
       warrantyService:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+      reportingService:
         slidingWindowType: COUNT_BASED
         slidingWindowSize: 10
         minimumNumberOfCalls: 5

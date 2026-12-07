@@ -7,11 +7,11 @@
 
 | Indicateur | Valeur |
 |---|---:|
-| Tâches terminées | 69 / 76 (91 %) |
-| Points terminés | 272 / 296 (92 %) |
-| 🔵 À faire | 3 |
+| Tâches terminées | 74 / 80 (93 %) |
+| Points terminés | 297 / 323 (92 %) |
+| 🔵 À faire | 2 |
 | 🟡 En cours | 4 |
-| 🟢 Terminée | 69 |
+| 🟢 Terminée | 74 |
 
 ## Ce que chacun a fait
 
@@ -30,11 +30,11 @@ Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la 
 
 | Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 26 / 29 | 64,8 | 68,3 | 95 % | 36 % | US-033, US-034, US-035 |
-| **Omar Ezzeddine** | API Gateway | 15 / 21 | 23,5 | 35 | 67 % | 13 % | US-033, US-034, US-035, US-044, US-049, US-051 |
-| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 24 / 28 | 46,8 | 52,3 | 89 % | 26 % | US-033, US-034, US-035, US-056 |
-| **Yessine Koubaa** | Asset Service (REST) | 22 / 25 | 46,8 | 50,3 | 93 % | 26 % | US-033, US-034, US-035 |
-| **Équipe** | | 52 / 59 | 182 | 206 | 88 % | 100 % | |
+| **Mohamed Triki** | Maintenance Service (gRPC) | 27 / 30 | 66,3 | 69,8 | 95 % | 35 % | US-033, US-034, US-035 |
+| **Omar Ezzeddine** | API Gateway | 18 / 22 | 31 | 36,5 | 85 % | 16 % | US-033, US-034, US-035, US-051 |
+| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 24 / 28 | 46,8 | 52,3 | 89 % | 25 % | US-033, US-034, US-035, US-056 |
+| **Yessine Koubaa** | Asset Service (REST) | 22 / 25 | 46,8 | 50,3 | 93 % | 25 % | US-033, US-034, US-035 |
+| **Équipe** | | 55 / 60 | 191 | 209 | 91 % | 100 % | |
 
 ## Innovation par membre (en plus du travail minimum)
 
@@ -42,7 +42,7 @@ Tâches libres de l'épic EP-11 : chacun choisit de les prendre, elles s'ajouten
 
 | Membre | Tâches terminées | Points faits | Tâches |
 |---|---:|---:|---|
-| **Mohamed Triki** | 15 / 15 | 79,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 |
+| **Mohamed Triki** | 17 / 18 | 95,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077 |
 | **Omar Ezzeddine** | 0 / 0 | 0 | — |
 | **Ibrahim Ben Abdallah** | 2 / 2 | 7,5 | US-041, US-068 |
 | **Yessine Koubaa** | 1 / 1 | 3 | US-074 |
@@ -57,8 +57,8 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | Sprint 1 – Architecture & REST | 2026-11-15 → 2026-11-22 | 10 / 10 | 33 / 33 (100 %) |
 | Sprint 2 – SOAP, gRPC & appels | 2026-11-23 → 2026-11-29 | 10 / 10 | 40 / 40 (100 %) |
 | Sprint 3 – Intégration & qualité | 2026-11-30 → 2026-12-06 | 15 / 15 | 48 / 48 (100 %) |
-| Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 15 / 17 | 58 / 64 (91 %) |
-| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 17 / 22 | 89 / 107 (83 %) |
+| Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 17 / 17 | 64 / 64 (100 %) |
+| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 20 / 26 | 108 / 134 (81 %) |
 
 ## Obligatoire restant (Must have)
 

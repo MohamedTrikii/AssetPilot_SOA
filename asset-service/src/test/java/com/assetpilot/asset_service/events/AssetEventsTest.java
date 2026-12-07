@@ -93,9 +93,23 @@ class AssetEventsTest {
     }
 
     @Test
+    void creatingEquipmentPublishesItForTheDashboardAndAudit() {
+        Equipment equipment = newEquipment();
+
+        assertThat(recorder.events).extracting(DomainEvent::type).containsExactly(EventTypes.EQUIPMENT_CREATED);
+        assertThat(recorder.events.get(0).data()).containsAllEntriesOf(Map.of(
+                "equipmentId", equipment.getId(),
+                "assetId", equipment.getAssetTag(),
+                "equipmentName", equipment.getName(),
+                "type", "LAPTOP",
+                "status", "AVAILABLE"));
+    }
+
+    @Test
     void assignmentAndReturnPublishEventsWithEmployeeAndEquipment() {
         Equipment equipment = newEquipment();
         Employee employee = newEmployee();
+        recorder.events.clear();
 
         var assignment = assignmentService.create(new AssignmentRequest(equipment.getId(), employee.getId(), null, null));
         assignmentService.returnEquipment(assignment.getId(), new ReturnAssignmentRequest(null, null));

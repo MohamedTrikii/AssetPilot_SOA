@@ -5,6 +5,9 @@ import com.assetpilot.asset_service.domain.Equipment;
 import com.assetpilot.asset_service.domain.EquipmentStatus;
 import com.assetpilot.asset_service.domain.EquipmentType;
 import com.assetpilot.asset_service.dto.EquipmentDtos.EquipmentRequest;
+import com.assetpilot.asset_service.events.DomainEvent;
+import com.assetpilot.asset_service.events.EventPublisher;
+import com.assetpilot.asset_service.events.EventTypes;
 import com.assetpilot.asset_service.exception.BusinessRuleException;
 import com.assetpilot.asset_service.exception.EquipmentPreconditionException;
 import com.assetpilot.asset_service.exception.ResourceNotFoundException;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -30,10 +34,13 @@ public class EquipmentService {
 
     private final EquipmentRepository equipmentRepository;
     private final AssignmentRepository assignmentRepository;
+    private final EventPublisher eventPublisher;
 
-    public EquipmentService(EquipmentRepository equipmentRepository, AssignmentRepository assignmentRepository) {
+    public EquipmentService(EquipmentRepository equipmentRepository, AssignmentRepository assignmentRepository,
+                            EventPublisher eventPublisher) {
         this.equipmentRepository = equipmentRepository;
         this.assignmentRepository = assignmentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -74,7 +81,18 @@ public class EquipmentService {
         EquipmentStatus initial = request.status() == null ? EquipmentStatus.AVAILABLE : request.status();
         checkManualStatus(initial);
         equipment.setStatus(initial);
-        return equipmentRepository.saveAndFlush(equipment);
+        Equipment saved = equipmentRepository.saveAndFlush(equipment);
+        // Le tableau de bord (Reporting Service) et le journal d'audit connaissent ainsi tout le parc
+        var data = new LinkedHashMap<String, Object>();
+        data.put("equipmentId", saved.getId());
+        data.put("assetId", saved.getAssetTag());
+        data.put("equipmentName", saved.getName());
+        data.put("type", saved.getType().name());
+        data.put("brand", saved.getBrand());
+        data.put("model", saved.getModel());
+        data.put("status", saved.getStatus().name());
+        eventPublisher.publishAfterCommit(DomainEvent.of(EventTypes.EQUIPMENT_CREATED, data));
+        return saved;
     }
 
     public Equipment update(Long id, EquipmentRequest request, EquipmentWritePrecondition precondition) {

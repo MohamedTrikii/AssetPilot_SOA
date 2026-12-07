@@ -5,15 +5,15 @@
 
 ## Vue d’ensemble
 
-- **76** éléments, **296** points — **69** terminés (272 pts, 92 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (3) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (69)
+- **80** éléments, **323** points — **74** terminés (297 pts, 92 %)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (2) · 🟡 En cours (4) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (74)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 44 | 194 | 41 | 144,3 | 3,5 | **147,8** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 21 | 69 | 15 | 23,5 | 11,5 | **35,0** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 48 | 221 | 44 | 161,8 | 11,5 | **173,3** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 18 | 31,0 | 5,5 | **36,5** |
 | Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 26 | 54,3 | 5,5 | **59,8** |
 | Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
 
@@ -31,21 +31,21 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | **Sprint 2 – SOAP, gRPC & appels** | 2026-11-23 → 2026-11-29 | Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels. | 10 | 40 |
 | **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 15 | 48 |
 | **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
-| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 22 | 107 |
+| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 26 | 134 |
 
 ## Couverture de la grille d’évaluation
 
 | Critère | Barème | Éléments | Terminés | Restants |
 |---|---:|---|---:|---|
-| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056 | 8/9 | US-056 |
-| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063 | 12/12 | ✅ |
-| C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021 | 6/6 | ✅ |
-| C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054 | 8/8 | ✅ |
-| C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 4/7 | US-044, US-049, US-051 |
-| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075 | 11/11 | ✅ |
+| C1 — Conception et découpage en services | 3 | US-004, US-020, US-021, US-022, US-023, US-024, US-037, US-055, US-056, US-077 | 9/10 | US-056 |
+| C2 — Service(s) REST | 3 | US-007, US-008, US-009, US-010, US-011, US-012, US-047, US-057, US-058, US-059, US-060, US-063, US-077, US-078 | 13/14 | US-078 |
+| C3 — Service gRPC | 2.5 | US-005, US-013, US-014, US-015, US-016, US-021, US-076, US-078 | 7/8 | US-078 |
+| C4 — Service SOAP | 2.5 | US-006, US-017, US-018, US-019, US-020, US-052, US-053, US-054, US-076, US-078 | 9/10 | US-078 |
+| C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 6/7 | US-051 |
+| C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075, BUG-002, US-076, US-077 | 14/14 | ✅ |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 10/10 | ✅ |
 | C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 5/10 | US-033, US-034, US-035, US-051, US-056 |
-| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075 | 15/15 | ✅ |
+| BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077, US-078 | 17/18 | US-078 |
 
 ## Backlog complet par partie
 
@@ -133,7 +133,7 @@ Composant : Asset Service (REST) · 5 éléments · 23 pts
 ### EP-07 — API Gateway
 
 Point d'entrée unique, routage vers les services, CORS.  
-Composant : API Gateway · 5 éléments · 16 pts
+Composant : API Gateway · 6 éléments · 19 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
@@ -142,6 +142,7 @@ Composant : API Gateway · 5 éléments · 16 pts
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | User story | Must have | 5 | S4 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-047 | Réponses d'erreur homogènes de la Gateway | User story | Should have | 3 | S3 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-048 | Journaliser les requêtes traversant la Gateway | User story | Should have | 2 | S3 | Omar Ezzeddine | 🟢 Terminée |  |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | Anomalie | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine | 🟢 Terminée |  |
 
 ### EP-08 — Qualité et tests
 
@@ -171,9 +172,9 @@ Composant : Infra / Docker / CI · 11 éléments · 40 pts
 | US-032 | Ajouter un identifiant de corrélation dans les logs | Tâche technique | Could have | 3 | S4 | Mohamed Triki | 🟢 Terminée | B15 |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | User story | Should have | 5 | S4 | Mohamed Triki | 🟢 Terminée | B14, B15 |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | Anomalie | Must have | 1 | S4 | Mohamed Triki, Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-044 | Alléger les images Docker des services | User story | Should have | 3 | S4 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
-| US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🔵 À faire |  |
+| US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟢 Terminée |  |
 
 ### EP-10 — Documentation et livraison
@@ -193,7 +194,7 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 ### EP-11 — Innovation et créativité (en plus du travail minimum)
 
 Fonctionnalités bonus, au-delà du minimum exigé. Libres : chaque membre choisit ou propose une innovation, se l’attribue avant de commencer, et elle s’ajoute à sa contribution. Bonus valorisés jusqu’à +2 points, à condition d’être démontrés.  
-Composant : Infra / Docker / CI · 17 éléments · 90 pts
+Composant : Infra / Docker / CI · 20 éléments · 114 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
@@ -214,12 +215,15 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | User story | Could have | 3 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | User story | Could have | 3 | S5 | Yessine Koubaa | 🟢 Terminée |  |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | User story | Could have | 5 | S5 | Mohamed Triki | 🟢 Terminée |  |
+| US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
+| US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
+| US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | User story | Could have | 8 | S5 | Mohamed Triki | 🔵 À faire |  |
 
 ## Tâches de chaque membre
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-44 éléments (25 individuels, 19 partagés) · 194 pts · 41 terminés
+48 éléments (28 individuels, 20 partagés) · 221 pts · 44 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -263,6 +267,10 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-072 | Alerte d’expiration de garantie et notifications par email | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
+| US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
+| US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
+| US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Omar Ezzeddine | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -270,7 +278,7 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 
 ### Omar Ezzeddine — API Gateway
 
-21 éléments (7 individuels, 14 partagés) · 69 pts · 15 terminés
+22 éléments (7 individuels, 15 partagés) · 72 pts · 18 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -285,13 +293,14 @@ Composant : Infra / Docker / CI · 17 éléments · 90 pts
 | US-026 | Écrire au moins un test d'intégration par style de service | Qualité et tests | S3 | 5 | toute l’équipe | 🟢 Terminée |
 | US-027 | Fournir une collection Postman et des scripts curl / grpcurl | Qualité et tests | S3 | 2 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-038 | Tester les routes de la Gateway | Qualité et tests | S3 | 3 | Mohamed Triki | 🟢 Terminée |
-| US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-044 | Alléger les images Docker des services | Conteneurisation et résilience | S4 | 3 | — | 🟢 Terminée |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | API Gateway | S4 | 5 | — | 🟢 Terminée |
-| US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🔵 À faire |
+| US-049 | Durcir le docker-compose.yml | Conteneurisation et résilience | S4 | 3 | — | 🟢 Terminée |
 | US-028 | Créer un Dockerfile multi-stage par service | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-029 | Orchestrer les services avec Docker Compose | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🔵 À faire |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟢 Terminée |
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
@@ -1119,10 +1128,12 @@ _En tant qu'équipe, je veux des images Docker légères afin d'accélérer le d
 
 **Critères d’acceptation**
 
-- [ ] Image d'exécution JRE minimale (Alpine ou distroless) pour chaque service
-- [ ] Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code
-- [ ] Taille des images mesurée avant/après et reportée dans le rapport
-- [ ] docker compose up --build fonctionne toujours, healthchecks UP
+- [x] Image d'exécution JRE minimale (Alpine ou distroless) pour chaque service
+- [x] Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code
+- [x] Taille des images mesurée avant/après et reportée dans le rapport
+- [x] docker compose up --build fonctionne toujours, healthchecks UP
+
+**Réalisation :** branche `feature/US-044-049-docker-hardening` · [`c517a4a`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/c517a4a)
 
 </details>
 
@@ -1200,9 +1211,11 @@ _En tant qu'équipe, je veux un Compose proche de la production afin de montrer 
 
 **Critères d’acceptation**
 
-- [ ] Limites de mémoire et de CPU pour chaque conteneur
-- [ ] Ports des bases de données publiés seulement dans un profil ou un fichier dev
-- [ ] Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement
+- [x] Limites de mémoire et de CPU pour chaque conteneur
+- [x] Ports des bases de données publiés seulement dans un profil ou un fichier dev
+- [x] Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement
+
+**Réalisation :** branche `feature/US-044-049-docker-hardening` · [`33c99d9`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/33c99d9)
 
 </details>
 
@@ -1645,6 +1658,87 @@ _En tant qu'équipe, nous voulons enregistrer chaque événement dans la même t
 **Dépend de :** US-066
 
 **Réalisation :** branche `feature/transactional-outbox` · PR [#30](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/30) · [`5592bdc`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/5592bdc)
+
+</details>
+
+<details><summary><b>BUG-002</b> — La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade)</summary>
+
+_En tant qu'utilisateur, je veux que la panne d'un service ne bloque pas toute l'API et que les erreurs métier SOAP me parviennent._
+
+**Épic :** EP-07 · **Sprint :** S5 · **Points :** 3 · **Responsable(s) :** Mohamed Triki, Omar Ezzeddine · **Grille :** C6
+
+**Critères d’acceptation**
+
+- [x] Pendant une panne du Warranty Service, les déclarations via la Gateway sont acceptées (201, garantie UNKNOWN)
+- [x] Le circuit assetService de la Gateway ne s'ouvre pas à cause du repli de l'Asset Service
+- [x] Un SOAP Fault WARRANTY_NOT_FOUND traverse la Gateway tel quel (HTTP 500)
+- [x] Tests GatewayTimeoutTest et GatewaySoapFaultTest
+
+**Réalisation :** PR [#146](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/146) · [`df43b87`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/df43b87), [`39bddbe`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/39bddbe)
+
+</details>
+
+<details><summary><b>US-076</b> — Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing)</summary>
+
+_En tant que responsable IT, je veux un journal immuable de tous les événements métier (qui a fait quoi, quand) afin de tracer chaque action sur le parc et de prouver qu'aucune trace n'a été modifiée._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C3, C4, C6
+
+**Critères d’acceptation**
+
+- [x] Consommateur RabbitMQ lié à assetpilot.events avec la clé # (tous les événements), idempotent sur l'eventId
+- [x] Event Store PostgreSQL append-only (Flyway) : aucun UPDATE ni DELETE, contrôlé par un trigger
+- [x] Chaîne de hachage : chaque entrée stocke le SHA-256 de l'entrée précédente ; VerifyChain détecte toute falsification
+- [x] gRPC (audit.proto) : QueryAuditTrail (unaire) et ReplayEvents(from) en server streaming
+- [x] SOAP (audit.xsd + WSDL) : ExportAuditTrail(période) pour un auditeur externe, réponse signée WS-Security (XML Signature)
+- [x] Conteneur Docker, base dédiée, health check, traces Jaeger et métriques Prometheus
+- [x] Tests : Testcontainers (PostgreSQL + RabbitMQ), test de falsification détectée, test du replay
+
+**Dépend de :** US-067, US-075
+
+**Réalisation :** branche `feature/US-076-audit-service`
+
+</details>
+
+<details><summary><b>US-077</b> — Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS</summary>
+
+_En tant que responsable IT, je veux un tableau de bord qui agrège les indicateurs du parc en une seule requête afin de piloter les pannes, les garanties et les licences sans multiplier les appels._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C1, C2, C6
+
+**Critères d’acceptation**
+
+- [x] Projections CQRS (read models) : stats par équipement, KPI d'intervention (temps moyen, pannes), garanties qui expirent, usage des licences
+- [x] Projections mises à jour en continu depuis RabbitMQ et reconstruites par replay via gRPC (Audit.ReplayEvents)
+- [x] API GraphQL /graphql (schéma reporting.graphqls) : le client choisit les champs ; DataLoader contre le problème N+1
+- [x] Démo : vider les read models puis reconstruire le tableau de bord à l'identique
+- [x] Route /graphql exposée par la Gateway, protégée par JWT (rôle IT)
+- [x] Page Tableau de bord dans le front React
+- [x] Tests : projections (unitaires), requêtes GraphQL (GraphQlTester), rebuild (Testcontainers)
+
+**Dépend de :** US-076
+
+**Réalisation :** branche `feature/US-077-reporting-service`
+
+</details>
+
+<details><summary><b>US-078</b> — Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP)</summary>
+
+_En tant que service IT, je veux gérer les licences logicielles (produits, sièges, affectations, échéances) afin de savoir qui utilise quoi et de libérer automatiquement les sièges quand un équipement est retiré._
+
+**Épic :** EP-11 · **Sprint :** S5 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS, C2, C3, C4
+
+**Critères d’acceptation**
+
+- [ ] REST /api/v1/licenses (OpenAPI) avec HATEOAS niveau 3 : liens affecter / libérer / renouveler selon l'état (DISPONIBLE, AFFECTÉE, EXPIRÉE)
+- [ ] gRPC (license.proto) pour Asset : CheckSeats et ReleaseLicensesForEmployee
+- [ ] Client SOAP vers un éditeur logiciel externe simulé : ActivateLicense (contrat WSDL/XSD)
+- [ ] Événements license.assigned, license.released, license.expiring publiés via l'outbox
+- [ ] Saga chorégraphiée : asset.retired consommé, sièges libérés, license.released publié (compensation en cas d'échec)
+- [ ] Conteneur Docker, base dédiée, route Gateway, traces et métriques
+- [ ] Tests : liens HATEOAS selon l'état, gRPC, saga de bout en bout (Testcontainers)
+
+**Dépend de :** US-067
 
 </details>
 

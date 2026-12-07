@@ -67,14 +67,16 @@
       "title": "Sprint 3 – Intégration & qualité",
       "start": "2026-11-30",
       "end": "2026-12-06",
-      "goal": "Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration."
+      "goal": "Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration.",
+      "review": "### Revue de sprint\n- **Objectif atteint (15/15, 48/48 points).** Gateway finalisée (routage, CORS, Swagger agrégé, réponses d’erreur homogènes, journal des requêtes) et routes testées ; pagination et filtres des équipements ; historique des affectations ; documentation OpenAPI complétée ; contrats regroupés dans `docs/contracts` (OpenAPI, .proto, XSD, WSDL) ; opérations SOAP RegisterWarranty et ListExpiringWarranties avec intercepteurs de validation et de journalisation.\n- **Qualité :** tests unitaires de chaque service, au moins un test d’intégration par style (REST, SOAP, gRPC), tests @WebMvcTest de l’Asset Service, PostgreSQL testé avec Testcontainers (US-041, avancée du Sprint 5), collection Postman et scripts curl / grpcurl.\n- **Livré en avance :** une grande partie du Sprint 4 (Dockerfiles, Docker Compose, résilience de la Gateway, Newman, verrouillage optimiste et ETag).\n- **Livraison :** commit « Sprint 3 — Intégration & qualité » sur `main` (PR #38 à #144 dans `develop`).\n\n### Rétrospective\n- **Ce qui a bien marché :** chaque membre a terminé tous ses éléments ; la CI est restée verte sur `develop` ; le backlog est resté à jour avec le code.\n- **À améliorer :** beaucoup d’éléments terminés en fin de sprint ; quelques PR de documentation du backlog séparées des PR de code.\n- **Actions :** mettre à jour le statut dans la PR qui livre l’élément ; terminer US-044 et US-049 en début de Sprint 4 ; démarrer tôt le rapport et la démonstration (Sprint 5)."
     },
     {
       "id": "S4",
       "title": "Sprint 4 – Docker & résilience",
       "start": "2026-12-07",
       "end": "2026-12-13",
-      "goal": "Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience."
+      "goal": "Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience.",
+      "review": "### Revue de sprint\n- **Objectif atteint (17/17, 64/64 points).** Un Dockerfile multi-stage par service et un Docker Compose complet (7 services, 6 bases PostgreSQL, RabbitMQ, Keycloak, Prometheus, Grafana, Jaeger, MailHog) démarré en une commande ; configuration externalisée, Actuator et healthchecks ; migration H2 → PostgreSQL (BUG-001 corrigé) ; Resilience4j côté Asset Service et circuit breaker avec repli 503 côté Gateway ; identifiant de corrélation dans les logs ; CI GitHub Actions avec Newman ; supervision Prometheus et Grafana.\n- **Images et Compose (US-044, US-049) :** JRE 17 Alpine et jar Spring Boot en couches, images 21 % plus légères (3 669 Mo → 2 909 Mo pour les 7 services) ; limites CPU / mémoire sur chaque conteneur, bases non exposées hors du fichier `docker-compose.dev.yml` ; stack complète `healthy` avec ces limites et collection Newman rejouée dessus.\n- **Livraison :** commit « Sprint 4 — Docker & résilience » sur `main`.\n\n### Rétrospective\n- **Ce qui a bien marché :** la stack Docker complète a servi de banc d’essai à chaque fonctionnalité (pannes simulées, captures du rapport) ; la plupart des éléments du sprint ont été livrés en avance pendant le Sprint 3.\n- **À améliorer :** US-044 et US-049 sont restées longtemps à faire et ont été reprises en fin de sprint ; l’environnement Docker local (WSL, Docker Desktop ancien) a bloqué les vérifications.\n- **Actions :** garder Docker Desktop à jour sur les postes de démonstration ; tester le lancement sur une machine neuve (US-051) avant la soutenance ; finir rapport, README et démonstration (Sprint 5)."
     },
     {
       "id": "S5",
@@ -1797,7 +1799,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1810,6 +1812,10 @@
         "Jar Spring Boot en couches (layertools) : dépendances en cache séparé du code",
         "Taille des images mesurée avant/après et reportée dans le rapport",
         "docker compose up --build fonctionne toujours, healthchecks UP"
+      ],
+      "branch": "feature/US-044-049-docker-hardening",
+      "commits": [
+        "c517a4a"
       ]
     },
     {
@@ -1956,7 +1962,7 @@
       "assignees": [
         "omar"
       ],
-      "status": "todo",
+      "status": "done",
       "refs": [],
       "depends_on": [],
       "grading": [
@@ -1968,6 +1974,10 @@
         "Limites de mémoire et de CPU pour chaque conteneur",
         "Ports des bases de données publiés seulement dans un profil ou un fichier dev",
         "Politique de redémarrage et dépendances vérifiées ; docker compose config sans avertissement"
+      ],
+      "branch": "feature/US-044-049-docker-hardening",
+      "commits": [
+        "33c99d9"
       ]
     },
     {
@@ -2826,6 +2836,145 @@
       ],
       "prs": [
         30
+      ]
+    },
+    {
+      "id": "BUG-002",
+      "epic": "EP-07",
+      "type": "bug",
+      "priority": "must",
+      "points": 3,
+      "sprint": "S5",
+      "component": "gateway",
+      "assignees": [
+        "mohamed",
+        "omar"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "C6"
+      ],
+      "title": "La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade)",
+      "story": "En tant qu'utilisateur, je veux que la panne d'un service ne bloque pas toute l'API et que les erreurs métier SOAP me parviennent.",
+      "acceptance": [
+        "Pendant une panne du Warranty Service, les déclarations via la Gateway sont acceptées (201, garantie UNKNOWN)",
+        "Le circuit assetService de la Gateway ne s'ouvre pas à cause du repli de l'Asset Service",
+        "Un SOAP Fault WARRANTY_NOT_FOUND traverse la Gateway tel quel (HTTP 500)",
+        "Tests GatewayTimeoutTest et GatewaySoapFaultTest"
+      ],
+      "commits": [
+        "df43b87",
+        "39bddbe"
+      ],
+      "prs": [
+        146
+      ]
+    },
+    {
+      "id": "US-076",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [
+        "US-067",
+        "US-075"
+      ],
+      "grading": [
+        "BONUS",
+        "C3",
+        "C4",
+        "C6"
+      ],
+      "title": "Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing)",
+      "story": "En tant que responsable IT, je veux un journal immuable de tous les événements métier (qui a fait quoi, quand) afin de tracer chaque action sur le parc et de prouver qu'aucune trace n'a été modifiée.",
+      "acceptance": [
+        "Consommateur RabbitMQ lié à assetpilot.events avec la clé # (tous les événements), idempotent sur l'eventId",
+        "Event Store PostgreSQL append-only (Flyway) : aucun UPDATE ni DELETE, contrôlé par un trigger",
+        "Chaîne de hachage : chaque entrée stocke le SHA-256 de l'entrée précédente ; VerifyChain détecte toute falsification",
+        "gRPC (audit.proto) : QueryAuditTrail (unaire) et ReplayEvents(from) en server streaming",
+        "SOAP (audit.xsd + WSDL) : ExportAuditTrail(période) pour un auditeur externe, réponse signée WS-Security (XML Signature)",
+        "Conteneur Docker, base dédiée, health check, traces Jaeger et métriques Prometheus",
+        "Tests : Testcontainers (PostgreSQL + RabbitMQ), test de falsification détectée, test du replay"
+      ],
+      "branch": "feature/US-076-audit-service"
+    },
+    {
+      "id": "US-077",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "done",
+      "refs": [],
+      "depends_on": [
+        "US-076"
+      ],
+      "grading": [
+        "BONUS",
+        "C1",
+        "C2",
+        "C6"
+      ],
+      "title": "Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS",
+      "story": "En tant que responsable IT, je veux un tableau de bord qui agrège les indicateurs du parc en une seule requête afin de piloter les pannes, les garanties et les licences sans multiplier les appels.",
+      "acceptance": [
+        "Projections CQRS (read models) : stats par équipement, KPI d'intervention (temps moyen, pannes), garanties qui expirent, usage des licences",
+        "Projections mises à jour en continu depuis RabbitMQ et reconstruites par replay via gRPC (Audit.ReplayEvents)",
+        "API GraphQL /graphql (schéma reporting.graphqls) : le client choisit les champs ; DataLoader contre le problème N+1",
+        "Démo : vider les read models puis reconstruire le tableau de bord à l'identique",
+        "Route /graphql exposée par la Gateway, protégée par JWT (rôle IT)",
+        "Page Tableau de bord dans le front React",
+        "Tests : projections (unitaires), requêtes GraphQL (GraphQlTester), rebuild (Testcontainers)"
+      ],
+      "branch": "feature/US-077-reporting-service"
+    },
+    {
+      "id": "US-078",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S5",
+      "component": "infra",
+      "assignees": [
+        "mohamed"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-067"
+      ],
+      "grading": [
+        "BONUS",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "title": "Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP)",
+      "story": "En tant que service IT, je veux gérer les licences logicielles (produits, sièges, affectations, échéances) afin de savoir qui utilise quoi et de libérer automatiquement les sièges quand un équipement est retiré.",
+      "acceptance": [
+        "REST /api/v1/licenses (OpenAPI) avec HATEOAS niveau 3 : liens affecter / libérer / renouveler selon l'état (DISPONIBLE, AFFECTÉE, EXPIRÉE)",
+        "gRPC (license.proto) pour Asset : CheckSeats et ReleaseLicensesForEmployee",
+        "Client SOAP vers un éditeur logiciel externe simulé : ActivateLicense (contrat WSDL/XSD)",
+        "Événements license.assigned, license.released, license.expiring publiés via l'outbox",
+        "Saga chorégraphiée : asset.retired consommé, sièges libérés, license.released publié (compensation en cas d'échec)",
+        "Conteneur Docker, base dédiée, route Gateway, traces et métriques",
+        "Tests : liens HATEOAS selon l'état, gRPC, saga de bout en bout (Testcontainers)"
       ]
     }
   ],

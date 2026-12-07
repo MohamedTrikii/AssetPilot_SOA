@@ -16,8 +16,8 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 26 / 29 tâches terminées · 64,8 / 68,3 points (part réelle, tâches partagées divisées)  
-**Innovation :** 15 tâche(s) terminée(s) · 79,5 points, en plus du travail minimum
+**Travail minimum :** 27 / 30 tâches terminées · 66,3 / 69,8 points (part réelle, tâches partagées divisées)  
+**Innovation :** 17 tâche(s) terminée(s) · 95,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
 
@@ -49,6 +49,7 @@
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Ibrahim | feature/database-postgresql |
 | US-038 | Tester les routes de la Gateway | 3 | avec Omar | feature/api-gateway |
 | US-062 | Supervision des services avec Prometheus et Grafana | 7 | seul | feature/monitoring |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | 3 | avec Omar | — |
 
 ### Terminé — innovation (en plus du travail minimum)
 
@@ -69,6 +70,8 @@
 | US-072 | Alerte d’expiration de garantie et notifications par email | 3 | seul | feature/warranty-expiry-alerts |
 | US-073 | Supervision de RabbitMQ et démonstration de résilience des notifications | 3 | seul | feature/rabbitmq-monitoring |
 | US-075 | Outbox transactionnelle pour les événements RabbitMQ | 5 | seul | feature/transactional-outbox |
+| US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | 8 | seul | feature/US-076-audit-service |
+| US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | 8 | seul | feature/US-077-reporting-service |
 
 ### Reste à faire
 
@@ -77,6 +80,7 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
+| US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Could have | 🔵 À faire | — |
 
 <a id="omar"></a>
 
@@ -84,7 +88,7 @@
 
 **Rôle :** API Gateway · GitHub @oyr1234  
 **En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
-**Travail minimum :** 15 / 21 tâches terminées · 23,5 / 35 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 18 / 22 tâches terminées · 31 / 36,5 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -103,9 +107,12 @@
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
 | US-038 | Tester les routes de la Gateway | 3 | avec Mohamed | feature/api-gateway |
+| US-044 | Alléger les images Docker des services | 3 | seul | feature/US-044-049-docker-hardening |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | 5 | seul | feature/api-gateway |
 | US-047 | Réponses d'erreur homogènes de la Gateway | 3 | seul | feature/api-gateway |
 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | seul | feature/api-gateway |
+| US-049 | Durcir le docker-compose.yml | 3 | seul | feature/US-044-049-docker-hardening |
+| BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | 3 | avec Mohamed | — |
 
 ### Reste à faire
 
@@ -114,8 +121,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-044 | Alléger les images Docker des services | Should have | 🔵 À faire | — |
-| US-049 | Durcir le docker-compose.yml | Should have | 🔵 À faire | — |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
 
 <a id="ibrahim"></a>

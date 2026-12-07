@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Contrat SOAP du journal d'audit (US-076) : export d'une période pour un auditeur externe.
+  La réponse est signée WS-Security (XML Signature RSA-SHA256 sur le Body et le Timestamp) :
+  l'auditeur vérifie avec le certificat public du service que rien n'a été modifié en transit.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://assetpilot.com/audit/v1"
+           targetNamespace="http://assetpilot.com/audit/v1"
+           elementFormDefault="qualified">
+
+    <xs:element name="ExportAuditTrailRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <!-- Période sur la date de l'action (occurredAt) : début inclus, fin exclue -->
+                <xs:element name="from" type="xs:dateTime"/>
+                <xs:element name="to" type="xs:dateTime"/>
+                <xs:element name="typePrefix" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ExportAuditTrailResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="from" type="xs:dateTime"/>
+                <xs:element name="to" type="xs:dateTime"/>
+                <xs:element name="exportedAt" type="xs:dateTime"/>
+                <xs:element name="count" type="xs:int"/>
+                <!-- Résultat de la vérification de toute la chaîne au moment de l'export -->
+                <xs:element name="chainValid" type="xs:boolean"/>
+                <xs:element name="headHash" type="xs:string"/>
+                <xs:element name="entry" type="tns:AuditEntry" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="AuditEntry">
+        <xs:sequence>
+            <xs:element name="sequence" type="xs:long"/>
+            <xs:element name="eventId" type="xs:string"/>
+            <xs:element name="type" type="xs:string"/>
+            <xs:element name="source" type="xs:string"/>
+            <xs:element name="actor" type="xs:string" minOccurs="0"/>
+            <xs:element name="subject" type="xs:string" minOccurs="0"/>
+            <xs:element name="occurredAt" type="xs:dateTime"/>
+            <xs:element name="recordedAt" type="xs:dateTime"/>
+            <xs:element name="payload" type="xs:string"/>
+            <xs:element name="previousHash" type="tns:Sha256"/>
+            <xs:element name="hash" type="tns:Sha256"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="Sha256">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9a-f]{64}"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

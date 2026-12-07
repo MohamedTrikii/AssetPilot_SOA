@@ -1,0 +1,22 @@
+# Même incident après le correctif de la Gateway (PR #146) : time limiter de 15 s
+# Warranty Service arrêté, 6 déclarations via la Gateway
+
+essai 1 : HTTP 201 en 7.352943 s
+essai 2 : HTTP 201 en 4.786416 s
+essai 3 : HTTP 201 en 0.043595 s
+essai 4 : HTTP 201 en 0.062489 s
+essai 5 : HTTP 201 en 0.471206 s
+essai 6 : HTTP 201 en 0.061345 s
+
+# Garantie renvoyée par la dernière déclaration
+{
+  "assetTag": "AST-TN-1845",
+  "covered": false,
+  "status": "UNKNOWN",
+  "expiryDate": null,
+  "coverageType": null,
+  "message": "Garantie non vérifiée : Warranty Service temporairement indisponible (circuit ouvert)",
+  "verified": false
+}
+
+# Circuit 'warranty' de l'Asset Service : OPEN

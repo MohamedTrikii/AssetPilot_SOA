@@ -1,0 +1,113 @@
+# Tableau de bord d'AssetPilot (US-077) : côté lecture CQRS.
+# Le client demande exactement les champs qu'il affiche, en une seule requête.
+# Les dates sont au format ISO-8601 (DateTime : instant UTC, Date : jour).
+
+scalar DateTime
+scalar Date
+
+type Query {
+  "Vue d'ensemble du parc : chiffres clés, équipements les plus en panne, garanties, licences"
+  dashboard: Dashboard!
+
+  "Statistiques par équipement, triées"
+  equipments(first: Int = 20, orderBy: EquipmentOrder = FAILURES_DESC): [EquipmentStats!]!
+
+  "Un équipement par son étiquette d'inventaire (assetId)"
+  equipment(assetId: ID!): EquipmentStats
+
+  "Indicateurs des demandes de maintenance et interventions"
+  interventionKpi: InterventionKpi!
+
+  "Garanties qui expirent dans les N prochains jours"
+  expiringWarranties(withinDays: Int = 30): [Warranty!]!
+
+  "Occupation des licences logicielles"
+  licenseUsage: [LicenseUsage!]!
+
+  "État des projections (événements appliqués, dernière reconstruction)"
+  projectionStatus: ProjectionStatus!
+}
+
+type Mutation {
+  "Vide les read models et les reconstruit en rejouant le journal d'audit (Audit.ReplayEvents)"
+  rebuildProjections: RebuildResult!
+}
+
+enum EquipmentOrder {
+  FAILURES_DESC
+  ASSIGNMENTS_DESC
+  RECENT_ACTIVITY
+  ASSET_ID
+}
+
+type Dashboard {
+  equipmentCount: Int!
+  assignedEquipmentCount: Int!
+  totalFailures: Int!
+  interventionKpi: InterventionKpi!
+  topFailingEquipments(limit: Int = 5): [EquipmentStats!]!
+  expiringWarranties(withinDays: Int = 30): [Warranty!]!
+  licenseUsage: [LicenseUsage!]!
+}
+
+type EquipmentStats {
+  assetId: ID!
+  name: String
+  holderEmployeeId: ID
+  holderName: String
+  assignmentCount: Int!
+  failureCount: Int!
+  completedInterventions: Int!
+  lastActivityAt: DateTime
+  "Demandes de maintenance encore ouvertes (chargées par lot : DataLoader)"
+  openRequests: Int!
+  "Dernière garantie connue (chargée par lot : DataLoader)"
+  warranty: Warranty
+}
+
+type InterventionKpi {
+  totalRequests: Int!
+  openRequests: Int!
+  completed: Int!
+  cancelled: Int!
+  escalated: Int!
+  "Délai moyen entre la déclaration de la panne et la planification d'une intervention"
+  averageMinutesToSchedule: Float
+  "Délai moyen entre la déclaration de la panne et la fin de l'intervention"
+  averageMinutesToResolve: Float
+}
+
+type Warranty {
+  assetId: ID!
+  equipmentName: String
+  contractNumber: String
+  provider: String
+  coverageType: String
+  endDate: Date
+  "Jours restants (négatif si déjà expirée)"
+  daysLeft: Int
+}
+
+type LicenseUsage {
+  licenseId: ID!
+  productName: String!
+  seatsTotal: Int!
+  seatsUsed: Int!
+  seatsAvailable: Int!
+  "Taux d'occupation, de 0 à 1"
+  usageRate: Float!
+  expiresOn: Date
+}
+
+type ProjectionStatus {
+  eventsApplied: Int!
+  lastEventAt: DateTime
+  lastRebuildAt: DateTime
+  lastRebuildEvents: Int!
+}
+
+type RebuildResult {
+  replayedEvents: Int!
+  projectedEvents: Int!
+  durationMs: Int!
+}
