@@ -88,7 +88,7 @@
 
 **Rôle :** API Gateway · GitHub @oyr1234  
 **En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
-**Travail minimum :** 18 / 22 tâches terminées · 31 / 36,5 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 19 / 22 tâches terminées · 33 / 36,5 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -112,6 +112,7 @@
 | US-047 | Réponses d'erreur homogènes de la Gateway | 3 | seul | feature/api-gateway |
 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | seul | feature/api-gateway |
 | US-049 | Durcir le docker-compose.yml | 3 | seul | feature/US-044-049-docker-hardening |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | 2 | seul | docs/US-051-depannage |
 | BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | 3 | avec Mohamed | — |
 
 ### Reste à faire
@@ -121,7 +122,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
 
 <a id="ibrahim"></a>
 
@@ -129,7 +129,7 @@
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
 **En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · contrats regroupés (docs/contracts) · Newman · Testcontainers PostgreSQL · démo de panne  
-**Travail minimum :** 24 / 28 tâches terminées · 46,8 / 52,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 25 / 28 tâches terminées · 48,8 / 52,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 2 tâche(s) terminée(s) · 7,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -159,6 +159,7 @@
 | US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | 3 | seul | feature/warranty-soap |
 | US-054 | Valider et journaliser les messages SOAP (intercepteurs) | 3 | seul | feature/warranty-soap |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | 5 | seul | feature/asset-register-warranty |
+| US-056 | Schéma d'architecture final | 2 | seul | — |
 | US-060 | Exposer en REST les garanties qui expirent bientôt | 3 | avec Yessine | feature/warranty-expiring-list |
 
 ### Terminé — innovation (en plus du travail minimum)
@@ -175,7 +176,6 @@
 | US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
 | US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
-| US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
 
 <a id="yessine"></a>
 
