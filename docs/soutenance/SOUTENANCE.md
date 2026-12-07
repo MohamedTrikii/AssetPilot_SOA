@@ -25,6 +25,7 @@ Le découpage (qui présente quoi) est dans le [rapport](../rapport/RAPPORT.md#q
 ## 2. Trente minutes avant
 
 1. Fermer les applications gourmandes (autres fenêtres VS Code, projets qui tournent, onglets inutiles). La stack utilise environ 3,5 Go.
+   Aucun autre projet Docker ne doit tourner : `docker ps` ne doit lister que des conteneurs `assetpilot-*`. Un autre projet peut occuper un port d'AssetPilot (constaté : 8180, celui de Keycloak) et lui prendre la mémoire nécessaire.
 2. Partir de données propres : `docker compose down -v`, puis `docker compose up -d`.
 3. Attendre que tout soit `healthy` (2 à 3 minutes) : `docker compose ps`.
 4. Front-end : `cd frontend; npm run dev`, puis se connecter sur http://localhost:5173 (compte d'un membre, rôle ADMIN).
