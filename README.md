@@ -88,9 +88,9 @@ flowchart TB
     MS -. "maintenance.* (outbox)" .-> MQ
     MQ -. "maintenance.intervention.completed · cancelled" .-> AS
     MQ -. "maintenance.request.created → escalade (TTL)" .-> MS
-    MQ -. "asset.# · maintenance.#" .-> NS
+    MQ -. "notifications : asset.# · maintenance.#" .-> NS
     MQ -. "# (tous les événements)" .-> AU
-    MQ -. "asset.# · maintenance.#" .-> RS
+    MQ -. "projections CQRS" .-> RS
 
     NS -- "SMTP" --> MH
 
