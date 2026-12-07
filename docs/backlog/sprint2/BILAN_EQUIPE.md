@@ -7,11 +7,11 @@
 
 | Indicateur | Valeur |
 |---|---:|
-| Tâches terminées | 72 / 80 (90 %) |
-| Points terminés | 291 / 323 (90 %) |
+| Tâches terminées | 74 / 80 (93 %) |
+| Points terminés | 297 / 323 (92 %) |
 | 🔵 À faire | 2 |
-| 🟡 En cours | 6 |
-| 🟢 Terminée | 72 |
+| 🟡 En cours | 4 |
+| 🟢 Terminée | 74 |
 
 ## Ce que chacun a fait
 
@@ -30,11 +30,11 @@ Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la 
 
 | Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 27 / 30 | 66,3 | 69,8 | 95 % | 36 % | US-033, US-034, US-035 |
-| **Omar Ezzeddine** | API Gateway | 16 / 22 | 25 | 36,5 | 68 % | 14 % | US-033, US-034, US-035, US-044, US-049, US-051 |
+| **Mohamed Triki** | Maintenance Service (gRPC) | 27 / 30 | 66,3 | 69,8 | 95 % | 35 % | US-033, US-034, US-035 |
+| **Omar Ezzeddine** | API Gateway | 18 / 22 | 31 | 36,5 | 85 % | 16 % | US-033, US-034, US-035, US-051 |
 | **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 24 / 28 | 46,8 | 52,3 | 89 % | 25 % | US-033, US-034, US-035, US-056 |
 | **Yessine Koubaa** | Asset Service (REST) | 22 / 25 | 46,8 | 50,3 | 93 % | 25 % | US-033, US-034, US-035 |
-| **Équipe** | | 53 / 60 | 185 | 209 | 89 % | 100 % | |
+| **Équipe** | | 55 / 60 | 191 | 209 | 91 % | 100 % | |
 
 ## Innovation par membre (en plus du travail minimum)
 
@@ -57,7 +57,7 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | Sprint 1 – Architecture & REST | 2026-11-15 → 2026-11-22 | 10 / 10 | 33 / 33 (100 %) |
 | Sprint 2 – SOAP, gRPC & appels | 2026-11-23 → 2026-11-29 | 10 / 10 | 40 / 40 (100 %) |
 | Sprint 3 – Intégration & qualité | 2026-11-30 → 2026-12-06 | 15 / 15 | 48 / 48 (100 %) |
-| Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 15 / 17 | 58 / 64 (91 %) |
+| Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 17 / 17 | 64 / 64 (100 %) |
 | Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 20 / 26 | 108 / 134 (81 %) |
 
 ## Obligatoire restant (Must have)
