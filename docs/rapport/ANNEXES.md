@@ -216,11 +216,11 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 | Ibrahim Ben Abdallah | 24 / 28 | 89 % | 2 tâches (Testcontainers, notifications temps réel) | communes + US-056 (schéma d'architecture) |
 | Omar Ezzeddine | 15 / 22 | 64 % | — | communes + US-044, US-049, US-051 (Docker) |
 
-### B.3 Qui présente quoi à la soutenance (10/12/2026)
+### B.3 Parties de la soutenance et responsables
 
-Chaque membre présente et défend la partie qu'il a réalisée ; les questions individuelles portent d'abord sur elle.
+La démonstration (10/12/2026) est faite par **une seule personne**, d'un bout à l'autre ([scénario](../soutenance/SCENARIO_DEMO.pdf)). Chaque partie garde un responsable : celui qui l'a réalisée, et sur qui portent d'abord les questions individuelles.
 
-| Temps | Membre | Partie présentée | Démonstration en direct |
+| Temps | Responsable | Partie | Démonstration en direct |
 |---|---|---|---|
 | 2 min | Mohamed Triki | Problème, architecture, choix des protocoles | `docker compose up`, Grafana : tous les services UP |
 | 3 min | Yessine Koubaa | Asset Service (REST) : ressources, codes HTTP, validation, OpenAPI, ETag | Swagger via la Gateway ; inventaire du parc tunisien dans le front-end ; erreur 400 / 404 / 409 |

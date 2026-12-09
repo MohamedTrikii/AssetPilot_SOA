@@ -1,7 +1,7 @@
 # Soutenance AssetPilot — guide de l'équipe (US-035)
 
 Soutenance le **10/12/2026** : 15 minutes de démonstration, puis questions individuelles sur papier.
-Le scénario pas à pas (clics, commandes, phrases clés) est dans [SCENARIO_DEMO.pdf](SCENARIO_DEMO.pdf). Le découpage (qui présente quoi) est dans le [rapport](../rapport/RAPPORT.md#qui-présente-quoi-à-la-soutenance-10122026) ; ce document donne les commandes, la liste de vérification, le plan B et les questions types.
+La démonstration est faite par **une seule personne** ; le scénario pas à pas (clics, commandes, phrases clés, transitions) est dans [SCENARIO_DEMO.pdf](SCENARIO_DEMO.pdf). Le membre responsable de chaque partie (pour les questions individuelles) est dans l'[annexe B.3 du rapport](../rapport/ANNEXES.md#b3-parties-de-la-soutenance-et-responsables). Ce document donne les commandes, la liste de vérification, le plan B et les questions types.
 
 ---
 
@@ -46,12 +46,12 @@ Le scénario pas à pas (clics, commandes, phrases clés) est dans [SCENARIO_DEM
 
 ## 3. Déroulé et commandes
 
-### 0:00 — Problème et architecture (Mohamed, 2 min)
+### 0:00 — Problème et architecture (2 min)
 
 - Le schéma du README ([source](../architecture/architecture.mmd)) : 6 services métier + Gateway, une base par service, REST / SOAP / gRPC / RabbitMQ / GraphQL.
 - `docker compose ps` : tout est `healthy` ; Grafana : tous les services `UP`.
 
-### 2:00 — Asset Service, REST (Yessine, 3 min)
+### 2:00 — Asset Service, REST (3 min)
 
 - Swagger via la Gateway ; inventaire du parc dans le front-end.
 - Erreurs propres (Problem Details) :
@@ -61,7 +61,7 @@ Le scénario pas à pas (clics, commandes, phrases clés) est dans [SCENARIO_DEM
   ```
 - ETag et verrouillage optimiste : une mise à jour avec un `If-Match` périmé est refusée (`412`), sans `If-Match` (`428`).
 
-### 5:00 — Warranty Service, SOAP (Ibrahim, 3 min)
+### 5:00 — Warranty Service, SOAP (3 min)
 
 - WSDL via la Gateway ; XSD écrit avant le code (*contract-first*).
 - `CheckWarranty` sur `AST-001`, puis SOAP Fault `WARRANTY_NOT_FOUND` sur `AST-005` :
@@ -69,14 +69,14 @@ Le scénario pas à pas (clics, commandes, phrases clés) est dans [SCENARIO_DEM
   curl -s -X POST localhost:8083/ws -H 'Content-Type: text/xml' -d '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:v1="http://assetpilot.com/warranty/v1"><soapenv:Body><v1:CheckWarrantyRequest><v1:assetId>AST-005</v1:assetId></v1:CheckWarrantyRequest></soapenv:Body></soapenv:Envelope>'
   ```
 
-### 8:00 — Maintenance gRPC, Audit et Reporting (Mohamed, 3 min)
+### 8:00 — Maintenance gRPC, Audit et Reporting (3 min)
 
 - Déclarer une panne dans le front-end : REST → SOAP (garantie) → gRPC (demande) → RabbitMQ (notification et email dans MailHog).
 - Suivi en direct de l'intervention (streaming gRPC relayé en SSE) ; transition interdite → `409` (`FAILED_PRECONDITION` côté gRPC).
 - Jaeger : la trace de la déclaration traverse Gateway, Asset, Warranty et Maintenance.
 - GraphiQL : `{ dashboard { equipmentCount totalFailures } }` ; le journal d'audit est une chaîne SHA-256 vérifiable.
 
-### 11:00 — Gateway et résilience (Omar, 3 min)
+### 11:00 — Gateway et résilience (3 min)
 
 ```bash
 ./scripts/demo-resilience.sh
@@ -85,7 +85,7 @@ Le script arrête `warranty-service`, déclare des pannes (acceptées avec la ga
 
 À montrer aussi : `docker compose stop asset-service`, puis `GET /api/v1/equipments` via la Gateway → `503` Problem Details (repli de la Gateway) ; `docker compose start asset-service`.
 
-### 14:00 — Difficultés, limites, pistes (tous, 1 min)
+### 14:00 — Difficultés, limites, pistes (1 min)
 
 Voir la section 6 du rapport : premier appel « à froid », panne en cascade corrigée, dépendance absente seulement en production, BUG-001 ; une seule instance par service, pas de Kubernetes.
 
