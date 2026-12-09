@@ -15,7 +15,7 @@ Les sorties terminal complètes sont dans [captures/](captures/) ; pour tout rej
 **Ce qu'on observe.** Dans Grafana, le panneau « État des services » montre les 5 services **UP**. Le tableau complet affiche le trafic, les erreurs, la latence p95, l'état des circuit breakers et les files RabbitMQ.
 
 ![État nominal des services dans Grafana](captures/00-grafana-etat-nominal.png)
-*Figure 1 — Grafana, 25/11 : Gateway, Asset, Warranty et Maintenance **UP** ; les deux circuit breakers de l'Asset Service (`maintenance`, `warranty`) sont **CLOSED** ; aucune erreur 5xx.*
+*Figure 1 — Tableau Grafana d'AssetPilot : les 7 services **UP** (barres vertes), les 5 circuit breakers **CLOSED**, puis les requêtes et les erreurs par seconde de chaque service.*
 
 ![Trafic par service dans Grafana](captures/00-grafana-trafic.png)
 *Figure 2 — Grafana, 26/11 à 12:32:50 : les requêtes par seconde de chaque service. Le pic correspond à des appels de la démo qui traversent Gateway → Asset → Warranty.*

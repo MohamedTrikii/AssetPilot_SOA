@@ -6,7 +6,7 @@ Mini-projet *Architecture SOA et Services Web* — Dr. Ing. Ghada Feki
 Équipe : Mohamed Triki · Omar Ezzeddine · Ibrahim Ben Abdallah · Yessine Koubaa
 Dépôt : https://github.com/MohamedTrikii/AssetPilot_SOA · Soutenance : 10 décembre 2026
 
-> Toutes les preuves de la section 5 viennent de la vraie stack Docker : `scripts/rapport/scenario-tunisie.sh` (cas réel) et `scripts/rapport/captures.sh` (cas 0 à 7).
+> Toutes les captures et réponses de la section 5 viennent de la vraie stack Docker, jouée les 2 et 9 décembre 2026 : rien n'est simulé ni retouché, les captures sont seulement recadrées pour rester lisibles à l'impression.
 
 ---
 
@@ -26,7 +26,7 @@ Une contrainte forte guide l'architecture : **une panne d'un composant ne doit p
 
 <img src="../architecture/architecture-simple.png" alt="Schéma d'architecture d'AssetPilot" style="max-height:60mm">
 
-*Figure A — Architecture simplifiée. Flèches pleines : appels directs (protocole indiqué) ; pointillés : événements. Schéma détaillé (ports, bases, supervision) : [architecture.mmd](../architecture/architecture.mmd).*
+*Figure A — Architecture simplifiée. Flèches pleines : appels directs (protocole indiqué) ; pointillés : événements. Schéma détaillé (ports, bases, supervision) : `docs/architecture/architecture.mmd`.*
 
 L'application est découpée en **six services**, un par métier. Chacun a **sa propre base de données** et ne lit jamais celle d'un autre : ils communiquent uniquement par contrat ou par événement.
 
@@ -100,10 +100,8 @@ Tous les services sont écrits en **Java 17 avec Spring Boot 3.3** (la Gateway u
 | **Resilience4j** | Asset Service : timeout (SOAP : 2 s de connexion, 3 s de lecture ; gRPC : deadline de 3 s) ; **retry** (3 tentatives, attente de 300 ms puis backoff exponentiel) ; **circuit breaker** (ouvert à 50 % d'échecs sur 10 appels, 15 s avant HALF_OPEN) ; **repli** (garantie `UNKNOWN`) | Une panne d'un service ne doit pas se propager ni bloquer l'utilisateur |
 | **RabbitMQ 3.13** | Exchange `assetpilot.events`, files durables et DLQ, outbox, messages différés pour l'escalade des tickets non pris en charge | Découpler les producteurs des consommateurs ; ne perdre aucun événement |
 | **Docker + Docker Compose** | Dockerfile multi-étapes par service (build Maven, puis image JRE 17 **Alpine** avec le jar Spring Boot **en couches**, utilisateur non root) ; `docker compose up` démarre 7 services, 6 bases et l'infrastructure, avec healthchecks, volumes, ordre de démarrage, réseaux séparés et **limites CPU / mémoire** par conteneur | Un démarrage identique sur toutes les machines, en une seule commande ; des images ~20 % plus légères et un Compose proche de la production |
-| **Configuration externalisée** | URL, ports et identifiants injectés par variables d'environnement (`.env`, modèle `.env.example`) ; découverte des services par le DNS de Docker Compose ; logs sur la sortie standard | Aucun secret en dur ; le même conteneur tourne partout |
-| **Spring Boot Actuator** | `/actuator/health`, `/actuator/prometheus`, `/actuator/circuitbreakers` | Sondes de vie pour Docker, métriques et état de la résilience |
-| **Prometheus + Grafana** | Prometheus collecte les métriques Micrometer toutes les 5 s ; le tableau Grafana provisionné montre l'état des services, le trafic, les erreurs, la latence p95, les circuit breakers et les files RabbitMQ | Voir une panne en quelques secondes et prouver le comportement de la résilience |
-| **Micrometer Tracing + OpenTelemetry + Jaeger** | Chaque requête porte un identifiant de trace propagé en HTTP, SOAP et gRPC ; spans exportés en OTLP vers Jaeger ; identifiant de corrélation dans les logs | Suivre une requête à travers les services et trouver l'appel lent ou en échec |
+| **Configuration externalisée + Actuator** | URL, ports et identifiants injectés par variables d'environnement (`.env`) ; découverte des services par le DNS de Docker Compose ; `/actuator/health`, `/actuator/prometheus`, `/actuator/circuitbreakers` | Aucun secret en dur, le même conteneur tourne partout ; sondes de vie pour Docker |
+| **Prometheus + Grafana + Jaeger** | Métriques Micrometer collectées toutes les 5 s, tableau Grafana provisionné (services, trafic, erreurs, latence p95, circuit breakers, files RabbitMQ) ; identifiant de trace propagé en HTTP, SOAP et gRPC, spans exportés en OTLP vers Jaeger | Voir une panne en quelques secondes et suivre une requête à travers les services (figures 1, 3, 4, 9) |
 | **Keycloak 26** | Comptes de l'équipe (administrateurs) et compte de démonstration (employé), avec rôles ; la Gateway vérifie le JWT, le front-end se connecte en OpenID Connect | Une authentification centralisée et standard, plutôt que développée à la main |
 | **React + Vite + MUI** | Front-end qui n'appelle que la Gateway : écrans équipements, employés, affectations, interventions (suivi en direct), portail employé, notifications | Démontrer les parcours métier sur une vraie interface |
 | **Tests : JUnit, `@WebMvcTest`, Spring WS Test, gRPC in-process, Spring GraphQL Test, Testcontainers, Newman** | Tests unitaires et de couche web ; tests d'intégration par protocole ; PostgreSQL et RabbitMQ réels avec Testcontainers ; collection Postman rejouée par Newman | Vérifier chaque protocole et la persistance dans des conditions proches de la production |
@@ -112,17 +110,13 @@ Tous les services sont écrits en **Java 17 avec Spring Boot 3.3** (la Gateway u
 
 ### 3.9 Images Docker allégées et Compose durci (US-044, US-049)
 
-**Images.** L'image d'exécution est passée de `eclipse-temurin:17-jre-jammy` (Ubuntu) à `eclipse-temurin:17-jre-alpine`. Le jar Spring Boot est extrait en couches (`-Djarmode=tools extract --layers`) : dépendances, loader, dépendances SNAPSHOT et code applicatif sont copiés dans quatre couches Docker distinctes. Modifier le code ne reconstruit et ne retransfère plus que la dernière couche (environ 200 Ko), au lieu d'un jar de 60 Mo. Les fichiers de l'application appartiennent à root : le processus, lancé sous l'utilisateur `app`, ne peut pas les modifier.
-
-Sur les sept services, les images passent de 3 669 Mo à 2 909 Mo (**−21 %**, détail en annexe C).
-
-**Compose.** Limites de CPU et de mémoire sur chaque conteneur (services Java : 1 CPU et 768 Mo ; PostgreSQL : 0,5 CPU et 256 Mo). Avec ces limites, toute la stack est `healthy`, sans redémarrage ni arrêt pour manque de mémoire (au plus 372 Mo sur 768 Mo). Les bases ne sont plus exposées sur l'hôte, sauf avec `docker-compose.dev.yml` (sur `127.0.0.1`).
+Image d'exécution `eclipse-temurin:17-jre-alpine` au lieu d'Ubuntu, jar Spring Boot extrait en quatre couches (une modification du code ne retransfère que ~200 Ko au lieu de 60 Mo), processus non root : les sept images passent de 3 669 Mo à 2 909 Mo (**−21 %**). Chaque conteneur a des limites de CPU et de mémoire (services Java : 1 CPU, 768 Mo ; toute la stack reste `healthy` avec au plus 372 Mo utilisés), et les bases ne sont plus exposées sur l'hôte. Détail en annexe C.
 
 ---
 
 ## 4. Qui a fait quoi
 
-Chaque membre est responsable d'un service et a participé aux tâches communes : Gateway, tests, Docker et documentation. Source : [backlog.json](../backlog/backlog.json), détail tâche par tâche dans [CONTRIBUTIONS.md](../backlog/sprint2/CONTRIBUTIONS.md). Chaque tâche est reliée à sa branche, sa Pull Request et ses commits : la contribution de chacun est visible dans l'historique Git.
+Chaque membre est responsable d'un service et a participé aux tâches communes : Gateway, tests, Docker et documentation. Source : `docs/backlog/backlog.json`, détail tâche par tâche dans `docs/backlog/sprint2/CONTRIBUTIONS.md`. Chaque tâche est reliée à sa branche, sa Pull Request et ses commits : la contribution de chacun est visible dans l'historique Git.
 
 | Membre | Rôle | Ce qu'il a fait |
 |---|---|---|
@@ -131,7 +125,7 @@ Chaque membre est responsable d'un service et a participé aux tâches communes 
 | **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | Contrat **XSD contract-first** et WSDL ; opérations `CheckWarranty`, `GetWarrantyDetails`, `RegisterWarranty`, `ListExpiringWarranties` ; **SOAP Faults** métier ; intercepteurs de validation et de journalisation ; garantie enregistrée à la création d'un équipement ; Newman en CI ; script de démo de panne ; contrats regroupés dans `docs/contracts` ; tests d'intégration PostgreSQL (Testcontainers) ; notifications en temps réel dans le front-end |
 | **Yessine Koubaa** | Asset Service (REST) | CRUD équipements et employés, affectations et historique ; validation et erreurs centralisées (RFC 7807) ; orchestration REST → SOAP (garantie) et REST → gRPC (maintenance) ; déclaration de panne de bout en bout ; verrouillage optimiste et **ETag** ; OpenAPI ; tests `@WebMvcTest` ; guide API pour le front-end ; recommandation d'équipements disponibles |
 
-Parcours de l'interface et des outils : [annexe E](ANNEXES.md#annexe-e--parcours-de-linterface-et-des-outils-9-décembre-2026). Branches, Pull Requests et avancement de chacun : [annexe B](ANNEXES.md#annexe-b--traçabilité-du-travail). Plan de la soutenance : [docs/soutenance](../soutenance/SOUTENANCE.md).
+Parcours complet de l'interface et des outils en captures : annexe E. Branches, Pull Requests et avancement de chacun : annexe B.
 
 ---
 
@@ -140,27 +134,28 @@ Parcours de l'interface et des outils : [annexe E](ANNEXES.md#annexe-e--parcours
 | Critère (points) | Ce que l'énoncé demande | Où le trouver dans AssetPilot |
 |---|---|---|
 | 1. Conception (3) | Sujet riche, services autonomes, protocoles justifiés, schéma exact | Sections 1 et 2 : 6 services métier + Gateway, une base par service, tableau des protocoles, figure A |
-| 2. REST (3) | URI et verbes, codes HTTP, validation, `@RestControllerAdvice`, OpenAPI, `/api/v1` | Asset Service (§3.2), [openapi.yaml](../openapi/openapi.yaml), Swagger via la Gateway |
+| 2. REST (3) | URI et verbes, codes HTTP, validation, `@RestControllerAdvice`, OpenAPI, `/api/v1` | Asset Service (§3.2), `docs/openapi/openapi.yaml`, Swagger via la Gateway |
 | 3. gRPC (2,5) | `.proto` versionné, RPC unaire et streaming, statuts, deadline | Maintenance (§3.4) : package `v1`, `TrackInterventionStatus` en streaming, `FAILED_PRECONDITION` / `NOT_FOUND`, deadline de 3 s ; aussi Notification et Audit |
 | 4. SOAP (2,5) | XSD avant le code, WSDL, ≥ 2 opérations, SOAP Fault | Warranty (§3.3) : 4 opérations, Fault `WARRANTY_NOT_FOUND` (cas 3) ; Audit : export SOAP signé |
 | 5. Docker (3) | Dockerfiles multi-stage, Compose complet, une seule commande | Un Dockerfile multi-stage par service (JRE Alpine, jar en couches) ; `docker-compose.yml` : réseaux, volumes, healthchecks, `depends_on: service_healthy`, limites CPU / mémoire, bases non exposées ; cas 0 |
 | 6. Cloud-native et résilience (3) | Config externalisée, sans état, Actuator, logs ; timeout, retry ou CB avec repli démontrés | `.env` / variables d'environnement, Actuator ; Resilience4j démontré par une panne réelle (cas réel tunisien, cas 4 et 5) |
 | 7. Code et tests (1,5) | Couches, tests unitaires et d'intégration, historique Git de chacun | Tests par protocole (WebMvc, Spring WS, gRPC in-process, GraphQL), Testcontainers, Newman en CI ; une branche et une PR par tâche |
-| 8. Documentation et soutenance (1,5) | README complet, rapport, démo fluide | [README](../../README.md) (lancement, ports, exemples), ce rapport et ses [annexes](ANNEXES.md), [plan de soutenance](../soutenance/SOUTENANCE.md) |
+| 8. Documentation et soutenance (1,5) | README complet, rapport, démo fluide | README (lancement, ports, exemples), ce rapport et ses annexes, plan et scénario de soutenance (`docs/soutenance`) |
 | Bonus (+2) | Démontrés, pas seulement mentionnés | RabbitMQ (cas 6), JWT Keycloak sur la Gateway (activé par défaut : connexion du compte `demo` puis d'un administrateur), traçage Jaeger (cas 7), CI GitHub Actions, Testcontainers |
 
-**Données de démonstration.** Au premier `docker compose up` (ou après `docker compose down -v`), les bases sont vides et les services chargent le parc de la PME tunisienne. Il compte 25 équipements avec leurs contrats de garantie, dont trois qui expirent dans moins de 30 jours. S'y ajoutent 15 employés répartis entre le siège du Lac 2, Sfax, Sousse et Radès, et 13 affectations, dont une restituée. Quatre tickets de maintenance passent par le vrai parcours SOAP → gRPC → RabbitMQ. Les membres de l'équipe sont administrateurs ; le compte `demo` est un employé qui utilise le portail.
+**Données de démonstration.** Au premier `docker compose up`, les services chargent le parc de la PME : 25 équipements avec leurs garanties (trois expirent dans moins de 30 jours), 15 employés répartis entre Tunis, Sfax, Sousse et Radès, 13 affectations et 4 tickets de maintenance passés par le vrai parcours SOAP → gRPC → RabbitMQ.
 
 ## 5. Cas réels : démonstrations et captures
 
-Tous les cas ont été joués sur la stack lancée par `docker compose up`, chaque appel passant par l'API Gateway (`http://localhost:8083`). Ce chapitre en garde l'essentiel ; l'[annexe A](ANNEXES.md#annexe-a--cas-réels--démonstrations-complètes) contient les 25 captures et toutes les preuves (sorties terminal dans [captures/](captures/), rejouables par `./scripts/rapport/captures.sh`).
+Tous les cas ont été joués sur la stack lancée par `docker compose up`, chaque appel passant par l'API Gateway (`http://localhost:8083`). Chaque cas montre l'écran réel ou la réponse réelle obtenue. Les sorties complètes sont en annexe A et rejouables par `./scripts/rapport/captures.sh`.
 
 ### Cas 0 — La stack démarre et tout est au vert
 
 `docker compose up -d --build` démarre 7 services, 6 bases PostgreSQL et l'infrastructure. Grafana montre tous les services **UP** et les circuit breakers **CLOSED**.
 
-![État nominal des services dans Grafana](captures/00-grafana-etat-nominal.png)
-*Figure 1 — Grafana : services UP, circuits `maintenance` et `warranty` CLOSED, aucune erreur 5xx.*
+<img src="captures/00-grafana-etat-nominal.png" alt="Grafana, état nominal" class="fig">
+
+*Figure 1 — Tableau Grafana d'AssetPilot : les 7 services **UP** (barres vertes), les 5 circuit breakers **CLOSED**, puis les requêtes et les erreurs par seconde de chaque service.*
 
 ### Cas réel — Une entreprise tunisienne : de l'achat d'un portable à la panne serveur
 
@@ -180,12 +175,14 @@ Le siège (Tunis, Lac 2) gère le parc de l'agence de Sfax. Scénario joué le 0
 
 *Figure 2 — Le cas réel dans l'application : à gauche, la fiche du portable de Sfax avec sa garantie `Active` lue en SOAP ; à droite, l'intervention clôturée (`Terminée`), suivie en temps réel par streaming gRPC.*
 
-![Trace Jaeger de la déclaration](captures/tn-30-jaeger-trace.png)
+<img src="captures/tn-30-jaeger-trace.png" alt="Trace Jaeger de la déclaration" style="max-height:72mm">
+
 *Figure 3 — Jaeger : une seule déclaration de panne traverse **5 services** (24 spans, 404 ms) : Gateway → Asset → Warranty (SOAP) → Maintenance (gRPC) → Notification.*
 
 **L'incident.** `docker compose stop warranty-service` simule la panne du serveur de garanties ; l'agence continue de déclarer des pannes.
 
-![Circuits pendant la panne](captures/tn-24-grafana-circuits-etat.png)
+<img src="captures/tn-24-grafana-circuits-etat.png" alt="Circuits pendant la panne" style="max-height:38mm">
+
 *Figure 4 — Le circuit `warranty` de l'Asset Service passe OPEN puis HALF_OPEN ; les circuits de la Gateway restent CLOSED : la panne ne se propage pas.*
 
 **Ce que ce cas nous a appris : une panne en cascade corrigée.** La première fois, **toutes** les déclarations recevaient 503 : le circuit breaker de la Gateway n'avait pas de *time limiter* et coupait chaque appel au bout de 1 s (valeur par défaut), alors que le premier appel de l'Asset Service prend quelques secondes avant son repli. Après 5 coupures, le circuit de la Gateway s'ouvrait et toute l'API était refusée. Correctif (PR #146) : time limiter et délai de lecture de 15 s sur la route Asset, et un test qui reproduit le problème (`GatewayTimeoutTest`).
@@ -195,29 +192,94 @@ Le siège (Tunis, Lac 2) gère le parc de l'agence de Sfax. Scénario joué le 0
 | Déclarations 1 à 5 | 503 en ~1,0 s | **201** (7,4 s puis 4,8 s, le temps que le circuit s'ouvre) |
 | Déclaration 6 | 503 en 14 ms : circuit de la **Gateway** ouvert, toute l'API refusée | **201 en 61 ms** : circuit `warranty` de l'Asset Service ouvert, garantie `UNKNOWN` |
 
-Preuve : [tn-08-incident-apres-correctif.txt](captures/tn-08-incident-apres-correctif.txt). Cette leçon justifie la règle : **le délai d'un appelant doit toujours être plus long que le pire cas de l'appelé, repli compris.**
+Preuve complète en annexe A. Cette leçon justifie la règle : **le délai d'un appelant doit toujours être plus long que le pire cas de l'appelé, repli compris.**
 
-### Cas 1 à 3 — Les trois protocoles et leurs erreurs
+### Cas 1 — REST : créer un équipement (Asset Service)
 
-- **Bout en bout (REST → SOAP → gRPC).** `POST /api/v1/equipments/1/maintenance-requests` : garantie vérifiée par SOAP, demande et intervention créées par gRPC, **201** et équipement `IN_MAINTENANCE` ([01-panne-nominale.txt](captures/01-panne-nominale.txt)).
-- **Règle métier gRPC.** `SCHEDULED → COMPLETED` est refusé en `FAILED_PRECONDITION`, traduit en **409** Problem Details ; une intervention inconnue donne `NOT_FOUND` → **404** ([02-grpc-transition-refusee.txt](captures/02-grpc-transition-refusee.txt)).
-- **SOAP Fault.** `GetWarrantyDetails` sur `AST-999` renvoie un Fault `WARRANTY_NOT_FOUND` avec un `ServiceFault` défini dans le XSD. Au premier essai, la Gateway le masquait en 503 (elle prenait tout HTTP 500 pour une panne) ; corrigé dans la PR #146 ([03-soap-fault.txt](captures/03-soap-fault.txt)).
+L'administrateur remplit le formulaire « Nouvel équipement » : `POST /api/v1/equipments`. Le service valide les champs (`@Valid`), répond **201 Created** et enregistre en même temps la garantie auprès du Warranty Service (SOAP `RegisterWarranty`). Un champ manquant donne **400** et un identifiant inconnu **404**, toujours au format Problem Details.
+
+<img src="captures/r1-rest-creation.png" alt="Équipement créé" class="fig">
+
+*Figure 5 — Résultat réel (9/12/2026) : `AST-DEMO-8179` créé, statut « Disponible », version `"equipment-27-v0"` renvoyée dans l'en-tête **ETag** (verrouillage optimiste).*
+
+### Cas 2 — SOAP : lire une garantie et recevoir un SOAP Fault (Warranty Service)
+
+L'onglet « Garantie » d'un équipement déclenche l'appel SOAP `CheckWarranty` de l'Asset Service vers le Warranty Service.
+
+<img src="captures/r2-soap-garantie.png" alt="Garantie lue en SOAP" class="fig">
+
+*Figure 6 — Le portable `AST-006` est couvert jusqu'au 7 août 2029 (HP Care Pack, distributeur agréé de Tunis) : réponse SOAP réelle, affichée telle quelle.*
+
+Sur un équipement sans contrat (`AST-999`), `GetWarrantyDetails` renvoie un **SOAP Fault** dont le détail est défini dans le XSD. Réponse réelle, abrégée :
+
+    <SOAP-ENV:Fault>
+      <faultcode>SOAP-ENV:Client</faultcode>
+      <faultstring>WARRANTY_NOT_FOUND</faultstring>
+      <detail><ns2:ServiceFault>
+        <ns2:errorCode>WARRANTY_NOT_FOUND</ns2:errorCode>
+        <ns2:errorMessage>Aucune garantie trouvée pour l'équipement avec l'identifiant : AST-999</ns2:errorMessage>
+      </ns2:ServiceFault></detail>
+    </SOAP-ENV:Fault>
+
+Au premier essai, la Gateway masquait ce Fault en 503 (elle prenait tout HTTP 500 pour une panne) ; corrigé dans la PR #146.
+
+### Cas 3 — gRPC : déclarer une panne et la suivre en direct (Maintenance Service)
+
+Une employée de l'agence de Sousse a renversé du café sur le clavier du portable `AST-009`. Un seul clic sur « Déclarer une panne » enchaîne **REST → SOAP → gRPC** : l'Asset Service vérifie la garantie (SOAP), puis crée la demande et planifie l'intervention (gRPC `CreateMaintenanceRequest`, `ScheduleIntervention`).
+
+<img src="captures/r3-grpc-panne.png" alt="Panne déclarée" class="fig">
+
+*Figure 7 — Résultat réel : à gauche, la garantie vérifiée en SOAP (`Active`, pièces uniquement) ; à droite, la demande et l'intervention créées en gRPC (`Planifiée` le 10/12/2026 à 09:00). L'équipement passe « En maintenance ».*
+
+<img src="captures/r4-grpc-suivi.png" alt="Suivi en temps réel" class="fig">
+
+*Figure 8 — Le technicien clique « Démarrer » : la transition `Planifiée → En cours` s'affiche aussitôt dans « Suivi en temps réel », alimenté par le RPC **server-streaming** `TrackInterventionStatus` et relayé au navigateur en SSE.*
+
+Une transition interdite est refusée par une règle métier gRPC (`FAILED_PRECONDITION`), que l'Asset Service traduit en **409**. Réponse réelle à `PATCH …/interventions/{id}/status` avec `COMPLETED` sur une intervention encore planifiée :
+
+    HTTP/1.1 409
+    Content-Type: application/problem+json
+    {"status":409, "title":"Erreur du service maintenance-service",
+     "detail":"Transition interdite : SCHEDULED -> COMPLETED (autorisées : [IN_PROGRESS, CANCELLED])",
+     "remoteCode":"FAILED_PRECONDITION"}
+
+Une intervention inconnue donne `NOT_FOUND`, traduit en **404**.
 
 ### Cas 4 à 6 — Pannes : la Gateway et la messagerie tiennent
 
-- **Warranty Service arrêté** : déclarations acceptées avec la garantie `UNKNOWN` (repli), circuit OPEN puis CLOSED (cas réel ci-dessus).
-- **Asset Service arrêté** : la Gateway répond **503** au format Problem Details avec un `traceId`, sans attente ; 200 dès le redémarrage ([05-gateway-503.txt](captures/05-gateway-503.txt)).
-- **Notification Service arrêté** : 20 pannes déclarées (une toutes les 3 s), toutes en **201** ; les événements publiés par l'outbox **s'accumulent** dans RabbitMQ (20 en attente, aucun perdu) puis sont tous livrés au redémarrage : 18 → 38 notifications non lues, DLQ vide ([06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt)).
+- **Warranty Service arrêté** : déclarations acceptées avec la garantie `UNKNOWN` (repli), circuit OPEN puis CLOSED (cas réel ci-dessus, figure 4).
+- **Asset Service arrêté** : la Gateway répond aussitôt, sans attendre :
+
+        HTTP/1.1 503
+        {"status":503, "title":"Service Unavailable",
+         "detail":"The requested service is temporarily unavailable.",
+         "instance":"/api/v1/equipments", "traceId":"3870dcf8c48cbe9d51482c16bf0f60a5"}
+
+    Dès le redémarrage du service, la même requête renvoie 200.
+
+- **Notification Service arrêté** : 20 pannes déclarées (une toutes les 3 s), toutes en **201**. Les événements publiés par l'outbox **s'accumulent** dans RabbitMQ (20 en attente, aucun perdu), puis sont tous livrés au redémarrage : 18 → 38 notifications non lues, file de rejet vide.
 
 ![File RabbitMQ des notifications](captures/06-grafana-notifications-file.png)
-*Figure 5 — Grafana, file `notification-service.events` : le Notification Service s'arrête (vert à 0), les 20 événements s'accumulent un par un (orange), puis la file se vide d'un coup à son redémarrage.*
+*Figure 9 — Grafana, file `notification-service.events` : le Notification Service s'arrête (vert à 0), les 20 événements s'accumulent un par un (orange), puis la file se vide d'un coup à son redémarrage.*
 
 ![MailHog après la reprise](captures/06-mailhog-apres-reprise.png)
-*Figure 6 — MailHog : juste après le redémarrage, les 20 emails « Nouvelle demande de maintenance » arrivent au service IT.*
+*Figure 10 — MailHog : juste après le redémarrage, les 20 emails « Nouvelle demande de maintenance » arrivent au service IT.*
 
-### Cas 7 et 8 — Traçage, audit et tableau de bord
+### Cas 7 — Sécurité : chaque rôle voit ce qui le concerne (Gateway + Keycloak)
 
-Le même `traceId` relie la trace Jaeger (figure 3), les logs et les réponses d'erreur. Les événements des cas précédents sont journalisés par l'Audit Service : `QueryAuditTrail` rend l'historique complet d'un équipement, `VerifyChain` confirme que la chaîne SHA-256 est intacte. La requête GraphQL `dashboard` donne les 25 équipements, les KPI des interventions et les garanties qui expirent ; la mutation `rebuildProjections` vide les read models et les reconstruit par replay gRPC du journal, avec le même résultat. Le journal est la source de vérité, le tableau de bord une vue reconstructible (CQRS).
+Sans jeton, la Gateway répond **401** ; avec un rôle insuffisant, **403**. Connectée avec le compte `demo` (rôle `EMPLOYEE`), l'employée n'a plus que le portail : ses équipements et ses tickets.
+
+<img src="captures/r5-portail-employe.png" alt="Portail employé" class="fig-small">
+
+*Figure 11 — Compte employé : menu réduit et seul l'équipement qui lui est affecté (`AST-001`), avec le bouton « Déclarer une panne ».*
+
+### Cas 8 — Audit et tableau de bord CQRS (GraphQL)
+
+Les événements des cas précédents sont journalisés par l'Audit Service : `QueryAuditTrail` rend l'historique complet d'un équipement, `VerifyChain` confirme que la chaîne SHA-256 est intacte. Le Reporting Service répond au tableau de bord par **une seule requête GraphQL** ; la mutation `rebuildProjections` reconstruit ces chiffres par replay gRPC du journal, avec le même résultat (CQRS : le journal est la source de vérité).
+
+<img src="captures/r6-graphiql.png" alt="Requête GraphQL du tableau de bord" class="fig-medium">
+
+*Figure 12 — GraphiQL (Reporting Service) : la requête `dashboard` à gauche, la réponse réelle à droite : 28 équipements, 29 pannes dont 22 escaladées, et les trois équipements qui tombent le plus souvent en panne.*
 
 ---
 
@@ -225,23 +287,22 @@ Le même `traceId` relie la trace Jaeger (figure 3), les logs et les réponses d
 
 ### Difficultés rencontrées
 
+Les deux difficultés les plus instructives ont été découvertes en jouant les cas réels et sont détaillées en section 5 : la **panne en cascade** de la Gateway (cas réel) et le **SOAP Fault masqué** en 503 (cas 2), toutes deux corrigées avec un test de non-régression (PR #146). Les autres :
+
 | Difficulté | Ce qui se passait | Solution retenue |
 |---|---|---|
-| **Délais en cascade** (découvert en jouant le cas réel) | La Gateway coupait à 1 s alors que le repli de l'Asset Service prend quelques secondes : 503 pour tout le monde, puis circuit de la Gateway ouvert | Time limiter et délai de lecture de la Gateway plus longs que le pire cas de l'Asset Service ; test de non-régression (PR #146) |
-| **SOAP Faults masqués** (découvert en jouant le cas 3) | En SOAP 1.1, un Fault métier est renvoyé en HTTP 500 ; la route `/ws` de la Gateway le prenait pour une panne et renvoyait un 503 générique | Seuls 502, 504, les connexions refusées et les délais dépassés comptent comme des pannes ; test de non-régression (PR #146) |
 | **Premier appel « à froid »** | Juste après `docker compose up`, le premier appel gRPC peut dépasser la deadline de 3 s (`DEADLINE_EXCEEDED`, HTTP 504) | La deadline joue son rôle et l'erreur est propre ; avant la démo, on préchauffe les services (étape 0 du scénario) |
 | **Ne perdre aucun événement** | Publier dans RabbitMQ après la transaction peut perdre un événement si le service tombe entre les deux | Outbox transactionnelle relayée vers RabbitMQ, avec file de rejet (DLQ) |
 | **Événement reçu deux fois** | RabbitMQ garantit « au moins une fois » ; un replay du journal renvoie aussi des événements déjà vus | Consommateurs idempotents : chaque `eventId` n'est appliqué qu'une fois (audit, reporting) |
 | **Dépendance absente en production seulement** | Le Reporting Service passait ses tests, mais ne démarrait pas dans Docker : le client gRPC référence `InProcessChannelBuilder`, sorti de `grpc-core` depuis gRPC 1.58, et `grpc-inprocess` n'était déclaré que pour les tests | Dépendance en portée compile (comme dans l'Asset Service) ; vérifié en lançant la vraie stack, pas seulement les tests |
-| **Données perdues au redémarrage** | Les bases H2 en mémoire étaient vidées à chaque redémarrage Docker (BUG-001) | Une base PostgreSQL par service, avec un volume Docker et des migrations Flyway |
 
-Autres difficultés : [annexe D](ANNEXES.md#annexe-d--autres-difficultés-rencontrées).
+Autres difficultés (dont les données perdues au redémarrage, BUG-001) : annexe D.
 
 ### Limites
 
 - Une seule instance par service : pas de répartition de charge ni de haute disponibilité.
 - Comptes Keycloak de développement (mot de passe = prénom), realm réimporté à chaque recréation du conteneur : en production, mots de passe forts et base Keycloak persistante.
-- Côté service IT, la liste de tous les tickets n'a pas d'écran dédié : on suit les interventions ouvertes depuis le navigateur, le portail employé (« mes tickets ») et les KPI du tableau de bord GraphQL.
+- Côté service IT, pas d'écran listant tous les tickets (suivi par le portail et les KPI GraphQL).
 - La clé de signature du journal d'audit est une clé de démonstration embarquée ; en production, elle viendrait d'un coffre de secrets.
 - Pas de déploiement Kubernetes ni d'alerting automatique.
 
@@ -250,13 +311,8 @@ Autres difficultés : [annexe D](ANNEXES.md#annexe-d--autres-difficultés-rencon
 - **Application mobile** (en préparation) : elle consommera la même Gateway, en REST pour les actions (déclarer une panne, suivre un ticket) et en GraphQL pour le tableau de bord, sans nouveau service.
 - Kubernetes : plusieurs réplicas, probes de vie et de disponibilité, mise à l'échelle automatique.
 - Alertes Prometheus (service DOWN, circuit OPEN) envoyées au service IT.
-- Borner le repli de garantie côté Asset Service (time limiter global sur l'appel SOAP), pour que la première réponse pendant une panne arrive en moins de 3 s.
 - Tests de contrat (Pact) entre l'Asset Service et ses fournisseurs, et tests de charge pour régler les seuils des circuit breakers sur des mesures réelles.
 
 ## 7. Conclusion
 
-AssetPilot couvre le besoin de départ. Une PME suit son parc, ses garanties et ses pannes, et une panne d'un composant ne bloque pas les autres : quand le système de garanties tombe, l'agence de Sfax déclare quand même sa panne, et le circuit se referme seul au retour du service.
-
-Le projet utilise chaque style là où il apporte quelque chose. REST sert les clients web et mobiles, SOAP le partenaire fournisseur avec un contrat strict, gRPC les échanges internes rapides et le suivi en flux continu. Les événements RabbitMQ portent tout ce qui peut attendre. Les deux derniers services, l'audit infalsifiable et le tableau de bord CQRS, se sont ajoutés sans modifier les producteurs d'événements, ce qui montre que le découpage tient.
-
-Ce que nous retenons surtout, ce sont les problèmes découverts en jouant de vrais scénarios plutôt qu'en lisant le code : la panne en cascade de la Gateway, le SOAP Fault masqué, l'identifiant de type différent d'un service à l'autre. Chaque fois, la correction s'accompagne d'un test qui reproduit le problème. La suite naturelle est l'application mobile au-dessus de la même Gateway, puis un déploiement Kubernetes.
+AssetPilot couvre le besoin de départ : une PME suit son parc, ses garanties et ses pannes, et une panne d'un composant ne bloque pas les autres. Chaque style est utilisé là où il apporte quelque chose : REST pour les clients web, SOAP pour le partenaire fournisseur, gRPC pour les échanges internes et le suivi en direct, RabbitMQ pour tout ce qui peut attendre. L'audit et le tableau de bord CQRS se sont ajoutés sans modifier les producteurs d'événements, ce qui montre que le découpage tient. Nous retenons surtout les problèmes découverts en jouant de vrais scénarios (panne en cascade, SOAP Fault masqué), chacun corrigé avec un test qui le reproduit. La suite naturelle : l'application mobile sur la même Gateway, puis Kubernetes.
