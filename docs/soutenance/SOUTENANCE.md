@@ -96,7 +96,8 @@ Voir la section 6 du rapport : premier appel « à froid », panne en cascade co
 | Un service `unhealthy` | `docker compose restart <service>`, et continuer avec la partie suivante pendant qu'il redémarre |
 | `504` au premier appel | Normal à froid : relancer l'appel |
 | `401` dans le terminal | `source scripts/lib/auth.sh` n'a pas été chargé (ou jeton expiré après 15 min : le recharger) |
-| Docker plante ou la machine sature | Basculer sur les **captures** du rapport (section 5, dossier [captures](../rapport/captures)) : elles viennent de la vraie stack |
+| Docker plante ou la machine sature | Basculer sur [CAPTURES.pdf](CAPTURES.pdf) ([source](CAPTURES.md)) : 40 captures de la vraie stack, une partie par service et par technologie, dans l'ordre de ce déroulé |
+| GraphiQL reste sur « Loading… » | La page de Spring for GraphQL 1.3 charge `graphiql` sur unpkg sans version, et la version 6 n'a plus ce fichier. Montrer la capture 32 de [CAPTURES.pdf](CAPTURES.pdf) ou la requête `curl` sur `/graphql` |
 | Le front-end ne répond plus | Montrer la même chose avec Swagger ou `curl` |
 
 ## 5. Questions types (chacun doit savoir répondre à toutes)
