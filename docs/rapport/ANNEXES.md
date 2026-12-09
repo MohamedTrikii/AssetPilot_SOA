@@ -156,14 +156,14 @@ Preuves : [05-gateway-503.txt](captures/05-gateway-503.txt) · [05-gateway-retou
 
 ### Cas 6 — Échec : le Notification Service est arrêté, aucun message n'est perdu
 
-**Contexte.** `docker compose stop notification-service`, puis 5 pannes déclarées (`scripts/demo-notifications.sh`).
-**Ce qu'on observe.** Les 5 déclarations réussissent (201) : elles ne dépendent pas du Notification Service. Les événements, publiés par l'**outbox** transactionnelle, **s'accumulent** dans la file RabbitMQ `notification-service.events` (5 messages en attente). Au redémarrage, la file se vide, et le service IT passe de 53 à 58 notifications non lues : **les 5 sont livrées**.
+**Contexte.** `docker compose stop notification-service`, puis 20 pannes déclarées, une toutes les 3 s (`COUNT=20 DELAY=3 HOLD=30 ./scripts/demo-notifications.sh`, sortie : [06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt)).
+**Ce qu'on observe.** Les 20 déclarations réussissent (201) : elles ne dépendent pas du Notification Service. Les événements, publiés par l'**outbox** transactionnelle, **s'accumulent** dans la file RabbitMQ `notification-service.events` (20 messages en attente). Au redémarrage, la file se vide, et le service IT passe de 18 à 38 notifications non lues : **les 20 sont livrées**, la DLQ reste vide.
 
-![File RabbitMQ](captures/06-grafana-rabbitmq-file.png)
-*Figure 22 — Messages en attente par file : `notification-service.events` (en bleu) monte à 5 pendant l'arrêt du service, puis redescend à 0 à son redémarrage.*
+![File RabbitMQ des notifications](captures/06-grafana-notifications-file.png)
+*Figure 22 — Panneau « Notifications — file RabbitMQ pendant une panne » : le service s'arrête (vert à 0), les 20 événements s'accumulent (orange), puis la file se vide à son redémarrage.*
 
-![Débit RabbitMQ](captures/06-grafana-rabbitmq-debit.png)
-*Figure 23 — Débit des messages et nombre de consommateurs par file.*
+![MailHog après la reprise](captures/06-mailhog-apres-reprise.png)
+*Figure 23 — MailHog : les 20 emails « Nouvelle demande de maintenance » arrivent au service IT juste après la reprise.*
 
 Preuve : [06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt).
 

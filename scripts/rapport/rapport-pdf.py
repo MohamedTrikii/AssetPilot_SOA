@@ -32,7 +32,7 @@ BROWSERS = [
 
 
 def main() -> None:
-    body = markdown.markdown(SRC.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc", "sane_lists"])
+    body = markdown.markdown(SRC.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc", "sane_lists", "md_in_html"])
     html = f"<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><style>{css}</style></head><body>{body}</body></html>"
     browser = next((b for b in BROWSERS if pathlib.Path(b).exists() or shutil.which(b)), None)
     if browser is None:

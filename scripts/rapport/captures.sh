@@ -157,9 +157,8 @@ rec 05-gateway-retour.txt "Après redémarrage" curl -s -o /dev/null -w "HTTP %{
 
 # ---------------------------------------------------------------- 6. RabbitMQ
 step "6. Panne du Notification Service : les événements attendent dans RabbitMQ"
-rec 06-rabbitmq-notifications.txt "Démonstration US-073 (scripts/demo-notifications.sh)" bash -c "COUNT=5 ./scripts/demo-notifications.sh 2>&1 | sed 's/\x1b\[[0-9;]*m//g'"
-panel 06-grafana-rabbitmq-file.png 9 10m
-panel 06-grafana-rabbitmq-debit.png 10 10m
+rec 06-rabbitmq-notifications.txt "Démonstration US-073 (scripts/demo-notifications.sh)" bash -c "COUNT=20 DELAY=3 HOLD=30 ./scripts/demo-notifications.sh 2>&1 | sed 's/\x1b\[[0-9;]*m//g'"
+panel 06-grafana-notifications-file.png 11 6m
 
 # ---------------------------------------------------------------- 7. traçage, emails
 step "7. Traçage distribué (Jaeger) et emails (MailHog)"

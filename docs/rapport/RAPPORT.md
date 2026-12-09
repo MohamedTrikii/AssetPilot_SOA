@@ -24,36 +24,34 @@ Une contrainte forte guide l'architecture : **une panne d'un composant ne doit p
 
 ## 2. Architecture et découpage en services
 
-<img src="../architecture/architecture.png" alt="Schéma d'architecture d'AssetPilot" style="max-height:95mm">
+<img src="../architecture/architecture-simple.png" alt="Schéma d'architecture d'AssetPilot" style="max-height:60mm">
 
-*Figure A — Architecture d'AssetPilot. Chaque service a sa propre base PostgreSQL. Flèches pleines : appels synchrones (protocole indiqué) ; pointillés : événements RabbitMQ ; traits épais : accès à la base. Source : [architecture.mmd](../architecture/architecture.mmd).*
+*Figure A — Architecture simplifiée. Flèches pleines : appels directs (protocole indiqué) ; pointillés : événements. Schéma détaillé (ports, bases, supervision) : [architecture.mmd](../architecture/architecture.mmd).*
 
-| Service | Protocole exposé | Port | Responsabilité | Base |
-|---|---|---|---|---|
-| API Gateway | REST (Spring Cloud Gateway) | 8083 | Point d'entrée unique, routage, CORS, JWT, repli 503 | — |
-| Asset Service | REST + OpenAPI | 8081 | Équipements, employés, affectations, orchestration SOAP et gRPC | PostgreSQL `assetdb` |
-| Warranty Service | SOAP (contract-first XSD/WSDL) | 8082 | Garanties fournisseur, SOAP Faults métier | PostgreSQL `warrantydb` |
-| Maintenance Service | gRPC (unaire + streaming) | 9090 | Demandes de maintenance, interventions, cycle de vie, escalade | PostgreSQL `maintenancedb` |
-| Notification Service | gRPC + RabbitMQ | 9092 | Notifications, emails et messagerie à partir des événements | PostgreSQL `notificationdb` |
-| Audit Service | gRPC + SOAP signé + RabbitMQ | 9093 / 8086 | Journal d'audit infalsifiable (Event Sourcing, chaîne SHA-256) | PostgreSQL `auditdb` (ajout seul) |
-| Reporting Service | GraphQL + RabbitMQ | 8087 | Tableau de bord (CQRS) : projections reconstruites depuis le journal d'audit | PostgreSQL `reportingdb` |
+L'application est découpée en **six services**, un par métier. Chacun a **sa propre base de données** et ne lit jamais celle d'un autre : ils communiquent uniquement par contrat ou par événement.
 
-Infrastructure : RabbitMQ (événements, outbox, DLQ), Keycloak (authentification), Prometheus et Grafana (supervision), Jaeger (traçage), MailHog (emails de test).
-Contrats : [OpenAPI](../contracts/openapi.yaml) · [maintenance.proto](../contracts/maintenance.proto) · [warranty.xsd](../contracts/warranty.xsd) · [warranty.wsdl](../contracts/warranty.wsdl) · [audit.proto](../../audit-service/src/main/proto/assetpilot/audit/v1/audit.proto) · [audit.xsd](../../audit-service/src/main/resources/xsd/audit.xsd) · [reporting.graphqls](../../reporting-service/src/main/resources/graphql/reporting.graphqls).
+<div style="page-break-inside:avoid" markdown="1">
 
-**Pourquoi ce découpage.** Chaque service correspond à un domaine qui a son propre rythme de changement et sa propre source de données : l'inventaire appartient à l'entreprise, les garanties au fournisseur, les interventions au service IT. Ils ne partagent aucune base : ils se parlent par contrat (OpenAPI, WSDL, `.proto`) ou par événement. L'identifiant métier commun est l'étiquette d'inventaire (`assetTag`, par exemple `AST-012`). Il n'y a donc pas de clé étrangère entre bases.
-
-**Appels réels entre services.** La figure A les montre tous : Asset appelle Warranty en SOAP (`CheckWarranty`, `RegisterWarranty`, `ListExpiringWarranties`), Maintenance et Notification en gRPC (unaire et streaming, relayé en SSE au navigateur) ; Reporting rejoue le journal de l'Audit en gRPC streaming ; tout le reste passe par l'exchange RabbitMQ `assetpilot.events`.
-
-**Choix des protocoles.**
-
-| Style | Où | Pourquoi ce style ici |
+| Service | Rôle | Protocole |
 |---|---|---|
-| REST | Asset Service, Gateway | Exposition au navigateur et au futur client mobile : simple, lisible, documenté en OpenAPI, cache HTTP possible |
-| SOAP | Warranty Service | Simule le système d'un fournisseur (partenaire externe) : contrat strict XSD/WSDL dont n'importe quel partenaire génère son client, erreurs standardisées (SOAP Fault) |
-| gRPC | Maintenance, Notification, Audit | Échanges internes fréquents et typés, binaire compact sur HTTP/2, deadlines, et **streaming** pour suivre une intervention sans interroger en boucle |
-| Événements | RabbitMQ | Ce qui ne doit pas bloquer l'utilisateur (notifier, journaliser, compter) part en asynchrone : un consommateur arrêté ne fait échouer aucune déclaration |
-| GraphQL | Reporting Service | Un écran de tableau de bord (web ou mobile) demande en une seule requête exactement les agrégats qu'il affiche |
+| Asset | Gérer les équipements, les employés et les affectations | REST |
+| Warranty | Gérer les garanties (simule le système du fournisseur) | SOAP |
+| Maintenance | Suivre les pannes et les interventions | gRPC |
+| Notification | Prévenir les utilisateurs (alertes, emails) | gRPC + événements |
+| Audit | Garder un journal infalsifiable de tout ce qui se passe | gRPC + événements |
+| Reporting | Fournir les chiffres du tableau de bord | GraphQL |
+
+</div>
+
+Autour : l'**API Gateway** (porte d'entrée unique du navigateur), **Keycloak** (connexion et rôles) et **RabbitMQ** (transport des événements).
+
+**Pourquoi ces protocoles.**
+
+- **REST** pour ce que le navigateur appelle : simple et documenté (OpenAPI).
+- **SOAP** pour les garanties, car c'est un partenaire externe : contrat strict (WSDL) et erreurs normalisées.
+- **gRPC** entre services internes : rapide, typé, et en *streaming* pour suivre une intervention en direct.
+- **GraphQL** pour le tableau de bord : une seule requête renvoie exactement les chiffres affichés.
+- **Événements RabbitMQ** pour ce qui ne doit pas bloquer l'utilisateur (notifier, journaliser, compter) : si un service est arrêté, l'action de l'utilisateur réussit quand même.
 
 ## 3. Chaque service : comment il fonctionne et pourquoi ce choix
 
@@ -178,13 +176,17 @@ Le siège (Tunis, Lac 2) gère le parc de l'agence de Sfax. Scénario joué le 0
 | 5b | Il prend l'intervention, répare, puis la clôture | Maintenance (gRPC `UpdateInterventionStatus`) → RabbitMQ → Notification | 200 puis 200 ; l'équipement redevient `ASSIGNED` ; le service IT reçoit « Intervention planifiée », « Intervention terminée »… et les emails correspondants |
 | 6 | Le serveur du Warranty Service tombe pendant que l'agence déclare un clavier défaillant | Resilience4j (retry, circuit breaker, repli) | Déclaration acceptée, garantie `UNKNOWN` ; circuit `warranty` OPEN puis CLOSED au redémarrage |
 
+<div style="display:flex;gap:8px;align-items:flex-start;margin:4pt 0"><img src="captures/tn-11-front-garantie-zoom.png" alt="Fiche du portable AST-TN-1845" style="width:calc(50% - 4px);max-height:none;margin:0;border:1px solid #ddd"><img src="captures/tn-13-front-intervention-zoom.png" alt="Intervention terminée" style="width:calc(50% - 4px);max-height:none;margin:0;border:1px solid #ddd"></div>
+
+*Figure 2 — Le cas réel dans l'application : à gauche, la fiche du portable de Sfax avec sa garantie `Active` lue en SOAP ; à droite, l'intervention clôturée (`Terminée`), suivie en temps réel par streaming gRPC.*
+
 ![Trace Jaeger de la déclaration](captures/tn-30-jaeger-trace.png)
-*Figure 2 — Jaeger : une seule déclaration de panne traverse **5 services** (24 spans, 404 ms) : Gateway → Asset → Warranty (SOAP) → Maintenance (gRPC) → Notification.*
+*Figure 3 — Jaeger : une seule déclaration de panne traverse **5 services** (24 spans, 404 ms) : Gateway → Asset → Warranty (SOAP) → Maintenance (gRPC) → Notification.*
 
 **L'incident.** `docker compose stop warranty-service` simule la panne du serveur de garanties ; l'agence continue de déclarer des pannes.
 
 ![Circuits pendant la panne](captures/tn-24-grafana-circuits-etat.png)
-*Figure 3 — Le circuit `warranty` de l'Asset Service passe OPEN puis HALF_OPEN ; les circuits de la Gateway restent CLOSED : la panne ne se propage pas.*
+*Figure 4 — Le circuit `warranty` de l'Asset Service passe OPEN puis HALF_OPEN ; les circuits de la Gateway restent CLOSED : la panne ne se propage pas.*
 
 **Ce que ce cas nous a appris : une panne en cascade corrigée.** La première fois, **toutes** les déclarations recevaient 503 : le circuit breaker de la Gateway n'avait pas de *time limiter* et coupait chaque appel au bout de 1 s (valeur par défaut), alors que le premier appel de l'Asset Service prend quelques secondes avant son repli. Après 5 coupures, le circuit de la Gateway s'ouvrait et toute l'API était refusée. Correctif (PR #146) : time limiter et délai de lecture de 15 s sur la route Asset, et un test qui reproduit le problème (`GatewayTimeoutTest`).
 
@@ -205,14 +207,17 @@ Preuve : [tn-08-incident-apres-correctif.txt](captures/tn-08-incident-apres-corr
 
 - **Warranty Service arrêté** : déclarations acceptées avec la garantie `UNKNOWN` (repli), circuit OPEN puis CLOSED (cas réel ci-dessus).
 - **Asset Service arrêté** : la Gateway répond **503** au format Problem Details avec un `traceId`, sans attente ; 200 dès le redémarrage ([05-gateway-503.txt](captures/05-gateway-503.txt)).
-- **Notification Service arrêté** : 5 pannes déclarées, toutes en **201** ; les événements publiés par l'outbox **s'accumulent** dans RabbitMQ puis sont tous livrés au redémarrage (53 → 58 notifications non lues).
+- **Notification Service arrêté** : 20 pannes déclarées (une toutes les 3 s), toutes en **201** ; les événements publiés par l'outbox **s'accumulent** dans RabbitMQ (20 en attente, aucun perdu) puis sont tous livrés au redémarrage : 18 → 38 notifications non lues, DLQ vide ([06-rabbitmq-notifications.txt](captures/06-rabbitmq-notifications.txt)).
 
-![File RabbitMQ](captures/06-grafana-rabbitmq-file.png)
-*Figure 4 — La file `notification-service.events` monte à 5 messages pendant l'arrêt du service, puis redescend à 0.*
+![File RabbitMQ des notifications](captures/06-grafana-notifications-file.png)
+*Figure 5 — Grafana, file `notification-service.events` : le Notification Service s'arrête (vert à 0), les 20 événements s'accumulent un par un (orange), puis la file se vide d'un coup à son redémarrage.*
+
+![MailHog après la reprise](captures/06-mailhog-apres-reprise.png)
+*Figure 6 — MailHog : juste après le redémarrage, les 20 emails « Nouvelle demande de maintenance » arrivent au service IT.*
 
 ### Cas 7 et 8 — Traçage, audit et tableau de bord
 
-Le même `traceId` relie la trace Jaeger (figure 2), les logs et les réponses d'erreur. Les événements des cas précédents sont journalisés par l'Audit Service : `QueryAuditTrail` rend l'historique complet d'un équipement, `VerifyChain` confirme que la chaîne SHA-256 est intacte. La requête GraphQL `dashboard` donne les 25 équipements, les KPI des interventions et les garanties qui expirent ; la mutation `rebuildProjections` vide les read models et les reconstruit par replay gRPC du journal, avec le même résultat. Le journal est la source de vérité, le tableau de bord une vue reconstructible (CQRS).
+Le même `traceId` relie la trace Jaeger (figure 3), les logs et les réponses d'erreur. Les événements des cas précédents sont journalisés par l'Audit Service : `QueryAuditTrail` rend l'historique complet d'un équipement, `VerifyChain` confirme que la chaîne SHA-256 est intacte. La requête GraphQL `dashboard` donne les 25 équipements, les KPI des interventions et les garanties qui expirent ; la mutation `rebuildProjections` vide les read models et les reconstruit par replay gRPC du journal, avec le même résultat. Le journal est la source de vérité, le tableau de bord une vue reconstructible (CQRS).
 
 ---
 
