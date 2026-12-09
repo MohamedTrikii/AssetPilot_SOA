@@ -2,6 +2,7 @@
 
     py -m pip install markdown           # une seule fois
     py scripts/rapport/rapport-pdf.py    # docs/rapport/RAPPORT.md -> docs/rapport/RAPPORT.pdf
+    py scripts/rapport/rapport-pdf.py docs/soutenance/CAPTURES.md   # -> docs/soutenance/CAPTURES.pdf
 
 Le Markdown est converti en HTML (mise en page A4), puis imprimé en PDF par Chrome ou Edge sans interface.
 """
@@ -9,8 +10,8 @@ import pathlib, shutil, subprocess, sys, tempfile
 import markdown
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SRC = ROOT / "docs" / "rapport" / "RAPPORT.md"
-OUT = ROOT / "docs" / "rapport" / "RAPPORT.pdf"
+SRC = (ROOT / sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "docs" / "rapport" / "RAPPORT.md"
+OUT = SRC.with_suffix(".pdf")
 css = """
 @page { size: A4; margin: 18mm 16mm; }
 body { font-family: 'Segoe UI', Calibri, sans-serif; font-size: 10.5pt; line-height: 1.4; color: #111; }
