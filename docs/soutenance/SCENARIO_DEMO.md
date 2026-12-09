@@ -2,7 +2,7 @@
 
 # AssetPilot — Scénario de la démonstration
 
-**Soutenance du 10/12/2026** · 15 minutes de démonstration · 4 présentateurs · tout se passe sur la vraie stack Docker.
+**Soutenance du 10/12/2026** · 15 minutes de démonstration · **un seul présentateur**, aux commandes du début à la fin · tout se passe sur la vraie stack Docker.
 Préparation (la veille, 30 minutes avant) et questions types : [guide de soutenance](SOUTENANCE.md). Si la machine lâche : [CAPTURES.pdf](CAPTURES.pdf), dans le même ordre que ce scénario.
 
 ## Le fil rouge
@@ -12,19 +12,25 @@ Pendant la démo, on vit **une seule histoire** :
 
 > À l'agence de Sousse, le clavier du portable **AST-009** (Lenovo ThinkPad E14) ne répond plus après un café renversé. L'employé déclare la panne, le service IT planifie l'intervention, la suit en direct, discute avec l'employé et la clôture. Pendant ce temps, on fait tomber le serveur de garanties : l'application continue de fonctionner.
 
-| Minute | Partie | Qui | Ce que le jury voit |
-|---|---|---|---|
-| 0:00 | Problème et architecture | Mohamed | Schéma, stack `healthy`, Grafana au vert |
-| 2:00 | REST — Asset Service | Yessine | Inventaire, création d'un équipement, Swagger, erreurs propres |
-| 5:00 | SOAP — Warranty Service | Ibrahim | Garantie dans l'appli, WSDL, `CheckWarranty`, SOAP Fault |
-| 8:00 | gRPC, RabbitMQ, Audit, Reporting | Mohamed | La panne de AST-009 de bout en bout, suivi en direct, Jaeger, GraphiQL |
-| 11:00 | Gateway, sécurité, résilience | Omar | 401/403, panne du Warranty Service, circuit breaker, 503 |
-| 14:00 | Difficultés et conclusion | Tous | 3 difficultés, limites, pistes |
+| Minute | Partie | Ce que le jury voit |
+|---|---|---|
+| 0:00 | Problème et architecture | Schéma, stack `healthy`, Grafana au vert |
+| 2:00 | REST — Asset Service | Inventaire, création d'un équipement, Swagger, erreurs propres |
+| 5:00 | SOAP — Warranty Service | Garantie dans l'appli, WSDL, `CheckWarranty`, SOAP Fault |
+| 8:00 | gRPC, RabbitMQ, Audit, Reporting | La panne de AST-009 de bout en bout, suivi en direct, Jaeger, GraphiQL |
+| 11:00 | Gateway, sécurité, résilience | 401/403, panne du Warranty Service, circuit breaker, 503 |
+| 14:00 | Difficultés et conclusion | 3 difficultés, limites, pistes |
 
 **Comptes** (mot de passe = prénom) : `mohamed.triki` / `mohamed` (ADMIN) pour toute la démo ; `demo` / `demo` (EMPLOYEE) pour la sécurité.
 **Onglets ouverts dans l'ordre** : front-end, Swagger, WSDL, Grafana, Jaeger, MailHog, GraphiQL, terminal Git Bash (avec `source scripts/lib/auth.sh`).
 
-## 0:00 — Problème et architecture (Mohamed, 2 min)
+**Seul aux commandes : trois réflexes**
+
+- **Ne rien taper en direct** : toutes les commandes du scénario sont prêtes dans un fichier texte ouvert à côté du terminal ; on copie-colle.
+- **Parler pendant que ça charge** : chaque partie a une phrase « À dire » qui couvre l'attente (déclaration de panne, script de résilience).
+- **Agrandir** : zoom du navigateur à 125 %, police du terminal à 16 : le jury lit de loin.
+
+## 0:00 — Problème et architecture (2 min)
 
 **À l'écran**
 
@@ -38,7 +44,9 @@ Pendant la démo, on vit **une seule histoire** :
 - « Six services métier, un par domaine, chacun avec **sa propre base** ; une Gateway comme point d'entrée unique ; Keycloak pour la connexion. »
 - « Chaque protocole a une raison : **REST** pour le navigateur, **SOAP** pour le fournisseur de garanties, **gRPC** entre services internes, **RabbitMQ** pour ce qui ne doit pas bloquer l'utilisateur, **GraphQL** pour le tableau de bord. »
 
-## 2:00 — Asset Service, REST (Yessine, 3 min)
+*Transition : « Commençons par le cœur du parc : l'inventaire. »*
+
+## 2:00 — Asset Service, REST (3 min)
 
 **À l'écran**
 
@@ -59,7 +67,9 @@ Pendant la démo, on vit **une seule histoire** :
 - « Toutes les erreurs ont le même format, la RFC 7807, avec un message en français et un `traceId`. »
 - (si le temps le permet) « Chaque fiche a une version en `ETag` : deux modifications simultanées ne s'écrasent pas, la seconde reçoit `412`. »
 
-## 5:00 — Warranty Service, SOAP (Ibrahim, 3 min)
+*Transition : « Chaque équipement a une garantie, gérée chez le fournisseur : c'est notre service SOAP. »*
+
+## 5:00 — Warranty Service, SOAP (3 min)
 
 **À l'écran**
 
@@ -76,7 +86,9 @@ Pendant la démo, on vit **une seule histoire** :
 - « **Contract-first** : on a écrit le XSD avant le code ; le WSDL et les classes Java en sont générés. N'importe quel partenaire peut générer son client à partir du WSDL. »
 - « Une erreur métier n'est pas un simple 500 : c'est un **SOAP Fault** typé, `WARRANTY_NOT_FOUND`, défini dans le contrat. »
 
-## 8:00 — gRPC, RabbitMQ, Audit et Reporting (Mohamed, 3 min)
+*Transition : « Maintenant, l'histoire du jour : le clavier de AST-009 à Sousse ne répond plus. »*
+
+## 8:00 — gRPC, RabbitMQ, Audit et Reporting (3 min)
 
 C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un rythme soutenu.
 
@@ -108,7 +120,9 @@ C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un
 - « Les notifications, l'audit et le tableau de bord ne bloquent jamais la déclaration : ils reçoivent des **événements RabbitMQ**. »
 - « L'audit garde chaque événement chaîné au précédent par un hash SHA-256 : une falsification se voit (**Event Sourcing**). Le tableau de bord GraphQL est un modèle de lecture reconstruit à partir de ces événements (**CQRS**). »
 
-## 11:00 — Gateway, sécurité et résilience (Omar, 3 min)
+*Transition : « Tout a marché. Voyons ce qui se passe quand ça ne marche plus. »*
+
+## 11:00 — Gateway, sécurité et résilience (3 min)
 
 **À l'écran**
 
@@ -138,14 +152,16 @@ C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un
 - « Quand c'est l'Asset Service qui tombe, la Gateway répond tout de suite un **503** clair, au lieu de laisser le navigateur attendre. »
 - « Si le Notification Service tombait, les événements attendraient dans RabbitMQ : on l'a testé avec 20 pannes, aucune n'a été perdue (rapport, figure 5). »
 
-## 14:00 — Difficultés, limites et conclusion (tous, 1 min)
+*Transition : « Pour finir, ce que ce projet nous a appris. »*
 
-Chacun dit **une phrase** :
+## 14:00 — Difficultés, limites et conclusion (1 min)
 
-- **Mohamed** — « Notre plus grosse leçon : une panne en cascade. La Gateway coupait au bout d'1 s alors que le repli de l'Asset Service en prenait plusieurs : toute l'API tombait. Règle retenue : le délai de l'appelant doit dépasser le pire cas de l'appelé. »
-- **Ibrahim** — « Traduire les erreurs d'un protocole à l'autre : un SOAP Fault ou un statut gRPC doit devenir un code HTTP compréhensible. »
-- **Yessine** — « Limites : une seule instance par service et pas de Kubernetes ; le tout premier appel gRPC après le démarrage peut dépasser sa deadline. »
-- **Omar** — « Pistes : Kubernetes, des tests de contrat entre services, et une vraie application mobile sur l'API GraphQL. Merci, nous sommes prêts pour vos questions. »
+Quatre phrases, sans transition :
+
+- **La leçon** — « Notre plus grosse leçon : une panne en cascade. La Gateway coupait au bout d'1 s alors que le repli de l'Asset Service en prenait plusieurs : toute l'API tombait. Règle retenue : le délai de l'appelant doit dépasser le pire cas de l'appelé. »
+- **La difficulté** — « Traduire les erreurs d'un protocole à l'autre : un SOAP Fault ou un statut gRPC doit devenir un code HTTP compréhensible. »
+- **Les limites** — « Une seule instance par service et pas de Kubernetes ; le tout premier appel gRPC après le démarrage peut dépasser sa deadline. »
+- **Les pistes** — « Kubernetes, des tests de contrat entre services, et une vraie application mobile sur l'API GraphQL. Merci, place à vos questions. »
 
 ## Si quelque chose casse
 
