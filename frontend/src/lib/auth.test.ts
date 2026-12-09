@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { visibleNavigation } from '../components/navigation'
+import { isAllowedPath, visibleNavigation } from '../components/navigation'
 import { API, server } from '../test/server'
 import { buildStreamUrl, request, setAccessTokenProvider, setUnauthorizedHandler } from './api'
 import { decodeJwtPayload, getAuthState, initAuth, isItStaff, userFromAccessToken, type AuthUser } from './auth'
@@ -126,7 +126,25 @@ describe('menu selon le rôle', () => {
     expect(labels(itAgent)).toEqual(it_menu)
   })
 
-  it('employé : ni la liste des employés ni les affectations, mais son portail', () => {
-    expect(labels(employee)).toEqual(['Tableau de bord', 'Équipements', 'Garanties', 'Interventions', ...portal])
+  it('employé : seulement son portail', () => {
+    expect(labels(employee)).toEqual(portal)
+  })
+})
+
+describe('pages autorisées selon le rôle', () => {
+  it('employé : son portail et le détail d’une intervention, pas les pages du service IT', () => {
+    expect(isAllowedPath('/me/equipments', employee)).toBe(true)
+    expect(isAllowedPath('/me/tickets', employee)).toBe(true)
+    expect(isAllowedPath('/interventions/I-42', employee)).toBe(true)
+    for (const path of ['/', '/equipments', '/equipments/3', '/warranties', '/employees', '/assignments', '/interventions']) {
+      expect(isAllowedPath(path, employee)).toBe(false)
+    }
+  })
+
+  it('service IT et mode sans sécurité : toutes les pages', () => {
+    for (const user of [itAgent, null]) {
+      expect(isAllowedPath('/', user)).toBe(true)
+      expect(isAllowedPath('/equipments/3', user)).toBe(true)
+    }
   })
 })
