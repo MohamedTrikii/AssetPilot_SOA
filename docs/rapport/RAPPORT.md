@@ -131,7 +131,7 @@ Chaque membre est responsable d'un service et a participé aux tâches communes 
 | **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | Contrat **XSD contract-first** et WSDL ; opérations `CheckWarranty`, `GetWarrantyDetails`, `RegisterWarranty`, `ListExpiringWarranties` ; **SOAP Faults** métier ; intercepteurs de validation et de journalisation ; garantie enregistrée à la création d'un équipement ; Newman en CI ; script de démo de panne ; contrats regroupés dans `docs/contracts` ; tests d'intégration PostgreSQL (Testcontainers) ; notifications en temps réel dans le front-end |
 | **Yessine Koubaa** | Asset Service (REST) | CRUD équipements et employés, affectations et historique ; validation et erreurs centralisées (RFC 7807) ; orchestration REST → SOAP (garantie) et REST → gRPC (maintenance) ; déclaration de panne de bout en bout ; verrouillage optimiste et **ETag** ; OpenAPI ; tests `@WebMvcTest` ; guide API pour le front-end ; recommandation d'équipements disponibles |
 
-Branches, Pull Requests et avancement de chacun : [annexe B](ANNEXES.md#annexe-b--traçabilité-du-travail). Plan de la soutenance : [docs/soutenance](../soutenance/SOUTENANCE.md).
+Parcours de l'interface et des outils : [annexe E](ANNEXES.md#annexe-e--parcours-de-linterface-et-des-outils-9-décembre-2026). Branches, Pull Requests et avancement de chacun : [annexe B](ANNEXES.md#annexe-b--traçabilité-du-travail). Plan de la soutenance : [docs/soutenance](../soutenance/SOUTENANCE.md).
 
 ---
 
