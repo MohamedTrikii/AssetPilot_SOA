@@ -2,18 +2,18 @@
 
 # AssetPilot — Démonstration en captures
 
-Support visuel de la soutenance : chaque service, chaque protocole et chaque outil, avec les opérations réellement effectuées sur la stack Docker (9 décembre 2026). Les captures suivent l'ordre du [guide de soutenance](SOUTENANCE.md) ; elles servent aussi de **plan B** si la démonstration en direct échoue.
+Support visuel de la soutenance : chaque service, chaque protocole et chaque outil, vus depuis l'interface, avec les opérations réellement effectuées sur la stack Docker (9 décembre 2026). Les captures suivent l'ordre du [guide de soutenance](SOUTENANCE.md) ; elles servent aussi de **plan B** si la démonstration en direct échoue.
 
 | Partie | Service / technologie | Captures |
 |---|---|---|
 | 1 | Connexion : Keycloak (OAuth2 / OIDC, JWT) | 1 à 2 |
-| 2 | Asset Service — REST + OpenAPI | 3 à 6, 15 à 16, 21, 31 |
-| 3 | Warranty Service — SOAP (XSD / WSDL) | 7 à 8, 23 à 25 |
-| 4 | Maintenance Service — gRPC (unaire + streaming) | 9 à 13, 26 à 27 |
-| 5 | Notification Service — gRPC + RabbitMQ, emails | 14, 17, 28, 41 |
-| 6 | Audit (Event Sourcing, SOAP signé) et Reporting (CQRS, GraphQL) | 29, 30, 32 |
+| 2 | Asset Service — REST + OpenAPI | 3 à 6, 15 à 16, 31 |
+| 3 | Warranty Service — SOAP (XSD / WSDL) | 7 à 8 |
+| 4 | Maintenance Service — gRPC (unaire + streaming) | 9 à 13 |
+| 5 | Notification Service — gRPC + RabbitMQ, emails | 14, 17, 41 |
+| 6 | Reporting (CQRS, GraphQL) | 32 |
 | 7 | Messagerie asynchrone — RabbitMQ | 33 à 34 |
-| 8 | Sécurité — Gateway + Keycloak | 18 à 19, 22, 35 à 36 |
+| 8 | Sécurité — Gateway + Keycloak | 18 à 19, 35 à 36 |
 | 9 | Supervision — Grafana, Prometheus, Jaeger | 37 à 40 |
 
 ---
@@ -46,9 +46,6 @@ Support visuel de la soutenance : chaque service, chaque protocole et chaque out
 ![Nouvelle affectation](captures/16-front-nouvelle-affectation.png)
 *Capture 16 — Opération : affecter un équipement disponible à un employé.*
 
-![Appels REST en ligne de commande](captures/21-terminal-rest.png)
-*Capture 21 — Le même service en ligne de commande, via la Gateway : 200 avec le JSON de l'équipement ; 404 au format **Problem Details** (RFC 7807) pour un identifiant inconnu.*
-
 ![Swagger UI](captures/31-swagger-openapi.png)
 *Capture 31 — Documentation **OpenAPI** générée (springdoc), servie par la Gateway : chaque route est testable depuis le navigateur.*
 
@@ -59,15 +56,6 @@ Support visuel de la soutenance : chaque service, chaque protocole et chaque out
 
 ![Garanties qui expirent](captures/08-front-garanties-expirantes.png)
 *Capture 8 — Garanties expirées et bientôt expirées (`ListExpiringWarranties`), avec renouvellement (`RenewWarranty`).*
-
-![Contrat WSDL](captures/23-terminal-soap-wsdl.png)
-*Capture 23 — Le contrat **WSDL** publié via la Gateway : les opérations du `WarrantyPort`. Il est généré à partir du XSD écrit avant le code.*
-
-![CheckWarranty](captures/24-terminal-soap-checkwarranty.png)
-*Capture 24 — Une requête SOAP `CheckWarranty` et sa réponse : enveloppe XML validée par le schéma.*
-
-![SOAP Fault](captures/25-terminal-soap-fault.png)
-*Capture 25 — Erreur métier normalisée : **SOAP Fault** `WARRANTY_NOT_FOUND` avec un `ServiceFault` défini dans le XSD.*
 
 ## 4. Maintenance Service — gRPC
 
@@ -86,12 +74,6 @@ Support visuel de la soutenance : chaque service, chaque protocole et chaque out
 ![Intervention terminée](captures/13-front-intervention-terminee.png)
 *Capture 13 — Opération « Terminer » : intervention clôturée, plus aucune transition possible (règle métier du service).*
 
-![Réflexion gRPC](captures/26-terminal-grpc-reflexion.png)
-*Capture 26 — `grpcurl` découvre le service par réflexion : six méthodes, dont `TrackInterventionStatus` en flux serveur (`stream`).*
-
-![Appels gRPC](captures/27-terminal-grpc-intervention.png)
-*Capture 27 — Appel unaire `GetIntervention` et flux `TrackInterventionStatus` sur l'intervention de la capture 13.*
-
 ## 5. Notification Service — gRPC + RabbitMQ
 
 ![Messagerie](captures/14-front-messagerie.png)
@@ -100,19 +82,10 @@ Support visuel de la soutenance : chaque service, chaque protocole et chaque out
 ![Notifications](captures/17-front-notifications.png)
 *Capture 17 — La cloche : notifications créées à partir des événements RabbitMQ (`maintenance.request.created`, escalade d'une demande non prise en charge…).*
 
-![Notifications en gRPC](captures/28-terminal-grpc-notification.png)
-*Capture 28 — Les mêmes notifications en gRPC (`ListNotifications`) : nouvelle demande, intervention planifiée, intervention terminée.*
-
 ![Email](captures/41-mailhog-email.png)
 *Capture 41 — L'email « Intervention terminée » envoyé au service IT, reçu dans MailHog (SMTP de démonstration).*
 
-## 6. Audit (Event Sourcing) et Reporting (CQRS, GraphQL)
-
-![Journal d'audit](captures/29-terminal-grpc-audit.png)
-*Capture 29 — Journal d'audit de `AST-009` (gRPC `QueryAuditTrail`) : chaque événement porte le hash du précédent (`previous_hash` → `hash`, SHA-256). `VerifyChain` recalcule la chaîne : `valid: true`.*
-
-![SOAP signé](captures/30-terminal-soap-signe.png)
-*Capture 30 — Export du journal pour un auditeur externe en SOAP **signé WS-Security** (certificat X.509, signature RSA-SHA256).*
+## 6. Reporting — CQRS et GraphQL
 
 ![GraphiQL](captures/32-graphiql-dashboard.png)
 *Capture 32 — Reporting Service : une seule requête **GraphQL** renvoie exactement les chiffres du tableau de bord. Ces read models sont reconstruits à partir des événements (CQRS).*
@@ -132,9 +105,6 @@ Support visuel de la soutenance : chaque service, chaque protocole et chaque out
 
 ![Mes tickets](captures/19-portail-mes-tickets.png)
 *Capture 19 — « Mes tickets » : les demandes de l'employée et leur avancement.*
-
-![401 et 403](captures/22-terminal-securite-jwt.png)
-*Capture 22 — La Gateway refuse : **401** sans jeton ou avec un jeton invalide, **403** quand le rôle ne suffit pas (un employé ne peut pas lire le tableau de bord GraphQL).*
 
 ![Utilisateurs Keycloak](captures/35-keycloak-utilisateurs.png)
 *Capture 35 — Console Keycloak : les comptes du realm `assetpilot`.*
