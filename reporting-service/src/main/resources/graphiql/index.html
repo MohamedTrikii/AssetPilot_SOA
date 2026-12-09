@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  Éditeur GraphiQL (http://localhost:8087/graphiql). Remplace la page fournie par Spring for GraphQL 1.3,
+  qui charge graphiql sur unpkg SANS version : unpkg sert désormais graphiql 6, qui n'a plus de build
+  UMD (graphiql.min.js en 404), et la page restait sur « Loading... ». Les versions sont donc figées.
+  Ajout : ?query=... préremplit l'éditeur (démonstration).
+-->
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>GraphiQL — AssetPilot Reporting</title>
+    <style>
+        body {
+            height: 100%;
+            margin: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #graphiql {
+            height: 100vh;
+        }
+    </style>
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/graphiql@3.8.3/graphiql.min.js" type="application/javascript"></script>
+    <link rel="stylesheet" href="https://unpkg.com/graphiql@3.8.3/graphiql.min.css" />
+    <script src="https://unpkg.com/@graphiql/plugin-explorer@3.2.5/dist/index.umd.js" crossorigin></script>
+    <link rel="stylesheet" href="https://unpkg.com/@graphiql/plugin-explorer@3.2.5/dist/style.css"/>
+</head>
+<body>
+<div id="graphiql">Chargement de GraphiQL…</div>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const path = params.get("path") || "/graphql";
+    const url = `${location.protocol}//${location.host}${path}`;
+    const wsPath = params.get("wsPath") || "/graphql";
+    const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const subscriptionUrl = `${wsProtocol}//${location.host}${wsPath}`;
+    const gqlFetcher = GraphiQL.createFetcher({'url': url, 'subscriptionUrl': subscriptionUrl});
+    const explorerPlugin = GraphiQLPluginExplorer.explorerPlugin();
+    const xsrfToken = document.cookie.match(new RegExp('(?:^| )XSRF-TOKEN=([^;]+)'));
+    const headers = xsrfToken ? `{ "X-XSRF-TOKEN" : "${ xsrfToken[1] }" }` : `{}`;
+    ReactDOM.render(
+        React.createElement(GraphiQL, {
+            fetcher: gqlFetcher,
+            query: params.get("query") || undefined,
+            defaultVariableEditorOpen: true,
+            headerEditorEnabled: true,
+            shouldPersistHeaders: true,
+            headers: headers,
+            plugins: [explorerPlugin]
+        }),
+        document.getElementById('graphiql'),
+    );
+</script>
+</body>
+</html>
