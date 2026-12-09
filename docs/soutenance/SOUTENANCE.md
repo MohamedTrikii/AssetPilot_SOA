@@ -40,7 +40,7 @@ Le découpage (qui présente quoi) est dans le [rapport](../rapport/RAPPORT.md#q
    | Grafana (tableau AssetPilot) | http://localhost:3001 |
    | Jaeger | http://localhost:16686 |
    | MailHog | http://localhost:8025 |
-   | GraphiQL (tableau de bord) | http://localhost:8087/graphiql |
+   | GraphiQL (tableau de bord, requête préremplie) | http://localhost:8087/graphiql?query=%7B%20dashboard%20%7B%20equipmentCount%20totalFailures%20%7D%20%7D |
 
 7. Ouvrir un terminal **Git Bash** à la racine du projet et charger le jeton Keycloak : `source scripts/lib/auth.sh`. Ensuite, chaque `curl` vers la Gateway porte le jeton automatiquement. Sans cela, la Gateway répond `401`.
 
@@ -97,7 +97,6 @@ Voir la section 6 du rapport : premier appel « à froid », panne en cascade co
 | `504` au premier appel | Normal à froid : relancer l'appel |
 | `401` dans le terminal | `source scripts/lib/auth.sh` n'a pas été chargé (ou jeton expiré après 15 min : le recharger) |
 | Docker plante ou la machine sature | Basculer sur [CAPTURES.pdf](CAPTURES.pdf) ([source](CAPTURES.md)) : 30 captures de la vraie stack, une partie par service et par technologie, dans l'ordre de ce déroulé |
-| GraphiQL reste sur « Loading… » | La page de Spring for GraphQL 1.3 charge `graphiql` sur unpkg sans version, et la version 6 n'a plus ce fichier. Montrer la capture 32 de [CAPTURES.pdf](CAPTURES.pdf) |
 | Le front-end ne répond plus | Montrer la même chose avec Swagger ou `curl` |
 
 ## 5. Questions types (chacun doit savoir répondre à toutes)
