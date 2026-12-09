@@ -1,7 +1,7 @@
 # Soutenance AssetPilot — guide de l'équipe (US-035)
 
 Soutenance le **10/12/2026** : 15 minutes de démonstration, puis questions individuelles sur papier.
-Le découpage (qui présente quoi) est dans le [rapport](../rapport/RAPPORT.md#qui-présente-quoi-à-la-soutenance-10122026) ; ce document donne les commandes, la liste de vérification, le plan B et les questions types.
+Le scénario pas à pas (clics, commandes, phrases clés) est dans [SCENARIO_DEMO.pdf](SCENARIO_DEMO.pdf). Le découpage (qui présente quoi) est dans le [rapport](../rapport/RAPPORT.md#qui-présente-quoi-à-la-soutenance-10122026) ; ce document donne les commandes, la liste de vérification, le plan B et les questions types.
 
 ---
 
