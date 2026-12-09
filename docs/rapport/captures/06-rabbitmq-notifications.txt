@@ -1,39 +1,50 @@
-# Démonstration US-073 (scripts/demo-notifications.sh)
-# 2026-12-02 19:31:16
-$ bash -c COUNT=5 ./scripts/demo-notifications.sh 2>&1 | sed 's/\x1b\[[0-9;]*m//g'
-
+$ COUNT=20 DELAY=3 HOLD=30 ./scripts/demo-notifications.sh
 
 ━━━ Étape 1 : État initial ━━━
-✔ Service IT : 53 notification(s) non lue(s) · file notification-service.events : 0 message(s)
+✔ Service IT : 18 notification(s) non lue(s) · file notification-service.events : 0 message(s)
 
 ━━━ Étape 2 : Panne : arrêt du Notification Service ━━━
- Container assetpilot-notification  Stopping
- Container assetpilot-notification  Stopped
+ Container assetpilot-notification Stopping 
+ Container assetpilot-notification Stopped 
 ✔ Conteneur notification-service arrêté (plus aucun consommateur sur notification-service.events).
 
-━━━ Étape 3 : Déclaration de 5 panne(s) pendant la panne ━━━
+━━━ Étape 3 : Déclaration de 20 panne(s) pendant la panne ━━━
 ✔ Panne 1 déclarée (HTTP 201)
 ✔ Panne 2 déclarée (HTTP 201)
 ✔ Panne 3 déclarée (HTTP 201)
 ✔ Panne 4 déclarée (HTTP 201)
 ✔ Panne 5 déclarée (HTTP 201)
+✔ Panne 6 déclarée (HTTP 201)
+✔ Panne 7 déclarée (HTTP 201)
+✔ Panne 8 déclarée (HTTP 201)
+✔ Panne 9 déclarée (HTTP 201)
+✔ Panne 10 déclarée (HTTP 201)
+✔ Panne 11 déclarée (HTTP 201)
+✔ Panne 12 déclarée (HTTP 201)
+✔ Panne 13 déclarée (HTTP 201)
+✔ Panne 14 déclarée (HTTP 201)
+✔ Panne 15 déclarée (HTTP 201)
+✔ Panne 16 déclarée (HTTP 201)
+✔ Panne 17 déclarée (HTTP 201)
+✔ Panne 18 déclarée (HTTP 201)
+✔ Panne 19 déclarée (HTTP 201)
+✔ Panne 20 déclarée (HTTP 201)
 ✔ Les déclarations ne dépendent pas du Notification Service : elles réussissent.
 
 ━━━ Étape 4 : Les événements s'accumulent dans RabbitMQ ━━━
-✔ File notification-service.events : 5 message(s) en attente, aucun n'est perdu.
+✔ File notification-service.events : 20 message(s) en attente, aucun n'est perdu.
 
 ━━━ Étape 5 : Reprise : redémarrage du Notification Service ━━━
- Container assetpilot-rabbitmq  Waiting
- Container assetpilot-notification-db  Waiting
- Container assetpilot-rabbitmq  Healthy
- Container assetpilot-notification-db  Healthy
- Container assetpilot-notification  Starting
- Container assetpilot-notification  Started
+ Container assetpilot-notification-db Waiting 
+ Container assetpilot-rabbitmq Waiting 
+ Container assetpilot-notification-db Healthy 
+ Container assetpilot-rabbitmq Healthy 
+ Container assetpilot-notification Starting 
+ Container assetpilot-notification Started 
 ✔ File notification-service.events vidée : les messages accumulés ont été consommés.
 
 ━━━ Étape 6 : Vérification : notifications livrées ━━━
-✔ Service IT : 58 non lue(s) (+5) — les 5 notifications ont été livrées après la reprise.
+✔ Service IT : 38 non lue(s) (+20) — les 20 notifications ont été livrées après la reprise.
 DLQ notification-service.events.dlq : 0 message(s)
 
 Grafana : http://localhost:3001 — panneaux « RabbitMQ — messages en attente par file » et « débit et consommateurs ».
-

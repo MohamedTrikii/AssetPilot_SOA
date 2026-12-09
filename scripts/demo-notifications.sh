@@ -11,6 +11,7 @@
 # Usage :
 #   ./scripts/demo-notifications.sh
 #   COUNT=5 ./scripts/demo-notifications.sh
+#   COUNT=20 DELAY=3 HOLD=30 ./scripts/demo-notifications.sh   # trafic étalé, visible dans Grafana
 #
 # À suivre en direct dans Grafana (http://localhost:3001, tableau « AssetPilot ») :
 # panneau « RabbitMQ — messages en attente par file ».
@@ -27,6 +28,8 @@ QUEUE="${QUEUE:-notification-service.events}"
 DLQ="${DLQ:-notification-service.events.dlq}"
 SERVICE="${SERVICE:-notification-service}"
 COUNT="${COUNT:-3}"
+DELAY="${DELAY:-0}"   # secondes entre deux déclarations
+HOLD="${HOLD:-0}"     # secondes de panne supplémentaires avant le redémarrage
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
 step() { echo -e "\n${CYAN}━━━ Étape $1 : $2 ━━━${NC}"; }
@@ -82,6 +85,7 @@ for i in $(seq "$COUNT"); do
     -H "Content-Type: application/json; charset=utf-8" --data-binary "@$body")
   rm -f "$body"
   [ "$code" = "201" ] && ok "Panne $i déclarée (HTTP 201)" || warn "Panne $i : HTTP $code"
+  [ "$DELAY" = "0" ] || sleep "$DELAY"
 done
 ok "Les déclarations ne dépendent pas du Notification Service : elles réussissent."
 
@@ -98,6 +102,7 @@ fi
 # -----------------------------------------------------------------------------
 step 5 "Reprise : redémarrage du Notification Service"
 # -----------------------------------------------------------------------------
+[ "$HOLD" = "0" ] || sleep "$HOLD"
 docker compose start "$SERVICE" >/dev/null
 if wait_for 120 '[ "$(queue_depth "$QUEUE")" = "0" ]'; then
   ok "File $QUEUE vidée : les messages accumulés ont été consommés."

@@ -298,6 +298,38 @@
         "overrides": []
       },
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Notifications — file RabbitMQ pendant une panne",
+      "description": "File notification-service.events seule (rapport, figure 4) : quand le Notification Service est arrêté, il n'a plus de consommateur et les événements attendent ; à son redémarrage, ils sont tous consommés.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 37, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rabbitmq_queue_messages_ready{job=\"rabbitmq\", queue=\"notification-service.events\"} + rabbitmq_queue_messages_unacked{job=\"rabbitmq\", queue=\"notification-service.events\"})",
+          "legendFormat": "événements en attente"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rabbitmq_queue_consumers{job=\"rabbitmq\", queue=\"notification-service.events\"})",
+          "legendFormat": "Notification Service connecté (1 = oui, 0 = arrêté)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0, "decimals": 0, "custom": { "drawStyle": "line", "lineInterpolation": "stepAfter", "lineWidth": 3, "fillOpacity": 20, "showPoints": "never", "spanNulls": true } },
+        "overrides": [
+          { "matcher": { "id": "byFrameRefID", "options": "A" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "#e8590c" } } ] },
+          { "matcher": { "id": "byFrameRefID", "options": "B" }, "properties": [
+            { "id": "color", "value": { "mode": "fixed", "fixedColor": "#2f9e44" } },
+            { "id": "custom.axisPlacement", "value": "right" }, { "id": "max", "value": 1 }, { "id": "custom.fillOpacity", "value": 0 } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi", "sort": "desc" } }
     }
   ]
 }
