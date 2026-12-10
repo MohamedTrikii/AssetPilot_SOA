@@ -5,24 +5,26 @@
 **Soutenance du 10/12/2026** · 15 minutes de démonstration · **un seul présentateur**, aux commandes du début à la fin · tout se passe sur la vraie stack Docker.
 Préparation (la veille, 30 minutes avant) et questions types : [guide de soutenance](SOUTENANCE.md). Si la machine lâche : [CAPTURES.pdf](CAPTURES.pdf), dans le même ordre que ce scénario.
 
+**Une capture réelle accompagne chaque étape** (application lancée avec Docker), pour suivre le déroulé sans la stack.
+
 **Trois versions dans ce document :** la **version courte** (5 min), la **version complète** qui montre chaque fonction de l'interface une fois (20 min), puis la **version technique** (15 min, fil rouge AST-009) avec terminal, WSDL et pannes provoquées.
 
 ## Version courte — démo en 5 minutes
 
 Chaque protocole est montré une fois, et les trois rôles passent. **Tout est prêt avant** : fenêtre normale connectée en `employe` / `employe`, fenêtre privée en `agent` / `agent`, onglets MailHog et GraphiQL ouverts.
 
-| Temps | Qui | À faire | À dire : service et protocole |
-|---|---|---|---|
-| **0:00** | `agent` | **Tableau de bord**, puis **Équipements** : taper « Lenovo » dans la recherche. | « L'agent est connecté par **Keycloak** : son jeton porte le rôle IT_AGENT, et la **Gateway** le vérifie à chaque requête. L'inventaire vient de l'**Asset Service**, en **REST**. » |
-| **0:30** | `agent` | **Nouvel équipement** `AST-2026-100` → **Créer**. | « Un `POST`, et l'API répond **201 Created**. Chaque fiche a une version, l'ETag : deux modifications ne s'écrasent pas. » |
-| **1:00** | `agent` | Fiche **AST-006** → onglet **Garantie** → **Voir le contrat**. | « L'Asset Service interroge le fournisseur, le **Warranty Service**, en **SOAP**. Le contrat XSD a été écrit avant le code. » |
-| **1:30** | `employe` | Menu réduit → **Mes équipements** → AST-006 → **Déclarer une panne** : « Écran noir » → valider. | « Rania ne voit que son matériel. **Un clic, trois protocoles** : REST jusqu'à l'Asset Service, SOAP pour la garantie, puis **gRPC** vers le **Maintenance Service**. Ensuite, l'événement part dans **RabbitMQ**. » |
-| **2:15** | `agent` | La **cloche** sonne → **Interventions** → la demande → **Planifier**. | « RabbitMQ a prévenu le **Notification Service**, qui pousse l'alerte en direct : streaming gRPC, puis SSE vers le navigateur. La planification est un appel gRPC. » |
-| **2:45** | les deux | Rania : **Mes tickets → Ouvrir**. Agent : **Démarrer**, puis le message « Technicien en route ». Chez Rania, statut et message apparaissent **sans recharger**. | « Le suivi est un **streaming serveur gRPC** : une demande, plusieurs réponses, relayé au navigateur en SSE. Les messages passent par le Notification Service, en gRPC. » |
-| **3:30** | `agent` | **Terminer**. Puis AST-2026-100 → **Supprimer** → **403**. | « La Gateway refuse la suppression au rôle IT_AGENT. Seul l'administrateur peut supprimer. » |
-| **4:00** | onglets | **MailHog** : l'email « Intervention terminée » de Rania → **Release** → montrer le téléphone. | « L'email est envoyé par le Notification Service, déclenché par un événement RabbitMQ. » |
-| **4:30** | onglets | **GraphiQL** → ▶ : les chiffres comptent la panne. | « Le **Reporting Service** répond en **GraphQL**. C'est du CQRS : il garde sa propre copie des chiffres, construite à partir des événements. » |
-| **5:00** | — | Phrase finale. | « REST pour le web, SOAP pour le fournisseur, gRPC entre nos services, RabbitMQ pour ce qui peut attendre. Et si un service tombe, les autres continuent. » |
+| Temps | Qui | À faire | À dire : service et protocole | Capture |
+|---|---|---|---|---|
+| **0:00** | `agent` | **Tableau de bord**, puis **Équipements** : taper « Lenovo » dans la recherche. | « L'agent est connecté par **Keycloak** : son jeton porte le rôle IT_AGENT, et la **Gateway** le vérifie à chaque requête. L'inventaire vient de l'**Asset Service**, en **REST**. » | <img src="captures/04-front-equipements.png" alt="Capture 0:00" width="160"> |
+| **0:30** | `agent` | **Nouvel équipement** `AST-2026-100` → **Créer**. | « Un `POST`, et l'API répond **201 Created**. Chaque fiche a une version, l'ETag : deux modifications ne s'écrasent pas. » | <img src="captures/06-front-equipement-cree.png" alt="Capture 0:30" width="160"> |
+| **1:00** | `agent` | Fiche **AST-006** → onglet **Garantie** → **Voir le contrat**. | « L'Asset Service interroge le fournisseur, le **Warranty Service**, en **SOAP**. Le contrat XSD a été écrit avant le code. » | <img src="captures/07-front-garantie-soap.png" alt="Capture 1:00" width="160"> |
+| **1:30** | `employe` | Menu réduit → **Mes équipements** → AST-006 → **Déclarer une panne** : « Écran noir » → valider. | « Rania ne voit que son matériel. **Un clic, trois protocoles** : REST jusqu'à l'Asset Service, SOAP pour la garantie, puis **gRPC** vers le **Maintenance Service**. Ensuite, l'événement part dans **RabbitMQ**. » | <img src="captures/09-front-declarer-panne.png" alt="Capture 1:30" width="160"> |
+| **2:15** | `agent` | La **cloche** sonne → **Interventions** → la demande → **Planifier**. | « RabbitMQ a prévenu le **Notification Service**, qui pousse l'alerte en direct : streaming gRPC, puis SSE vers le navigateur. La planification est un appel gRPC. » | <img src="captures/17-front-notifications.png" alt="Capture 2:15" width="160"> |
+| **2:45** | les deux | Rania : **Mes tickets → Ouvrir**. Agent : **Démarrer**, puis le message « Technicien en route ». Chez Rania, statut et message apparaissent **sans recharger**. | « Le suivi est un **streaming serveur gRPC** : une demande, plusieurs réponses, relayé au navigateur en SSE. Les messages passent par le Notification Service, en gRPC. » | <img src="captures/12-front-intervention-en-cours.png" alt="Capture 2:45" width="160"> |
+| **3:30** | `agent` | **Terminer**. Puis AST-2026-100 → **Supprimer** → **403**. | « La Gateway refuse la suppression au rôle IT_AGENT. Seul l'administrateur peut supprimer. » | <img src="captures/13-front-intervention-terminee.png" alt="Capture 3:30" width="160"> |
+| **4:00** | onglets | **MailHog** : l'email « Intervention terminée » de Rania → **Release** → montrer le téléphone. | « L'email est envoyé par le Notification Service, déclenché par un événement RabbitMQ. » | <img src="captures/41-mailhog-email.png" alt="Capture 4:00" width="160"> |
+| **4:30** | onglets | **GraphiQL** → ▶ : les chiffres comptent la panne. | « Le **Reporting Service** répond en **GraphQL**. C'est du CQRS : il garde sa propre copie des chiffres, construite à partir des événements. » | <img src="captures/32-graphiql-dashboard.png" alt="Capture 4:30" width="160"> |
+| **5:00** | — | Phrase finale. | « REST pour le web, SOAP pour le fournisseur, gRPC entre nos services, RabbitMQ pour ce qui peut attendre. Et si un service tombe, les autres continuent. » | — |
 
 **Gardé pour les questions du jury :** la résilience (`./scripts/demo-resilience.sh` avec Grafana), Jaeger, les affectations et les employés, le renouvellement d'une garantie.
 
@@ -48,50 +50,105 @@ Chaque fonction apparaît **une seule fois**, et chaque étape dit quel service 
 
 1. **Connexion** — « Se connecter » → Keycloak → `agent` / `agent`.
    *À dire :* « La connexion est gérée par **Keycloak**, en **OpenID Connect**. Le **jeton JWT** contient le rôle IT_AGENT ; la **Gateway** le vérifie à chaque requête. »
+
+    ![Connexion Keycloak](captures/02-keycloak-login.png)
+
 2. **Tableau de bord** — compteurs, affectations en cours, dernières interventions.
    *À dire :* « Ces chiffres viennent de l'**Asset Service**, en **REST**, à travers la Gateway. »
+
+    ![Tableau de bord](captures/03-front-tableau-de-bord.png)
+
 3. **Équipements : recherche et filtres** — taper « Lenovo », filtrer par statut et par type.
    *À dire :* « `GET /equipments`, avec recherche, filtres et pagination. Le contrat est documenté en **OpenAPI** (Swagger). »
+
+    ![Inventaire des équipements](captures/04-front-equipements.png)
+
 4. **Créer un équipement** — **Créer** sans rien remplir (champs en rouge), puis `AST-2026-100`, `SN-2026-100`, « Écran Dell P2425 », Dell, date d'achat → **Créer**.
    *À dire :* « Un champ manquant donne un **400** au format **Problem Details**. La création répond **201 Created**. »
+
+    ![Création d'un équipement](captures/05-front-creation-equipement.png)
+
 5. **Fiche, onglet Détails : modifier** — changer le modèle → Enregistrer ; le champ **Version (ETag)** change.
    *À dire :* « Une modification envoie `If-Match`. Si la fiche a changé entre-temps : **412** et une fenêtre de conflit, au lieu d'écraser le travail d'un collègue. »
+
+    ![Fiche de l'équipement et sa version (ETag)](captures/06-front-equipement-cree.png)
+
 6. **Onglet Garantie, sur AST-006** — statut, couverture, date de fin → **Voir le contrat**.
    *À dire :* « L'Asset Service appelle le **Warranty Service** en **SOAP** : `CheckWarranty`, puis `GetWarrantyDetails`. Le contrat **XSD** a été écrit **avant le code**. »
+
+    ![Garantie lue en SOAP](captures/07-front-garantie-soap.png)
+
 7. **Page Garanties : renouveler** — la liste → **Renouveler** → nouveau contrat, dates → **Confirmer**.
    *À dire :* « La liste vient de `ListExpiringWarranties`, le renouvellement de `RenewWarranty`. Chaque matin à 8 h, une alerte part dans **RabbitMQ** 30 jours avant la fin. »
+
+    ![Garanties qui expirent, bouton Renouveler](captures/08-front-garanties-expirantes.png)
+
 8. **Employés** — **Nouvel employé** « Sami Ben Ali » → Créer ; ouvrir la fiche de **Rania Trabelsi** (AST-006, historique).
    *À dire :* « Une ressource REST de l'Asset Service, dans sa **propre base PostgreSQL**. »
+
+    ![Liste des employés](../rapport/captures/11-front-employes.png)
+
 9. **Affectations** — **Affecter** → « Ordinateur portable » → **Suggérer un équipement** → le premier, à Sami → **Affecter** ; puis **Restituer**.
    *À dire :* « La suggestion propose d'abord le plus ancien, pour la rotation. Règle métier : on n'affecte qu'un équipement disponible. »
+
+    ![Nouvelle affectation avec suggestion](captures/16-front-nouvelle-affectation.png)
 
 ### Partie 2 — L'employée déclare une panne (fenêtre normale, `employe`)
 
 10. **Connexion et portail** — en bas du menu « Rania Trabelsi · Employé » ; seulement **Mes équipements** et **Mes tickets**. Taper `/equipments` dans l'adresse → retour au portail.
     *À dire :* « Même connexion Keycloak, mais le jeton porte le rôle EMPLOYEE et son numéro d'employé. »
+
+    ![Écran de connexion du front-end](captures/01-front-connexion.png)
+
 11. **Mes équipements** — la carte de **AST-006** : nom, numéro de série, depuis quand.
     *À dire :* « `GET /me/equipments`, en **REST**. Le serveur prend l'employé dans le jeton, pas dans l'adresse. »
+
+    ![Portail employé : mes équipements](captures/18-portail-mes-equipements.png)
+
 12. **Préférences** — cloche → ⚙️ → garder **Dans l'application**, activer **Par email** → l'adresse de démonstration → Enregistrer.
     *À dire :* « Les préférences sont dans le **Notification Service**, en **gRPC** (`UpdatePreferences`). »
 13. **Déclarer une panne** — AST-006 → « L'écran reste noir au démarrage » → valider ; l'application ouvre **Mes tickets**.
     *À dire :* « **Un clic, trois protocoles** : REST, puis **SOAP** pour la garantie, puis **gRPC** `CreateMaintenanceRequest` vers **Maintenance**, avec une deadline de 3 s. L'événement passe par l'**outbox**, puis **RabbitMQ** : Notification, Audit et Reporting le reçoivent. »
+
+    ![Déclarer une panne](captures/09-front-declarer-panne.png)
+
 14. **Mes tickets** — la demande « Ouverte », « Dès la planification ».
     *À dire :* « Ses demandes viennent du Maintenance Service, en **gRPC**. »
+
+    ![Mes tickets](captures/19-portail-mes-tickets.png)
 
 ### Partie 3 — L'agent répare, Rania suit en direct
 
 15. **La cloche (agent)** — « Nouvelle demande de maintenance », arrivée sans recharger → **Tout marquer comme lu**.
     *À dire :* « RabbitMQ a livré l'événement au **Notification Service**, qui le pousse en **streaming gRPC** (`StreamNotifications`) ; l'Asset Service le relaie en **SSE**. Tout marquer comme lu : `MarkAllAsRead`. »
+
+    ![La cloche des notifications](captures/17-front-notifications.png)
+
 16. **Planifier (agent)** — **Interventions** → la demande de Rania → **Planifier** (demain 09:00).
     *À dire :* « `ListMaintenanceRequests` et `ScheduleIntervention`, en **gRPC**. »
+
+    ![Intervention planifiée](captures/11-front-intervention-planifiee.png)
+
 17. **Rania est prévenue** — sa cloche affiche « Intervention planifiée » → cliquer (elle passe en « lue ») ; dans **Mes tickets**, **Ouvrir** apparaît.
     *À dire :* « La même notification part au service IT et à Rania, selon leurs préférences. Marquer comme lu : `MarkAsRead`. »
+
+    ![Notification reçue en direct](../rapport/captures/rt-notifications.png)
+
 18. **Suivi en direct** — Rania : **Ouvrir** et laisser la page. Agent : **Démarrer**. Chez Rania, « En cours » apparaît **sans recharger**.
     *À dire :* « `UpdateInterventionStatus`. La page de Rania écoute `TrackInterventionStatus`, un **streaming serveur gRPC** : une demande, plusieurs réponses, relayé en **SSE**, comme le suivi d'un colis. »
+
+    ![Suivi en direct : « En cours »](captures/12-front-intervention-en-cours.png)
+
 19. **Discussion** — agent : « Technicien en route » ; Rania répond « Merci, je suis au bureau jusqu'à 17 h ».
     *À dire :* « Les messages passent par l'Asset Service, puis par le Notification Service en **gRPC** (`SendMessage`, `ListMessages`), et arrivent en direct par le même flux SSE. »
+
+    ![Discussion entre l'employée et le service IT](captures/14-front-messagerie.png)
+
 20. **Terminer (agent)** — **Terminer** ; chez Rania : « Terminée », cloche « Intervention terminée », AST-006 n'est plus en maintenance.
     *À dire :* « Maintenance contrôle les transitions : terminer une intervention non démarrée donne un **409**. Rania a suivi sa panne sans téléphoner : c'était le problème de départ. »
+
+    ![Intervention terminée](captures/13-front-intervention-terminee.png)
+
 21. **Déconnexion (Rania)** — bouton en bas du menu → page de connexion.
 22. **Hors service, puis suppression refusée (agent)** — AST-2026-100 → **Hors service**, **Remettre à disposition**, puis **Supprimer** → **403**.
     *À dire :* « La suppression est refusée par la **Gateway** au rôle IT_AGENT, pas seulement par l'écran. »
@@ -103,16 +160,29 @@ Chaque fonction apparaît **une seule fois**, et chaque étape dit quel service 
 24. **Supervision** — lien **Supervision Grafana** en bas du menu.
     *À dire :* « **Prometheus** collecte les métriques, **Grafana** les affiche : services, trafic, erreurs, circuits, files RabbitMQ. »
 
+    ![Supervision Grafana](captures/37-grafana-tableau.png)
+
 ### Partie 5 — Les coulisses
 
 25. **MailHog** — « Nouvelle demande », « Intervention planifiée », « Intervention terminée » ; celui de Rania → **Release** → montrer le téléphone.
     *À dire :* « Les emails partent du Notification Service, quand un événement RabbitMQ arrive. »
+
+    ![Email dans MailHog](captures/41-mailhog-email.png)
+
 26. **Jaeger** — service `gateway` → la trace de la déclaration de panne.
     *À dire :* « Une requête suivie à travers Gateway, Asset, Warranty en SOAP, Maintenance en gRPC, puis les consommateurs RabbitMQ. »
+
+    ![Trace Jaeger](captures/39-jaeger-trace.png)
+
 27. **GraphiQL** — ▶ → les chiffres comptent la panne de Rania.
     *À dire :* « **Reporting** répond en **GraphQL** ; c'est du **CQRS**. Sa copie peut être reconstruite en relisant le journal de l'**Audit** par gRPC, chaîné par **SHA-256**. »
+
+    ![Tableau de bord GraphQL dans GraphiQL](captures/32-graphiql-dashboard.png)
+
 28. **Résilience** — `./scripts/demo-resilience.sh` et Grafana : Warranty `DOWN`, circuit rouge puis vert.
     *À dire :* « Timeout, retry, circuit breaker **Resilience4j**. La panne est quand même acceptée, avec une garantie « inconnue ». Si un service tombe, les autres continuent. »
+
+    ![Circuit breaker pendant la panne du Warranty Service](../rapport/captures/tn-21-grafana-panne-circuit.png)
 
 | Service | Protocole | Étapes |
 |---|---|---|
@@ -155,8 +225,13 @@ Pendant la démo, on vit **une seule histoire** :
 **À l'écran**
 
 1. Le schéma d'architecture (figure A du rapport).
+
+    ![Schéma d'architecture](../architecture/architecture-simple.png)
+
 2. Terminal : `docker compose ps` → tous les conteneurs `healthy`.
 3. Grafana, tableau « AssetPilot » : tous les services `UP`, tous les circuits `CLOSED`.
+
+    ![Grafana : services UP, circuits fermés](../rapport/captures/00-grafana-etat-nominal.png)
 
 **À dire**
 
@@ -171,10 +246,18 @@ Pendant la démo, on vit **une seule histoire** :
 **À l'écran**
 
 1. Front-end → **Équipements** : l'inventaire, la recherche (taper « Lenovo »), le filtre par statut.
+
+    ![Inventaire](captures/04-front-equipements.png)
+
 2. **Nouvel équipement** : étiquette `AST-2026-100`, numéro de série `SN-2026-100`, nom « Portable Dell Latitude 5550 », marque Dell → **Créer**.
     *Résultat : notification « Équipement créé », fiche « Disponible ».*
 
+    ![Équipement créé](captures/06-front-equipement-cree.png)
+
 3. Onglet **Swagger** (serveur « Via l'API Gateway ») : les ressources `equipments`, `employees`, `assignments`.
+
+    ![Swagger via la Gateway](captures/31-swagger-openapi.png)
+
 4. Terminal, erreurs au format **Problem Details** :
 
         curl -s localhost:8083/api/v1/equipments/99999                       # 404 « Équipement introuvable »
@@ -196,7 +279,12 @@ Pendant la démo, on vit **une seule histoire** :
 1. Front-end → fiche de **AST-009** → onglet **Garantie** : statut `Active`, date d'expiration, fournisseur.
     *« Cet écran vient d'un appel SOAP `CheckWarranty` fait par l'Asset Service. »*
 
+    ![Garantie lue en SOAP](../rapport/captures/r2-soap-garantie.png)
+
 2. Menu **Garanties** : garanties expirées et bientôt expirées (`ListExpiringWarranties`), bouton **Renouveler**.
+
+    ![Garanties qui expirent](captures/08-front-garanties-expirantes.png)
+
 3. Onglet **WSDL** (`localhost:8083/ws/warranties.wsdl`) : le `portType` et ses opérations.
 4. Terminal : `CheckWarranty` sur AST-001, puis **SOAP Fault** sur une garantie inexistante (commande du [guide](SOUTENANCE.md), en remplaçant l'étiquette par `AST-999`).
 
@@ -218,7 +306,12 @@ C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un
     Description : « Le clavier ne répond plus après un café renversé (agence de Sousse). » ; activer **Planifier une intervention maintenant** ; date : demain 09:00 → **Déclarer la panne**.
     *Résultat : à gauche « Garantie vérifiée (SOAP) : Active », à droite « Maintenance (gRPC) : demande Ouverte, intervention Planifiée » ; l'équipement passe « En maintenance ».*
 
+    ![Panne déclarée : garantie (SOAP) et maintenance (gRPC)](../rapport/captures/r3-grpc-panne.png)
+
 2. Cliquer sur l'intervention : page **Suivi en temps réel**, statut `Planifiée`.
+
+    ![Intervention planifiée](captures/11-front-intervention-planifiee.png)
+
 3. Terminal : tenter de clôturer directement (copier l'identifiant depuis l'URL) :
 
         curl -s -X PATCH localhost:8083/api/v1/interventions/<id>/status -H 'Content-Type: application/json' -d '{"status":"COMPLETED"}'
@@ -226,11 +319,28 @@ C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un
     *Résultat : **409** « Transition interdite : SCHEDULED -> COMPLETED » (`FAILED_PRECONDITION` côté gRPC).*
 
 4. Retour au front-end : **Démarrer** → la transition `Planifiée → En cours` apparaît **sans recharger la page**.
+
+    ![Suivi en temps réel : Planifiée → En cours](captures/12-front-intervention-en-cours.png)
+
 5. Discussion : écrire « Technicien sur place : remplacement du clavier en cours. » → **Envoyer**.
+
+    ![Discussion](captures/14-front-messagerie.png)
+
 6. **Terminer** → `Terminée`, plus aucune action possible.
+
+    ![Intervention terminée](captures/13-front-intervention-terminee.png)
+
 7. La cloche : « Nouvelle demande de maintenance », « Intervention planifiée », « Intervention terminée ». Onglet **MailHog** : les emails correspondants.
+
+    ![Notifications](captures/17-front-notifications.png)
+
 8. Onglet **Jaeger** : la trace de la déclaration (étape 1) → **7 services** : Gateway → Asset → Warranty (SOAP) → Maintenance (gRPC) → Notification, Audit, Reporting.
+
+    ![Trace Jaeger de la déclaration](captures/39-jaeger-trace.png)
+
 9. Onglet **GraphiQL** (requête déjà remplie) → ▶ : les chiffres du tableau de bord, mis à jour par la panne qu'on vient de déclarer.
+
+    ![Chiffres du tableau de bord en GraphQL](captures/32-graphiql-dashboard.png)
 
 **À dire**
 
@@ -252,6 +362,8 @@ C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un
 
     Puis, dans une fenêtre de navigation privée, se connecter avec `demo` / `demo` : le menu se réduit au **portail employé** (Mes équipements, Mes tickets).
 
+    ![Portail employé du compte demo](captures/18-portail-mes-equipements.png)
+
 2. **Panne du serveur de garanties** :
 
         ./scripts/demo-resilience.sh
@@ -259,11 +371,15 @@ C'est le cœur de la démo : **un clic traverse tous les protocoles**. Garder un
     Le script arrête `warranty-service`, déclare des pannes (toutes acceptées, garantie `UNKNOWN`), affiche le circuit `OPEN`, relance le service puis montre `HALF_OPEN` → `CLOSED`.
     **Pendant ce temps, montrer Grafana** : `warranty-service` passe `DOWN`, le circuit `warranty` passe au rouge puis revient au vert.
 
+    ![Grafana : circuit warranty ouvert pendant la panne](../rapport/captures/tn-21-grafana-panne-circuit.png)
+
 3. **Panne de l'Asset Service** :
 
         docker compose stop asset-service
         curl -s localhost:8083/api/v1/equipments          # 503 Problem Details, immédiat
         docker compose start asset-service
+
+    ![Grafana : Asset Service DOWN](../rapport/captures/05-grafana-asset-down.png)
 
 **À dire**
 
@@ -320,19 +436,42 @@ Cloche → ⚙️ **Préférences de notification** → activer **Par email** �
 **Acte 1 — `employe` (Rania, comptable à Sfax)**
 
 1. Le menu est réduit : pas de **Employés** ni **Affectations**, réservés au service IT.
+
+    ![Menu réduit au portail employé](captures/18-portail-mes-equipements.png)
+
 2. **Mes équipements** : le laptop **AST-006** (HP ProBook 450 G10).
 3. **Déclarer une panne** sur AST-006 : « L'écran reste noir au démarrage » → valider.
     *Résultat : garantie vérifiée (SOAP), demande ouverte (gRPC), l'équipement passe « En maintenance ».*
+
+    ![Déclarer une panne](captures/09-front-declarer-panne.png)
+
 4. **Mes tickets** : la demande, « Ouverte ».
+
+    ![Mes tickets](captures/19-portail-mes-tickets.png)
 
 **Acte 2 — `agent` (service IT), fenêtre privée**
 
 5. La cloche : « Nouvelle demande de maintenance ».
+
+    ![La cloche du service IT](captures/17-front-notifications.png)
+
 6. **Interventions** → la demande de Rania → **Planifier une intervention** (demain 09:00).
+
+    ![Intervention planifiée](captures/11-front-intervention-planifiee.png)
+
 7. **Démarrer**.
+
+    ![Intervention en cours](captures/12-front-intervention-en-cours.png)
+
 8. Discussion : « Technicien en route, remplacement de la nappe écran » → **Envoyer**.
     *Dans la fenêtre de Rania, statut et message apparaissent sans recharger.*
+
+    ![Discussion](captures/14-front-messagerie.png)
+
 9. **Terminer** : l'équipement redevient disponible.
+
+    ![Intervention terminée](captures/13-front-intervention-terminee.png)
+
 10. **Équipements** → **Nouvel équipement** « Écran test démo » → **Supprimer**.
     *Résultat : refusé (403). La Gateway l'interdit au rôle IT_AGENT, pas seulement l'interface.*
 
@@ -341,10 +480,15 @@ Cloche → ⚙️ **Préférences de notification** → activer **Par email** �
 11. « Écran test démo » → **Supprimer** → confirmer : la suppression passe.
 12. **Tableau de bord** : les indicateurs du parc.
 
+    ![Tableau de bord](captures/03-front-tableau-de-bord.png)
+
 **Retour à `employe`, puis le vrai email**
 
 13. **Mes tickets** : la demande est « Terminée », avec son historique et la discussion.
 14. Onglet **MailHog** (http://localhost:8025) : les emails de l'IT (adressés à `service-it@assetpilot.local`) et ceux de Rania (adressés à votre adresse personnelle).
+
+    ![Emails dans MailHog](captures/41-mailhog-email.png)
+
 15. Ouvrir « Intervention terminée » de Rania → **Release** → serveur **gmail** → confirmer.
     *Résultat : l'email arrive sur le téléphone, à montrer au jury (penser au dossier « Courrier indésirable »).*
 
