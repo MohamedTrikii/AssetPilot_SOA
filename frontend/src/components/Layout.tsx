@@ -18,12 +18,12 @@ import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useTheme } from '@mui/material/styles'
 import { Suspense, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
-import { logout, type AuthUser } from '../lib/auth'
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import { isItStaff, logout, type AuthUser } from '../lib/auth'
 import { mainRoleLabel, useCurrentUser } from '../lib/useAuth'
 import { NotificationBell } from '../features/notifications/NotificationBell'
 import { useNotificationStream } from '../features/notifications/useNotificationStream'
-import { visibleNavigation } from './navigation'
+import { EMPLOYEE_HOME, isAllowedPath, visibleNavigation } from './navigation'
 
 const DRAWER_WIDTH = 240
 const GRAFANA_URL: string = import.meta.env.VITE_GRAFANA_URL ?? 'http://localhost:3001'
@@ -87,15 +87,20 @@ export function Layout() {
         ))}
       </List>
       <Box sx={{ flexGrow: 1 }} />
-      <Divider />
-      <List sx={{ px: 1 }}>
-        <ListItemButton component="a" href={GRAFANA_URL} target="_blank" rel="noopener noreferrer" sx={{ borderRadius: 2 }}>
-          <ListItemIcon sx={{ minWidth: 40 }}>
-            <InsightsOutlined />
-          </ListItemIcon>
-          <ListItemText primary="Supervision" secondary="Grafana" />
-        </ListItemButton>
-      </List>
+      {/* La supervision Grafana est un outil du service IT */}
+      {(!user || isItStaff(user)) && (
+        <>
+          <Divider />
+          <List sx={{ px: 1 }}>
+            <ListItemButton component="a" href={GRAFANA_URL} target="_blank" rel="noopener noreferrer" sx={{ borderRadius: 2 }}>
+              <ListItemIcon sx={{ minWidth: 40 }}>
+                <InsightsOutlined />
+              </ListItemIcon>
+              <ListItemText primary="Supervision" secondary="Grafana" />
+            </ListItemButton>
+          </List>
+        </>
+      )}
       {user && (
         <>
           <Divider />
@@ -136,7 +141,7 @@ export function Layout() {
         <Container maxWidth="xl" sx={{ py: 4 }}>
           {/* key : le Suspense repart à chaque page chargée en lazy */}
           <Suspense key={location.pathname} fallback={<LinearProgress aria-label="Chargement de la page" />}>
-            <Outlet />
+            {isAllowedPath(location.pathname, user) ? <Outlet /> : <Navigate to={EMPLOYEE_HOME} replace />}
           </Suspense>
         </Container>
       </Box>

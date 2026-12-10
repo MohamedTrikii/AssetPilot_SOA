@@ -21,12 +21,12 @@ export interface NavigationItem {
 }
 
 const NAVIGATION: NavigationItem[] = [
-  { to: '/', label: 'Tableau de bord', icon: <DashboardOutlined />, end: true },
-  { to: '/equipments', label: 'Équipements', icon: <DevicesOutlined /> },
-  { to: '/warranties', label: 'Garanties', icon: <ShieldOutlined /> },
+  { to: '/', label: 'Tableau de bord', icon: <DashboardOutlined />, end: true, itOnly: true },
+  { to: '/equipments', label: 'Équipements', icon: <DevicesOutlined />, itOnly: true },
+  { to: '/warranties', label: 'Garanties', icon: <ShieldOutlined />, itOnly: true },
   { to: '/employees', label: 'Employés', icon: <PeopleOutlined />, itOnly: true },
   { to: '/assignments', label: 'Affectations', icon: <AssignmentIndOutlined />, itOnly: true },
-  { to: '/interventions', label: 'Interventions', icon: <BuildOutlined /> },
+  { to: '/interventions', label: 'Interventions', icon: <BuildOutlined />, itOnly: true },
   { to: '/me/equipments', label: 'Mes équipements', icon: <LaptopMacOutlined />, employeeOnly: true },
   { to: '/me/tickets', label: 'Mes tickets', icon: <ConfirmationNumberOutlined />, employeeOnly: true },
 ]
@@ -37,4 +37,16 @@ export function visibleNavigation(user: AuthUser | null): NavigationItem[] {
     (item) =>
       (!item.itOnly || !user || isItStaff(user)) && (!item.employeeOnly || !user || user.employeeId !== null),
   )
+}
+
+/** Page d'accueil d'un employé connecté : son portail. */
+export const EMPLOYEE_HOME = '/me/equipments'
+
+/**
+ * Un employé connecté ne voit que son portail : ses équipements, ses tickets, et le détail d'une de ses
+ * interventions (ouvert depuis « Mes tickets »). Les pages du service IT le renvoient vers son portail.
+ */
+export function isAllowedPath(pathname: string, user: AuthUser | null): boolean {
+  if (!user || isItStaff(user)) return true
+  return pathname.startsWith('/me/') || /^\/interventions\/[^/]+\/?$/.test(pathname)
 }

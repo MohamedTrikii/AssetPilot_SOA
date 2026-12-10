@@ -26,3 +26,4 @@ logs/
 
 # Documents du cours (énoncé, supports) gardés en local
 /*.pdf
+__pycache__/

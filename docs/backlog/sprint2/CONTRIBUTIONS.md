@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 27 / 30 tâches terminées · 66,3 / 69,8 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 30 / 30 tâches terminées · 69,8 / 69,8 points (part réelle, tâches partagées divisées)  
 **Innovation :** 17 tâche(s) terminée(s) · 95,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -45,6 +45,9 @@
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Omar, Ibrahim, Yessine | feature/database-postgresql |
 | US-031 | Résilience avec Resilience4j (timeout, retry avec backoff, circuit breaker et repli) | 8 | seul | feature/resilience4j |
 | US-032 | Ajouter un identifiant de corrélation dans les logs | 3 | seul | feature/distributed-tracing |
+| US-033 | Compléter le README | 3 | avec Omar, Ibrahim, Yessine | — |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | 8 | avec Omar, Ibrahim, Yessine | — |
+| US-035 | Préparer la démonstration et la soutenance | 3 | avec Omar, Ibrahim, Yessine | — |
 | US-036 | Migrer les bases H2 vers PostgreSQL (une base par service) | 5 | seul | feature/database-postgresql |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Ibrahim | feature/database-postgresql |
 | US-038 | Tester les routes de la Gateway | 3 | avec Omar | feature/api-gateway |
@@ -77,9 +80,6 @@
 
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
-| US-033 | Compléter le README | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Omar, Ibrahim, Yessine |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Could have | 🔵 À faire | — |
 
 <a id="omar"></a>
@@ -88,7 +88,7 @@
 
 **Rôle :** API Gateway · GitHub @oyr1234  
 **En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
-**Travail minimum :** 18 / 22 tâches terminées · 31 / 36,5 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 22 / 22 tâches terminées · 36,5 / 36,5 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -106,22 +106,21 @@
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Ibrahim, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Ibrahim, Yessine | feature/database-postgresql |
+| US-033 | Compléter le README | 3 | avec Mohamed, Ibrahim, Yessine | — |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | 8 | avec Mohamed, Ibrahim, Yessine | — |
+| US-035 | Préparer la démonstration et la soutenance | 3 | avec Mohamed, Ibrahim, Yessine | — |
 | US-038 | Tester les routes de la Gateway | 3 | avec Mohamed | feature/api-gateway |
 | US-044 | Alléger les images Docker des services | 3 | seul | feature/US-044-049-docker-hardening |
 | US-046 | Résilience au niveau de la Gateway (timeouts et circuit breaker avec repli) | 5 | seul | feature/api-gateway |
 | US-047 | Réponses d'erreur homogènes de la Gateway | 3 | seul | feature/api-gateway |
 | US-048 | Journaliser les requêtes traversant la Gateway | 2 | seul | feature/api-gateway |
 | US-049 | Durcir le docker-compose.yml | 3 | seul | feature/US-044-049-docker-hardening |
+| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | 2 | seul | docs/US-051-depannage |
 | BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | 3 | avec Mohamed | — |
 
 ### Reste à faire
 
-| ID | Tâche | Priorité | Statut | Avec |
-|---|---|---|---|---|
-| US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Ibrahim, Yessine |
-| US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Must have | 🔵 À faire | — |
+_Rien : toutes ses tâches sont terminées._
 
 <a id="ibrahim"></a>
 
@@ -129,7 +128,7 @@
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
 **En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · contrats regroupés (docs/contracts) · Newman · Testcontainers PostgreSQL · démo de panne  
-**Travail minimum :** 24 / 28 tâches terminées · 46,8 / 52,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 28 / 28 tâches terminées · 52,3 / 52,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 2 tâche(s) terminée(s) · 7,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -151,6 +150,9 @@
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Omar, Yessine | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Omar, Yessine | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Omar, Yessine | feature/database-postgresql |
+| US-033 | Compléter le README | 3 | avec Mohamed, Omar, Yessine | — |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | 8 | avec Mohamed, Omar, Yessine | — |
+| US-035 | Préparer la démonstration et la soutenance | 3 | avec Mohamed, Omar, Yessine | — |
 | BUG-001 | Les garanties du Warranty Service sont perdues à chaque redémarrage Docker | 1 | avec Mohamed | feature/database-postgresql |
 | US-037 | Regrouper les contrats dans docs/contracts (OpenAPI, .proto, XSD, WSDL) | 2 | seul | docs/us-037-contracts |
 | US-045 | Script de démonstration de la panne du Warranty Service | 1 | seul | feature/demo-resilience |
@@ -159,6 +161,7 @@
 | US-053 | Lister les garanties qui expirent bientôt (opération SOAP ListExpiringWarranties) | 3 | seul | feature/warranty-soap |
 | US-054 | Valider et journaliser les messages SOAP (intercepteurs) | 3 | seul | feature/warranty-soap |
 | US-055 | Enregistrer la garantie à la création d'un équipement (Asset → Warranty RegisterWarranty) | 5 | seul | feature/asset-register-warranty |
+| US-056 | Schéma d'architecture final | 2 | seul | — |
 | US-060 | Exposer en REST les garanties qui expirent bientôt | 3 | avec Yessine | feature/warranty-expiring-list |
 
 ### Terminé — innovation (en plus du travail minimum)
@@ -170,12 +173,7 @@
 
 ### Reste à faire
 
-| ID | Tâche | Priorité | Statut | Avec |
-|---|---|---|---|---|
-| US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Yessine |
-| US-056 | Schéma d'architecture final | Must have | 🟡 En cours | — |
+_Rien : toutes ses tâches sont terminées._
 
 <a id="yessine"></a>
 
@@ -183,7 +181,7 @@
 
 **Rôle :** Asset Service (REST) · GitHub @yesinekoubaa  
 **En bref :** Asset REST : équipements, employés, affectations · OpenAPI · verrouillage optimiste et ETag · historique des affectations · tests WebMvc · guide API front-end · recommandations  
-**Travail minimum :** 22 / 25 tâches terminées · 46,8 / 50,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 25 / 25 tâches terminées · 50,3 / 50,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 1 tâche(s) terminée(s) · 3 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -206,6 +204,9 @@
 | US-028 | Créer un Dockerfile multi-stage par service | 3 | avec Mohamed, Omar, Ibrahim | feature/services-integration |
 | US-029 | Orchestrer les services avec Docker Compose | 3 | avec Mohamed, Omar, Ibrahim | feature/database-postgresql |
 | US-030 | Configuration externalisée, services sans état et Actuator | 3 | avec Mohamed, Omar, Ibrahim | feature/database-postgresql |
+| US-033 | Compléter le README | 3 | avec Mohamed, Omar, Ibrahim | — |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | 8 | avec Mohamed, Omar, Ibrahim | — |
+| US-035 | Préparer la démonstration et la soutenance | 3 | avec Mohamed, Omar, Ibrahim | — |
 | US-057 | Gérer les modifications concurrentes (verrouillage optimiste et ETag) | 5 | seul | feature/asset-service |
 | US-058 | Compléter la documentation OpenAPI | 3 | seul | feature/asset-service |
 | US-059 | Consulter l'historique des affectations | 3 | seul | feature/asset-service |
@@ -221,8 +222,4 @@
 
 ### Reste à faire
 
-| ID | Tâche | Priorité | Statut | Avec |
-|---|---|---|---|---|
-| US-033 | Compléter le README | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
-| US-035 | Préparer la démonstration et la soutenance | Must have | 🟡 En cours | Mohamed, Omar, Ibrahim |
+_Rien : toutes ses tâches sont terminées._

@@ -43,8 +43,8 @@ x-healthcheck: &healthcheck
 x-db-healthcheck: &db-healthcheck
   interval: 5s
   timeout: 5s
-  retries: 10
-  start_period: 10s
+  retries: 20
+  start_period: 60s
 
 # Limites de ressources (US-049) : plafonds par conteneur, sans réservation ; la JVM dimensionne
 # son tas sur la limite mémoire (-XX:MaxRAMPercentage=75 dans les Dockerfiles, soit 576 Mo de tas au plus)
@@ -179,7 +179,7 @@ services:
     networks: [assetpilot-net]
     healthcheck:
       <<: *db-healthcheck
-      start_period: 20s
+      start_period: 60s
       # check_port_connectivity : prêt seulement quand le port AMQP accepte les connexions (ping répond plus tôt)
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
     restart: unless-stopped
@@ -456,6 +456,7 @@ services:
     networks: [assetpilot-net]
     healthcheck:
       <<: *healthcheck
+      start_period: 120s
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
     restart: unless-stopped
     deploy:
@@ -496,6 +497,22 @@ services:
   mailhog:
     image: mailhog/mailhog:v1.0.1
     container_name: assetpilot-mailhog
+    # Bouton « Release » : renvoi d'un email capturé vers une vraie boîte via Gmail,
+    # seulement si MAILHOG_RELAY_PASSWORD est défini dans .env (mot de passe d'application Gmail)
+    environment:
+      MAILHOG_RELAY_USER: ${MAILHOG_RELAY_USER:-}
+      MAILHOG_RELAY_PASSWORD: ${MAILHOG_RELAY_PASSWORD:-}
+      MAILHOG_RELAY_TO: ${MAILHOG_RELAY_TO:-}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -n "$$MAILHOG_RELAY_PASSWORD" ]; then
+          printf '{"gmail":{"name":"gmail","save":true,"email":"%s","host":"smtp.gmail.com","port":"587","username":"%s","password":"%s","mechanism":"PLAIN"}}' \
+            "$${MAILHOG_RELAY_TO:-$$MAILHOG_RELAY_USER}" "$$MAILHOG_RELAY_USER" "$$MAILHOG_RELAY_PASSWORD" > /tmp/outgoing-smtp.json
+          exec MailHog -outgoing-smtp /tmp/outgoing-smtp.json
+        fi
+        exec MailHog
     ports:
       - "8025:8025"   # interface web des emails reçus
     networks: [assetpilot-net]
