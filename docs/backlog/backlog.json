@@ -83,7 +83,8 @@
       "title": "Sprint 5 – Finalisation",
       "start": "2026-12-14",
       "end": "2026-12-30",
-      "goal": "Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration."
+      "goal": "Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration.",
+      "review": "### Revue de sprint\n- **Objectif atteint pour tout l’obligatoire (25/26 éléments).** Rapport final avec page de garde et captures réelles par cas (temps réel, audit, GraphQL), annexes, guide de soutenance et scénario de démonstration en PDF ; README aligné sur le rapport ; schéma d’architecture final et version simplifiée ; lancement validé sur une machine sans cache (US-051).\n- **Fonctionnalités livrées :** sécurité Keycloak (3 rôles, comptes de test admin / agent / employe), portail employé limité à ses pages, notifications temps réel, messagerie, escalade, alertes de garantie et emails (relais Gmail facultatif depuis MailHog), outbox, traçage Jaeger, audit infalsifiable (Event Sourcing) et reporting GraphQL (CQRS).\n- **Correctifs de fin de sprint :** GraphiQL (PR #161), portail employé (PR #162), délais de démarrage des healthchecks (PR #163).\n- **Non livré :** US-078 (license-service), élément facultatif, reste ouvert dans le Product Backlog.\n\n### Rétrospective\n- **Ce qui a bien marché :** la démonstration a été répétée sur la vraie stack Docker ; chaque capture du rapport vient de l’application lancée ; les pannes provoquées ont fait apparaître de vrais bugs, corrigés et testés.\n- **À améliorer :** beaucoup de documentation produite en fin de sprint ; rapport et README ont dû être réalignés plusieurs fois.\n- **Actions :** écrire la documentation dans la PR qui livre la fonctionnalité ; garder un seul texte source (le rapport) dont le README reprend les tableaux."
     }
   ],
   "enums": {
@@ -1386,7 +1387,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B16"
       ],
@@ -1424,7 +1425,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B16"
       ],
@@ -1457,7 +1458,7 @@
         "ibrahim",
         "yessine"
       ],
-      "status": "in-progress",
+      "status": "done",
       "refs": [
         "B16"
       ],

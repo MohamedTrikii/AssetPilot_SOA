@@ -1,3 +1,5 @@
+<style>img{max-height:110mm;border:1px solid #ddd} p:has(> img){page-break-inside:avoid;break-after:avoid;margin-bottom:2pt} h2,h3{break-after:avoid}</style>
+
 # AssetPilot — Annexes du rapport final
 
 Ces annexes complètent le [rapport](RAPPORT.md) : elles gardent le détail (toutes les captures, toutes les preuves, la traçabilité Git) pour que le rapport tienne en 12 pages.
@@ -13,7 +15,7 @@ Les sorties terminal complètes sont dans [captures/](captures/) ; pour tout rej
 **Ce qu'on observe.** Dans Grafana, le panneau « État des services » montre les 5 services **UP**. Le tableau complet affiche le trafic, les erreurs, la latence p95, l'état des circuit breakers et les files RabbitMQ.
 
 ![État nominal des services dans Grafana](captures/00-grafana-etat-nominal.png)
-*Figure 1 — Grafana, 25/11 : Gateway, Asset, Warranty et Maintenance **UP** ; les deux circuit breakers de l'Asset Service (`maintenance`, `warranty`) sont **CLOSED** ; aucune erreur 5xx.*
+*Figure 1 — Tableau Grafana d'AssetPilot : les 7 services **UP** (barres vertes), les 5 circuit breakers **CLOSED**, puis les requêtes et les erreurs par seconde de chaque service.*
 
 ![Trafic par service dans Grafana](captures/00-grafana-trafic.png)
 *Figure 2 — Grafana, 26/11 à 12:32:50 : les requêtes par seconde de chaque service. Le pic correspond à des appels de la démo qui traversent Gateway → Asset → Warranty.*
@@ -214,11 +216,11 @@ Preuve : [07-alertes-garantie.txt](captures/07-alertes-garantie.txt).
 | Ibrahim Ben Abdallah | 24 / 28 | 89 % | 2 tâches (Testcontainers, notifications temps réel) | communes + US-056 (schéma d'architecture) |
 | Omar Ezzeddine | 15 / 22 | 64 % | — | communes + US-044, US-049, US-051 (Docker) |
 
-### B.3 Qui présente quoi à la soutenance (10/12/2026)
+### B.3 Parties de la soutenance et responsables
 
-Chaque membre présente et défend la partie qu'il a réalisée ; les questions individuelles portent d'abord sur elle.
+La démonstration (10/12/2026) est faite par **une seule personne**, d'un bout à l'autre ([scénario](../soutenance/SCENARIO_DEMO.pdf)). Chaque partie garde un responsable : celui qui l'a réalisée, et sur qui portent d'abord les questions individuelles.
 
-| Temps | Membre | Partie présentée | Démonstration en direct |
+| Temps | Responsable | Partie | Démonstration en direct |
 |---|---|---|---|
 | 2 min | Mohamed Triki | Problème, architecture, choix des protocoles | `docker compose up`, Grafana : tous les services UP |
 | 3 min | Yessine Koubaa | Asset Service (REST) : ressources, codes HTTP, validation, OpenAPI, ETag | Swagger via la Gateway ; inventaire du parc tunisien dans le front-end ; erreur 400 / 404 / 409 |
@@ -252,3 +254,55 @@ Tailles mesurées le 07/12/2026 avec `docker image inspect`, même code, avant (
 | **Traduire les erreurs entre protocoles** | Un SOAP Fault ou un statut gRPC doit devenir un code HTTP compréhensible | Correspondance centralisée : `NOT_FOUND` → 404, `FAILED_PRECONDITION` → 409, `DEADLINE_EXCEEDED` → 504, indisponible → 503, au format Problem Details |
 | **Démarrage ordonné** | Un service démarré avant sa base ou RabbitMQ échouait ; des événements de démo partaient avant que les files existent | Healthchecks et `depends_on: condition: service_healthy` ; l'Asset Service attend que les consommateurs aient déclaré leurs files |
 | **Encodage sous Windows** | Les accents des corps JSON passés à `curl` en argument depuis Git Bash étaient abîmés (HTTP 400) | Corps envoyés depuis un fichier UTF-8 (`--data-binary @fichier`) dans les scripts de démo |
+
+<div style="page-break-before:always"></div>
+
+## Annexe E — Parcours de l'interface et des outils (9 décembre 2026)
+
+Parcours rejoué sur la stack Docker la veille de la soutenance, avec le compte administrateur `mohamed.triki` puis le compte employé `demo`. Chaque écran correspond à une opération réellement effectuée. Le support complet (30 captures, dans l'ordre de la soutenance) est dans [CAPTURES.pdf](../soutenance/CAPTURES.pdf).
+
+### E.1 Opérations dans l'application
+
+![Création d'un équipement](../soutenance/captures/05-front-creation-equipement.png)
+*Figure 26 — Création d'un équipement (`POST /api/v1/equipments`) ; il est enregistré « Disponible » sous l'étiquette `AST-DEMO-8179`.*
+
+![Déclarer une panne](../soutenance/captures/09-front-declarer-panne.png)
+*Figure 27 — Déclaration d'une panne sur `AST-009` avec une intervention planifiée le 10/12 à 09:00.*
+
+![Panne déclarée](../soutenance/captures/10-front-panne-declaree.png)
+*Figure 28 — Résultat : garantie vérifiée en SOAP, demande et intervention créées en gRPC, équipement « En maintenance ».*
+
+![Intervention en cours](../soutenance/captures/12-front-intervention-en-cours.png)
+*Figure 29 — « Démarrer » : la transition `SCHEDULED → IN_PROGRESS` apparaît aussitôt dans le suivi en temps réel (streaming gRPC relayé en SSE).*
+
+![Messagerie](../soutenance/captures/14-front-messagerie.png)
+*Figure 30 — Discussion entre l'employé et le service IT sur l'intervention (Notification Service, gRPC).*
+
+![Notifications](../soutenance/captures/17-front-notifications.png)
+*Figure 31 — Notifications créées à partir des événements RabbitMQ, dont l'escalade d'une demande non prise en charge.*
+
+![Portail employé](../soutenance/captures/18-portail-mes-equipements.png)
+*Figure 32 — Compte `demo` (rôle EMPLOYEE) : le menu se réduit au portail ; l'employée voit ses équipements et peut déclarer une panne.*
+
+### E.2 Les outils derrière l'application
+
+![GraphiQL](../soutenance/captures/32-graphiql-dashboard.png)
+*Figure 33 — Reporting Service : une seule requête GraphQL renvoie les chiffres du tableau de bord, calculés à partir des événements (CQRS).*
+
+![Exchange RabbitMQ](../soutenance/captures/33-rabbitmq-exchange-bindings.png)
+*Figure 34 — L'exchange topic `assetpilot.events` et ses liaisons : chaque service abonne sa file aux clés qui l'intéressent.*
+
+![Files RabbitMQ](../soutenance/captures/34-rabbitmq-files.png)
+*Figure 35 — Une file par consommateur, une DLQ par file, et la file à TTL qui déclenche l'escalade.*
+
+![Rôles Keycloak](../soutenance/captures/36-keycloak-roles.png)
+*Figure 36 — Keycloak : les rôles métier `EMPLOYEE`, `IT_AGENT` et `ADMIN` du realm `assetpilot`.*
+
+![Prometheus](../soutenance/captures/38-prometheus-cibles.png)
+*Figure 37 — Prometheus collecte les métriques des 7 services et de RabbitMQ : toutes les cibles sont « UP ».*
+
+![Trace Jaeger](../soutenance/captures/39-jaeger-trace.png)
+*Figure 38 — La panne de la figure 28 en une seule trace Jaeger : 7 services, 29 spans (Gateway → Asset → Warranty en SOAP → Maintenance en gRPC → RabbitMQ → Notification, Audit, Reporting).*
+
+![Dépendances Jaeger](../soutenance/captures/40-jaeger-dependances.png)
+*Figure 39 — Carte des dépendances déduite des traces réelles : elle retrouve le schéma d'architecture du rapport.*

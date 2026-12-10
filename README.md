@@ -7,25 +7,63 @@ Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et S
 **Encadrante :** Dr. Ing. Ghada Feki
 **Classe :** 3 GLID G1 — 2026/2027
 
-## Sujet
+**Statut :** projet terminé — sprints S0 à S5 clôturés, soutenance le 10 décembre 2026.
 
-Une entreprise doit suivre son parc informatique : quels équipements elle possède, à qui ils sont affectés, s'ils sont encore sous garantie, et comment les pannes sont prises en charge. AssetPilot répond à ce besoin avec une architecture orientée services, où chaque protocole est utilisé là où il a du sens :
+**À lire d'abord :** [rapport final (PDF)](docs/rapport/RAPPORT.pdf) · [scénario de la démonstration](docs/soutenance/SCENARIO_DEMO.md) · [lancement en une commande](#lancement)
 
-- **REST / OpenAPI** pour l'API métier consommée par le front-end (équipements, employés, affectations) ;
-- **SOAP / XSD / WSDL** pour le système de garanties d'un partenaire externe, au contrat strict et versionné ;
-- **gRPC / Protocol Buffers** pour les échanges internes rapides entre services, dont le suivi des interventions en streaming ;
-- **RabbitMQ** pour les événements métier asynchrones (notifications, fin de maintenance), sans couplage entre services.
+## Le problème
+
+Le besoin a été rencontré pendant un stage, dans une société répartie sur plusieurs sites, avec de nombreux équipements informatiques à suivre. Les données de l'application (sites, employés, équipements) sont fictives.
+
+| Problème constaté | Ce qu'AssetPilot apporte |
+|---|---|
+| On ne sait pas qui détient quel portable | L'inventaire et l'historique des affectations |
+| Une garantie expire sans que personne ne le voie | La garantie vérifiée chez le fournisseur, et une alerte 30 jours avant |
+| Une panne signalée par téléphone se perd | La déclaration en un clic, et l'intervention suivie en direct |
+
+**Contrainte :** la panne d'un composant ne doit jamais bloquer les autres. Si le fournisseur de garanties ne répond plus, on doit quand même pouvoir déclarer une panne.
 
 Un employé déclare une panne sur son équipement. Le service IT la voit arriver, planifie l'intervention et suit son avancement en temps réel. Tout le monde est prévenu à chaque étape.
 
+## Un protocole là où il a du sens
+
+| Service | Ce qu'il fait | Protocole | Pourquoi ce protocole |
+|---|---|---|---|
+| API Gateway | Porte d'entrée, sécurité | REST | Une seule adresse ; sécurité et erreurs gérées au même endroit |
+| Asset | Équipements, employés, affectations ; appelle les autres services | REST / OpenAPI | C'est ce que parle un navigateur ; documenté dans Swagger |
+| Warranty | Garanties (simule le fournisseur) | SOAP / XSD / WSDL | Partenaire externe : contrat strict et erreurs normalisées |
+| Maintenance | Pannes et interventions | gRPC / Protocol Buffers | Appels internes rapides ; streaming pour le suivi en direct |
+| Notification | Alertes, messagerie et emails | RabbitMQ + gRPC | Une alerte ne doit jamais bloquer l'utilisateur |
+| Audit | Journal infalsifiable | RabbitMQ + gRPC + SOAP signé | Garder la trace de chaque événement, sans modification possible |
+| Reporting | Chiffres du tableau de bord | GraphQL (CQRS) | Une requête rend exactement les chiffres affichés |
+
 ## Équipe
 
-| Membre | Service | Technologie |
+| Membre | Responsable de | Principales réalisations |
 |---|---|---|
-| Yessine Koubaa | Asset Service | REST / OpenAPI |
-| Mohamed Triki | Maintenance Service, Notification Service | gRPC / Protocol Buffers, RabbitMQ |
-| Ibrahim Ben Abdallah | Warranty Service | SOAP / XSD / WSDL |
-| Omar Ezzeddine | API Gateway | Spring Cloud Gateway |
+| **Mohamed Triki** | Maintenance (gRPC) et intégration | Contrat `.proto` et streaming · résilience · Docker, CI, supervision · RabbitMQ, Notification, Audit, Reporting · Keycloak · front-end React |
+| **Omar Ezzeddine** | API Gateway | Routes REST et SOAP · circuit breaker · erreurs Problem Details · correctif de la panne en cascade · tests d'intégration, Postman · test de lancement sur machine neuve |
+| **Ibrahim Ben Abdallah** | Warranty (SOAP) | XSD et WSDL · 5 opérations · SOAP Faults · intercepteurs · Newman en CI · Testcontainers · notifications temps réel dans le front-end |
+| **Yessine Koubaa** | Asset (REST) | Équipements, employés, affectations · orchestration REST → SOAP → gRPC · ETag · OpenAPI · recommandation d'équipements · tests WebMvc |
+
+Chaque tâche a sa branche, sa Pull Request et ses commits : voir le [backlog](docs/backlog/README.md) et l'annexe B du [rapport](docs/rapport/ANNEXES.md).
+
+## Fonctionnalités
+
+| Fonctionnalité | Ce que fait l'utilisateur | Service et protocole |
+|---|---|---|
+| Inventaire | Chercher et filtrer les équipements, en créer, les modifier, les mettre hors service | Asset, REST |
+| Affectations | Demander une suggestion d'équipement, l'affecter à un employé, enregistrer sa restitution | Asset, REST |
+| Garanties | Lire la garantie et le contrat d'un équipement, voir celles qui expirent, les renouveler | Asset → Warranty, SOAP |
+| Alerte de garantie | Chaque matin à 8 h, alerte pour chaque garantie qui expire dans les 30 jours | Asset (SOAP) → RabbitMQ → Notification |
+| Déclaration de panne | Déclarer une panne en un clic, avec planification immédiate si besoin | Asset (REST) → Warranty (SOAP) → Maintenance (gRPC) |
+| Suivi d'intervention | Planifier, démarrer, terminer ou annuler ; le statut s'affiche en direct | Maintenance, gRPC streaming → SSE |
+| Discussion | Échanger des messages entre l'employé et le service IT, dans l'intervention | Asset → Notification, gRPC → SSE |
+| Notifications et emails | Cloche en direct, marquer comme lu, choisir ses canaux (application, email) | RabbitMQ → Notification, gRPC → SSE ; SMTP |
+| Escalade | Une demande sans intervention après 30 minutes est signalée aux agents et à l'administrateur | Maintenance, message RabbitMQ différé |
+| Tableau de bord | État du parc, affectations en cours ; chiffres consolidés en GraphQL | Asset (REST), Reporting (GraphQL) |
+| Portail employé | « Mes équipements » et « Mes tickets », filtrés par l'`employee_id` du jeton | Asset (REST), Maintenance (gRPC) |
+| Journal d'audit | Chaque événement est enregistré, chaîné par SHA-256 ; consulté par export SOAP signé | Audit, RabbitMQ, gRPC, SOAP |
 
 ## Architecture
 
@@ -134,6 +172,28 @@ Chaque service possède sa propre base de données : PostgreSQL 16 en Docker, H2
 | Événements | enveloppe JSON, routing keys et topologie : [docs/events/README.md](docs/events/README.md) | Notification, Asset, Maintenance, Audit |
 
 L'Asset Service embarque une copie de `warranty.xsd`, `maintenance.proto` et `notification.proto` pour générer ses clients. Toute modification d'un contrat doit être reportée dans `asset-service/src/main/resources/contracts` ou `asset-service/src/main/proto`.
+
+### Bonnes pratiques d'architecture
+
+| Pratique | Où | Pourquoi |
+|---|---|---|
+| Une base par service | Tous les services | Une base qui tombe ne touche qu'un service |
+| API Gateway | Gateway | Une seule porte d'entrée ; sécurité et erreurs au même endroit |
+| Contrat d'abord | Warranty (XSD), Maintenance et Notification (`.proto`) | Client et serveur partagent le même contrat, écrit avant le code |
+| Outbox transactionnelle | Asset, Maintenance | L'événement est enregistré avec la donnée : rien n'est perdu |
+| Consommateur idempotent | Notification, Audit, Reporting | Un événement reçu deux fois n'est appliqué qu'une fois |
+| CQRS | Reporting | Une copie des chiffres, faite pour être lue vite |
+| Event Sourcing, chaîne SHA-256 | Audit | Un historique qu'on ne peut pas modifier en cachette |
+| Circuit breaker, timeout, retry | Asset, Gateway | Un service en panne ne bloque pas les autres |
+| Traçage distribué | Tous les services, Jaeger | Suivre une requête de service en service |
+
+**Temps réel.** Le navigateur ne parle pas gRPC : l'Asset Service garde un flux gRPC ouvert vers le service concerné et le relaie au navigateur en **SSE** (Server-Sent Events).
+
+| Ce qui s'affiche en direct | Chemin |
+|---|---|
+| Statut d'une intervention | Maintenance → streaming gRPC `TrackInterventionStatus` → Asset → SSE `/interventions/{id}/status-stream` |
+| Notification (cloche) | Événement RabbitMQ → Notification → streaming gRPC `StreamNotifications` → Asset → SSE `/notifications/stream` |
+| Message de la discussion | REST → Asset → gRPC `SendMessage` → Notification, puis le même flux que la cloche |
 
 ## Prérequis
 
@@ -339,6 +399,9 @@ Les comptes employé et service IT sont gérés par **Keycloak** (realm `assetpi
 |---|---|---|---|
 | `mohamed.triki`, `omar.ezzeddine`, `ibrahim.benabdallah`, `yessine.koubaa` | prénom en minuscules (ex. `mohamed`) | `ADMIN`, `IT_AGENT` | l'équipe projet, administrateurs du parc (employés n° 2 à 5) |
 | `demo` | `demo` | `EMPLOYEE` | compte de démonstration du portail employé : Salma Ben Ammar, employée n° 1 (claim `employee_id`) |
+| `admin` | `admin` | `ADMIN` | test du rôle administrateur seul : tout, y compris les suppressions |
+| `agent` | `agent` | `IT_AGENT` | test du rôle agent IT seul : gestion du parc, suppressions refusées (403) |
+| `employe` | `employe` | `EMPLOYEE` | test du rôle employé : Rania Trabelsi, employée n° 7, qui a le laptop AST-006 |
 
 Console d'administration Keycloak : http://localhost:8180 (`admin` / `admin` par défaut, variables `KEYCLOAK_ADMIN_*`).
 
@@ -356,7 +419,15 @@ Droits appliqués par la Gateway (seul point d'entrée) :
 - Sans jeton (ou jeton expiré, mal signé, d'un autre émetteur ou d'un autre client) : `401` ; rôle insuffisant : `403`. Les deux sont au format Problem Details.
 - La Gateway transmet l'identité aux services dans `X-User-Id`, `X-User-Name`, `X-User-Roles` et `X-Employee-Id`. Ces en-têtes sont toujours **retirés de la requête du client**, sécurité activée ou non : un client ne peut pas se faire passer pour un autre.
 - Flux SSE : l'`EventSource` du navigateur ne peut pas envoyer d'en-tête, le jeton y passe donc en paramètre `access_token`. La Gateway ne l'accepte que sur les URL `…-stream`.
-- Menu du front-end : un employé ne voit ni la liste des employés ni les affectations, mais voit son portail ; un compte IT sans fiche employé ne voit pas le portail.
+- Front-end : un employé ne voit que son portail (« Mes équipements », « Mes tickets » et le détail de ses interventions) ; toute autre page le renvoie vers son portail. Un compte IT sans fiche employé ne voit pas le portail ; la supervision Grafana n'apparaît qu'au service IT.
+
+En résumé, par rôle :
+
+| Rôle (compte de test) | Peut | Ne peut pas |
+|---|---|---|
+| Employé (`employe`) | Voir ses équipements et ses tickets, déclarer une panne, écrire au service IT | Voir tout le parc, le modifier |
+| Agent IT (`agent`) | En plus : gérer équipements, affectations, interventions ; garanties SOAP ; tableau GraphQL | Supprimer |
+| Administrateur (`admin`) | Tout, y compris supprimer et la supervision Actuator | — |
 
 Obtenir un jeton en ligne de commande (tests, Postman) :
 
@@ -529,6 +600,22 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 | Front-end | React 19, TypeScript, Vite, MUI, TanStack Query, React Router, Vitest, MSW |
 | Livraison | Docker Compose, GitHub Actions, Newman |
 
+## Difficultés et perspectives
+
+Les vrais problèmes sont apparus en provoquant de vraies pannes. Chacun a été corrigé, puis protégé par un test (détail : section 9 du [rapport](docs/rapport/RAPPORT.md)).
+
+| Problème | Technique qui l'a réglé |
+|---|---|
+| Warranty lent : la Gateway coupait à 1 s et toute l'API tombait (BUG-002) | Délais alignés (Gateway plus patiente que le pire cas du service appelé), test de non-régression |
+| Warranty en panne bloquait les déclarations de panne | Circuit breaker et repli Resilience4j : garantie « inconnue », demande créée |
+| Une garantie introuvable renvoyait 503 au lieu de 404 | Erreurs typées (SOAP Fault, statuts gRPC) ; seules les vraies pannes donnent 503 |
+| Un événement pouvait être perdu si un service tombait | Outbox transactionnelle et file de rejet (DLQ) |
+| Deux agents modifiaient la même fiche | ETag et `If-Match` : 412 pour le second |
+| Le navigateur ne parle pas gRPC, mais le suivi devait être en direct | Relais du streaming gRPC en SSE |
+| Savoir quel service est tombé et où une requête bloque | Prometheus, Grafana, Jaeger |
+
+**Perspectives :** une application mobile sur la même Gateway, avec un QR code sur chaque équipement pour ouvrir sa fiche ou déclarer une panne ; Kubernetes (plusieurs instances, sondes de santé) ; alertes Prometheus et tests de contrat entre services.
+
 ## Branches et suivi
 
 - `main` : une version propre par sprint (initialisation, puis un commit « Sprint N »).
@@ -540,10 +627,12 @@ es.addEventListener('status', e => console.log(JSON.parse(e.data))); // { previo
 
 | Document | Contenu |
 |---|---|
-| [Rapport final (PDF, 12 pages)](docs/rapport/RAPPORT.pdf) · [source](docs/rapport/RAPPORT.md) | Problème, architecture, choix des protocoles, services, cas réels, difficultés ; export : `py scripts/rapport/rapport-pdf.py` |
-| [Annexes du rapport](docs/rapport/ANNEXES.md) | Cas de démonstration complets avec captures, traçabilité Git par membre, tailles des images |
-| [Schéma d'architecture](docs/architecture/architecture.png) · [source Mermaid](docs/architecture/architecture.mmd) | Services, bases, Gateway, protocoles, sens des appels et événements |
-| [Guide de soutenance](docs/soutenance/SOUTENANCE.md) | Liste de vérification, déroulé et commandes, plan B, questions types |
+| [Rapport final (PDF)](docs/rapport/RAPPORT.pdf) · [source](docs/rapport/RAPPORT.md) | Problème, architecture, choix des protocoles, fonctionnalités, rôles, cas réels en captures, difficultés, conclusion ; export : `py scripts/rapport/rapport-pdf.py` |
+| [Annexes du rapport](docs/rapport/ANNEXES.pdf) · [source](docs/rapport/ANNEXES.md) | Cas de démonstration complets avec captures, traçabilité Git par membre, tailles des images |
+| [Schéma d'architecture](docs/architecture/architecture.png) · [version simplifiée](docs/architecture/architecture-simple.png) · [source Mermaid](docs/architecture/architecture.mmd) | Services, bases, Gateway, protocoles, sens des appels et événements |
+| [Guide de soutenance](docs/soutenance/SOUTENANCE.md) · [PDF](docs/soutenance/SOUTENANCE.pdf) | Liste de vérification, déroulé et commandes, plan B, questions types |
+| [Scénario de la démonstration](docs/soutenance/SCENARIO_DEMO.md) · [PDF](docs/soutenance/SCENARIO_DEMO.pdf) | Démo en 5 minutes, version complète et version technique, pas à pas |
+| [Démonstration en captures](docs/soutenance/CAPTURES.md) · [PDF](docs/soutenance/CAPTURES.pdf) | Chaque service et chaque outil en captures réelles (plan B) |
 | [Dépannage](#dépannage) | Ports occupés, mémoire Docker, volumes à réinitialiser, 401, 504 |
 | [Architecture et configuration](docs/architecture-configuration.md) | Détail des services, ports, variables d'environnement, persistance |
 | [Contrats](docs/contracts) | OpenAPI, `.proto`, XSD et WSDL |

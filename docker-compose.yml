@@ -497,6 +497,22 @@ services:
   mailhog:
     image: mailhog/mailhog:v1.0.1
     container_name: assetpilot-mailhog
+    # Bouton « Release » : renvoi d'un email capturé vers une vraie boîte via Gmail,
+    # seulement si MAILHOG_RELAY_PASSWORD est défini dans .env (mot de passe d'application Gmail)
+    environment:
+      MAILHOG_RELAY_USER: ${MAILHOG_RELAY_USER:-}
+      MAILHOG_RELAY_PASSWORD: ${MAILHOG_RELAY_PASSWORD:-}
+      MAILHOG_RELAY_TO: ${MAILHOG_RELAY_TO:-}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -n "$$MAILHOG_RELAY_PASSWORD" ]; then
+          printf '{"gmail":{"name":"gmail","save":true,"email":"%s","host":"smtp.gmail.com","port":"587","username":"%s","password":"%s","mechanism":"PLAIN"}}' \
+            "$${MAILHOG_RELAY_TO:-$$MAILHOG_RELAY_USER}" "$$MAILHOG_RELAY_USER" "$$MAILHOG_RELAY_PASSWORD" > /tmp/outgoing-smtp.json
+          exec MailHog -outgoing-smtp /tmp/outgoing-smtp.json
+        fi
+        exec MailHog
     ports:
       - "8025:8025"   # interface web des emails reçus
     networks: [assetpilot-net]

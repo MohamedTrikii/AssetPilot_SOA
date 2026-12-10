@@ -5,17 +5,17 @@
 
 ## Vue d’ensemble
 
-- **80** éléments, **323** points — **76** terminés (301 pts, 93 %)
-- Statuts : ⚪ Backlog (0) · 🔵 À faire (1) · 🟡 En cours (3) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (76)
+- **80** éléments, **323** points — **79** terminés (315 pts, 98 %)
+- Statuts : ⚪ Backlog (0) · 🔵 À faire (1) · 🟡 En cours (0) · 🟣 En revue (0) · 🔴 Bloquée (0) · 🟢 Terminée (79)
 
 ## Équipe et charge
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 48 | 221 | 44 | 161,8 | 11,5 | **173,3** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 19 | 33,0 | 3,5 | **36,5** |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 27 | 56,3 | 3,5 | **59,8** |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 23 | 49,8 | 3,5 | **53,3** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 48 | 221 | 47 | 165,3 | 8,0 | **173,3** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 22 | 36,5 | 0,0 | **36,5** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 30 | 59,8 | 0,0 | **59,8** |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 26 | 53,3 | 0,0 | **53,3** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
 _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._
@@ -44,7 +44,7 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | C5 — Docker et orchestration | 3 | US-028, US-029, US-036, BUG-001, US-044, US-049, US-051 | 7/7 | ✅ |
 | C6 — Cloud-native et résilience | 3 | US-030, US-031, US-032, US-036, US-043, US-045, US-046, US-048, US-055, US-062, US-075, BUG-002, US-076, US-077 | 14/14 | ✅ |
 | C7 — Qualité du code et tests | 1.5 | US-001, US-002, US-003, US-025, US-026, US-038, US-039, US-041, US-050, US-061 | 10/10 | ✅ |
-| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 7/10 | US-033, US-034, US-035 |
+| C8 — Documentation et soutenance | 1.5 | US-027, US-033, US-034, US-035, US-037, US-050, US-051, US-056, US-063, US-064 | 10/10 | ✅ |
 | BONUS — Bonus (jusqu’à +2, à démontrer) | 2 | US-039, US-040, US-041, US-042, US-043, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077, US-078 | 17/18 | US-078 |
 
 ## Backlog complet par partie
@@ -184,9 +184,9 @@ Composant : Documentation / Livrables · 6 éléments · 20 pts
 
 | ID | Élément | Type | Priorité | Pts | Sprint | Responsable(s) | Statut | Réf. |
 |---|---|---|---|---:|---|---|---|---|
-| US-033 | Compléter le README | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
-| US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours | B16 |
+| US-033 | Compléter le README | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B16 |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Tâche technique | Must have | 8 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B16 |
+| US-035 | Préparer la démonstration et la soutenance | Tâche technique | Must have | 3 | S5 | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟢 Terminée | B16 |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | User story | Must have | 2 | S5 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-056 | Schéma d'architecture final | User story | Must have | 2 | S5 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | User story | Should have | 2 | S5 | Yessine Koubaa | 🟢 Terminée |  |
@@ -223,7 +223,7 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-48 éléments (28 individuels, 20 partagés) · 221 pts · 44 terminés
+48 éléments (28 individuels, 20 partagés) · 221 pts · 47 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -271,14 +271,14 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🟢 Terminée |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Innovation et créativité (en plus du travail minimum) | S5 | 8 | — | 🔵 À faire |
 | BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Omar Ezzeddine | 🟢 Terminée |
-| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | Ibrahim Ben Abdallah | 🟢 Terminée |
 
 ### Omar Ezzeddine — API Gateway
 
-22 éléments (7 individuels, 15 partagés) · 72 pts · 19 terminés
+22 éléments (7 individuels, 15 partagés) · 72 pts · 22 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -301,13 +301,13 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-030 | Configuration externalisée, services sans état et Actuator | Conteneurisation et résilience | S4 | 3 | toute l’équipe | 🟢 Terminée |
 | US-051 | Tester le lancement sur une machine neuve et écrire le guide de dépannage | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | BUG-002 | La Gateway coupe à 1 s et masque les SOAP Faults (panne en cascade) | API Gateway | S5 | 3 | Mohamed Triki | 🟢 Terminée |
-| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
-30 éléments (13 individuels, 17 partagés) · 102 pts · 27 terminés
+30 éléments (13 individuels, 17 partagés) · 102 pts · 30 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -337,14 +337,14 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Yessine Koubaa | 🟢 Terminée |
 | US-041 | Tests d'intégration avec Testcontainers (PostgreSQL) | Innovation et créativité (en plus du travail minimum) | S5 | 5 | — | 🟢 Terminée |
 | US-056 | Schéma d'architecture final | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
-| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | Mohamed Triki | 🟢 Terminée |
 
 ### Yessine Koubaa — Asset Service (REST)
 
-26 éléments (10 individuels, 16 partagés) · 95 pts · 23 terminés
+26 éléments (10 individuels, 16 partagés) · 95 pts · 26 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -371,9 +371,9 @@ Composant : Infra / Docker / CI · 20 éléments · 114 pts
 | US-060 | Exposer en REST les garanties qui expirent bientôt | Communications interservices | S4 | 3 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-063 | Guide d'utilisation de l'API REST pour le front-end | Documentation et livraison | S5 | 2 | — | 🟢 Terminée |
 | US-074 | Recommander des équipements disponibles lors d'une affectation | Innovation et créativité (en plus du travail minimum) | S5 | 3 | — | 🟢 Terminée |
-| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟡 En cours |
-| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟡 En cours |
+| US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
+| US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
+| US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 
 ## Détail des éléments
 
@@ -925,11 +925,11 @@ _En tant qu'évaluateur, je veux un README complet afin de comprendre, lancer et
 
 **Critères d’acceptation**
 
-- [ ] Sujet, architecture, prérequis
-- [ ] Commandes de lancement et de test
-- [ ] Ports, URLs et exemples d'appels
-- [ ] Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)
-- [ ] Répartition : chacun rédige la section de son service ; relecture croisée avant la remise
+- [x] Sujet, architecture, prérequis
+- [x] Commandes de lancement et de test
+- [x] Ports, URLs et exemples d'appels
+- [x] Liens vers les contrats (OpenAPI, .proto, XSD/WSDL)
+- [x] Répartition : chacun rédige la section de son service ; relecture croisée avant la remise
 
 **Réalisation :** PR [#136](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/136), [#142](https://github.com/MohamedTrikii/AssetPilot_SOA/pull/142) · [`e385c12`](https://github.com/MohamedTrikii/AssetPilot_SOA/commit/e385c12)
 
@@ -943,13 +943,13 @@ _En tant qu'équipe, nous voulons un rapport PDF clair afin de justifier nos cho
 
 **Critères d’acceptation**
 
-- [ ] Problème traité et découpage en services
-- [ ] Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)
-- [ ] Difficultés rencontrées, limites et pistes d'amélioration
-- [ ] 8 à 12 pages, export PDF
-- [ ] Travail d’équipe : plan, introduction, architecture, difficultés, limites et pistes d’amélioration rédigés ensemble
-- [ ] Chaque membre rédige la section de son service et de ses tâches (~2,5 pages)
-- [ ] Relecture croisée : chaque section est relue par un autre membre ; mise en forme et export PDF faits ensemble
+- [x] Problème traité et découpage en services
+- [x] Choix d'architecture et justification de chaque protocole (REST, gRPC, SOAP)
+- [x] Difficultés rencontrées, limites et pistes d'amélioration
+- [x] 8 à 12 pages, export PDF
+- [x] Travail d’équipe : plan, introduction, architecture, difficultés, limites et pistes d’amélioration rédigés ensemble
+- [x] Chaque membre rédige la section de son service et de ses tâches (~2,5 pages)
+- [x] Relecture croisée : chaque section est relue par un autre membre ; mise en forme et export PDF faits ensemble
 
 </details>
 
@@ -961,12 +961,12 @@ _En tant qu'équipe, nous voulons un scénario de démonstration répété afin 
 
 **Critères d’acceptation**
 
-- [ ] Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)
-- [ ] Démarrage via « docker compose up » et panne simulée en direct (résilience)
-- [ ] Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)
-- [ ] Travail d’équipe : scénario de démo construit ensemble et répété au moins deux fois en conditions réelles
-- [ ] Chaque membre présente sa partie et doit pouvoir expliquer les trois protocoles, la résilience et Docker
-- [ ] Préparation commune aux questions individuelles (questions types et réponses partagées)
+- [x] Démonstration de 15 minutes couvrant REST, gRPC (unaire + streaming), SOAP (dont un SOAP Fault)
+- [x] Démarrage via « docker compose up » et panne simulée en direct (résilience)
+- [x] Chaque membre capable d'expliquer l'ensemble du projet (questions individuelles sur papier)
+- [x] Travail d’équipe : scénario de démo construit ensemble et répété au moins deux fois en conditions réelles
+- [x] Chaque membre présente sa partie et doit pouvoir expliquer les trois protocoles, la résilience et Docker
+- [x] Préparation commune aux questions individuelles (questions types et réponses partagées)
 
 </details>
 
