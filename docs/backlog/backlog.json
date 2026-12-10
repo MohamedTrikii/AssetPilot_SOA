@@ -84,7 +84,14 @@
       "start": "2026-12-14",
       "end": "2026-12-30",
       "goal": "Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration.",
-      "review": "### Revue de sprint\n- **Objectif atteint pour tout l’obligatoire (25/26 éléments).** Rapport final avec page de garde et captures réelles par cas (temps réel, audit, GraphQL), annexes, guide de soutenance et scénario de démonstration en PDF ; README aligné sur le rapport ; schéma d’architecture final et version simplifiée ; lancement validé sur une machine sans cache (US-051).\n- **Fonctionnalités livrées :** sécurité Keycloak (3 rôles, comptes de test admin / agent / employe), portail employé limité à ses pages, notifications temps réel, messagerie, escalade, alertes de garantie et emails (relais Gmail facultatif depuis MailHog), outbox, traçage Jaeger, audit infalsifiable (Event Sourcing) et reporting GraphQL (CQRS).\n- **Correctifs de fin de sprint :** GraphiQL (PR #161), portail employé (PR #162), délais de démarrage des healthchecks (PR #163).\n- **Non livré :** US-078 (license-service), élément facultatif, reste ouvert dans le Product Backlog.\n\n### Rétrospective\n- **Ce qui a bien marché :** la démonstration a été répétée sur la vraie stack Docker ; chaque capture du rapport vient de l’application lancée ; les pannes provoquées ont fait apparaître de vrais bugs, corrigés et testés.\n- **À améliorer :** beaucoup de documentation produite en fin de sprint ; rapport et README ont dû être réalignés plusieurs fois.\n- **Actions :** écrire la documentation dans la PR qui livre la fonctionnalité ; garder un seul texte source (le rapport) dont le README reprend les tableaux."
+      "review": "### Revue de sprint\n- **Objectif atteint (25/25 éléments, 126/126 points).** Rapport final avec page de garde et captures réelles par cas (temps réel, audit, GraphQL), annexes, guide de soutenance et scénario de démonstration en PDF ; README aligné sur le rapport ; schéma d’architecture final et version simplifiée ; lancement validé sur une machine sans cache (US-051).\n- **Fonctionnalités livrées :** sécurité Keycloak (3 rôles, comptes de test admin / agent / employe), portail employé limité à ses pages, notifications temps réel, messagerie, escalade, alertes de garantie et emails (relais Gmail facultatif depuis MailHog), outbox, traçage Jaeger, audit infalsifiable (Event Sourcing) et reporting GraphQL (CQRS).\n- **Correctifs de fin de sprint :** GraphiQL (PR #161), portail employé (PR #162), délais de démarrage des healthchecks (PR #163).\n- **Reporté :** US-078 (license-service, facultative) passe au Sprint 6, avec les perspectives du rapport final.\n\n### Rétrospective\n- **Ce qui a bien marché :** la démonstration a été répétée sur la vraie stack Docker ; chaque capture du rapport vient de l’application lancée ; les pannes provoquées ont fait apparaître de vrais bugs, corrigés et testés.\n- **À améliorer :** beaucoup de documentation produite en fin de sprint ; rapport et README ont dû être réalignés plusieurs fois.\n- **Actions :** écrire la documentation dans la PR qui livre la fonctionnalité ; garder un seul texte source (le rapport) dont le README reprend les tableaux."
+    },
+    {
+      "id": "S6",
+      "title": "Sprint 6 – Évolutions",
+      "start": "2026-12-31",
+      "end": "2027-01-13",
+      "goal": "Réaliser les perspectives du rapport final : QR code et application mobile, déploiement Kubernetes, alertes Prometheus, tests de contrat entre services, et le license-service reporté du Sprint 5."
     }
   ],
   "enums": {
@@ -2951,7 +2958,7 @@
       "type": "story",
       "priority": "could",
       "points": 8,
-      "sprint": "S5",
+      "sprint": "S6",
       "component": "infra",
       "assignees": [
         "mohamed"
@@ -2977,6 +2984,137 @@
         "Saga chorégraphiée : asset.retired consommé, sièges libérés, license.released publié (compensation en cas d'échec)",
         "Conteneur Docker, base dédiée, route Gateway, traces et métriques",
         "Tests : liens HATEOAS selon l'état, gRPC, saga de bout en bout (Testcontainers)"
+      ]
+    },
+    {
+      "id": "US-079",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S6",
+      "component": "asset",
+      "assignees": [
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "BONUS"
+      ],
+      "title": "Étiquette QR code pour chaque équipement",
+      "story": "En tant qu'agent IT, je veux imprimer une étiquette QR code pour chaque équipement afin qu'on puisse ouvrir sa fiche en le scannant.",
+      "acceptance": [
+        "GET /api/v1/equipments/{id}/qrcode renvoie une image PNG (contenu : l'URL de la fiche)",
+        "Bouton « Imprimer l'étiquette » sur la fiche équipement",
+        "Documenté dans OpenAPI, testé (WebMvc)"
+      ]
+    },
+    {
+      "id": "US-080",
+      "epic": "EP-11",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S6",
+      "component": "infra",
+      "assignees": [
+        "mohamed",
+        "yessine"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [
+        "US-079"
+      ],
+      "grading": [
+        "BONUS"
+      ],
+      "title": "Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne",
+      "story": "En tant qu'employé ou technicien, je veux scanner le QR code d'un équipement avec mon téléphone afin de déclarer une panne ou ouvrir sa fiche sans rien taper.",
+      "acceptance": [
+        "Application mobile (PWA ou React Native) branchée sur la même API Gateway",
+        "Connexion Keycloak (OIDC + PKCE), mêmes rôles que le web",
+        "Scan QR code / code-barres → fiche de l'équipement ; déclaration de panne en un geste",
+        "Notifications en temps réel du suivi de l'intervention"
+      ]
+    },
+    {
+      "id": "US-081",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "could",
+      "points": 8,
+      "sprint": "S6",
+      "component": "infra",
+      "assignees": [
+        "mohamed",
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "BONUS"
+      ],
+      "title": "Déploiement Kubernetes : plusieurs instances et sondes de santé",
+      "story": "En tant qu'équipe d'exploitation, je veux déployer AssetPilot sur Kubernetes afin de lancer plusieurs instances de chaque service et de redémarrer automatiquement celles qui tombent.",
+      "acceptance": [
+        "Manifests (ou chart Helm) pour les 7 services, les bases, RabbitMQ et Keycloak",
+        "Sondes liveness et readiness sur /actuator/health",
+        "Au moins 2 réplicas des services sans état ; démonstration de la perte d'un pod sans coupure",
+        "Guide de déploiement (minikube ou kind)"
+      ]
+    },
+    {
+      "id": "US-082",
+      "epic": "EP-09",
+      "type": "story",
+      "priority": "should",
+      "points": 3,
+      "sprint": "S6",
+      "component": "infra",
+      "assignees": [
+        "omar"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "BONUS"
+      ],
+      "title": "Alertes Prometheus : prévenir l'équipe avant les utilisateurs",
+      "story": "En tant qu'équipe IT, je veux être alertée automatiquement quand un service tombe ou se dégrade afin d'intervenir avant que les utilisateurs ne s'en rendent compte.",
+      "acceptance": [
+        "Règles d'alerte : service DOWN, circuit breaker ouvert, file de rejet RabbitMQ non vide, taux d'erreurs 5xx élevé",
+        "Alertmanager dans Docker Compose, notification par email (MailHog)",
+        "Démonstration : arrêter un service déclenche l'alerte, le redémarrer la résout"
+      ]
+    },
+    {
+      "id": "US-083",
+      "epic": "EP-08",
+      "type": "story",
+      "priority": "should",
+      "points": 5,
+      "sprint": "S6",
+      "component": "infra",
+      "assignees": [
+        "ibrahim"
+      ],
+      "status": "todo",
+      "refs": [],
+      "depends_on": [],
+      "grading": [
+        "BONUS"
+      ],
+      "title": "Tests de contrat entre services (REST, SOAP, gRPC)",
+      "story": "En tant que développeur, je veux des tests de contrat entre services afin qu'une modification d'un contrat qui casse un consommateur soit détectée en CI.",
+      "acceptance": [
+        "Contrats consommateur pour Asset → Warranty (SOAP), Asset → Maintenance et Notification (gRPC), front-end → Gateway (REST)",
+        "Vérification côté fournisseur dans chaque build",
+        "La CI échoue si un contrat est rompu"
       ]
     }
   ],

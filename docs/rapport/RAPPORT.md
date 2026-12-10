@@ -338,6 +338,8 @@ L'Audit n'a **pas d'écran** dans l'interface : c'est un service de contrôle. I
 - Kubernetes : plusieurs instances, sondes de santé.
 - Alertes Prometheus et tests de contrat entre services.
 
+Ces perspectives sont planifiées au **Sprint 6 – Évolutions** du backlog (US-079 à US-083), avec le license-service reporté du Sprint 5 (US-078).
+
 <div style="break-before:page"></div>
 
 ## 10. Conclusion

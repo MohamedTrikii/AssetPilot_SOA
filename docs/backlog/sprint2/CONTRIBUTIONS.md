@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 30 / 30 tâches terminées · 69,8 / 69,8 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 30 / 31 tâches terminées · 69,8 / 73,8 points (part réelle, tâches partagées divisées)  
 **Innovation :** 17 tâche(s) terminée(s) · 95,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -81,6 +81,8 @@
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Could have | 🔵 À faire | — |
+| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | Could have | 🔵 À faire | Yessine |
+| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | Could have | 🔵 À faire | Omar |
 
 <a id="omar"></a>
 
@@ -88,7 +90,7 @@
 
 **Rôle :** API Gateway · GitHub @oyr1234  
 **En bref :** API Gateway : routage, CORS, Swagger · circuit breaker et repli 503 · erreurs Problem Details · journal des requêtes  
-**Travail minimum :** 22 / 22 tâches terminées · 36,5 / 36,5 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 22 / 24 tâches terminées · 36,5 / 43,5 points (part réelle, tâches partagées divisées)  
 **Innovation :** 0 tâche(s) terminée(s) · 0 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -120,7 +122,10 @@
 
 ### Reste à faire
 
-_Rien : toutes ses tâches sont terminées._
+| ID | Tâche | Priorité | Statut | Avec |
+|---|---|---|---|---|
+| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | Could have | 🔵 À faire | Mohamed |
+| US-082 | Alertes Prometheus : prévenir l'équipe avant les utilisateurs | Should have | 🔵 À faire | — |
 
 <a id="ibrahim"></a>
 
@@ -128,7 +133,7 @@ _Rien : toutes ses tâches sont terminées._
 
 **Rôle :** Warranty Service (SOAP) · GitHub @Ibrahim5501  
 **En bref :** Warranty SOAP : XSD, WSDL, SOAP Fault · RegisterWarranty, ListExpiringWarranties · intercepteurs SOAP · garantie à la création · contrats regroupés (docs/contracts) · Newman · Testcontainers PostgreSQL · démo de panne  
-**Travail minimum :** 28 / 28 tâches terminées · 52,3 / 52,3 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 28 / 29 tâches terminées · 52,3 / 57,3 points (part réelle, tâches partagées divisées)  
 **Innovation :** 2 tâche(s) terminée(s) · 7,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -173,7 +178,9 @@ _Rien : toutes ses tâches sont terminées._
 
 ### Reste à faire
 
-_Rien : toutes ses tâches sont terminées._
+| ID | Tâche | Priorité | Statut | Avec |
+|---|---|---|---|---|
+| US-083 | Tests de contrat entre services (REST, SOAP, gRPC) | Should have | 🔵 À faire | — |
 
 <a id="yessine"></a>
 
@@ -222,4 +229,7 @@ _Rien : toutes ses tâches sont terminées._
 
 ### Reste à faire
 
-_Rien : toutes ses tâches sont terminées._
+| ID | Tâche | Priorité | Statut | Avec |
+|---|---|---|---|---|
+| US-079 | Étiquette QR code pour chaque équipement | Should have | 🔵 À faire | — |
+| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | Could have | 🔵 À faire | Mohamed |
