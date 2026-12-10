@@ -7,11 +7,10 @@
 
 | Indicateur | Valeur |
 |---|---:|
-| Tâches terminées | 76 / 80 (95 %) |
-| Points terminés | 301 / 323 (93 %) |
+| Tâches terminées | 79 / 80 (99 %) |
+| Points terminés | 315 / 323 (98 %) |
 | 🔵 À faire | 1 |
-| 🟡 En cours | 3 |
-| 🟢 Terminée | 76 |
+| 🟢 Terminée | 79 |
 
 ## Ce que chacun a fait
 
@@ -30,11 +29,11 @@ Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la 
 
 | Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 27 / 30 | 66,3 | 69,8 | 95 % | 34 % | US-033, US-034, US-035 |
-| **Omar Ezzeddine** | API Gateway | 19 / 22 | 33 | 36,5 | 90 % | 17 % | US-033, US-034, US-035 |
-| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 25 / 28 | 48,8 | 52,3 | 93 % | 25 % | US-033, US-034, US-035 |
-| **Yessine Koubaa** | Asset Service (REST) | 22 / 25 | 46,8 | 50,3 | 93 % | 24 % | US-033, US-034, US-035 |
-| **Équipe** | | 57 / 60 | 195 | 209 | 93 % | 100 % | |
+| **Mohamed Triki** | Maintenance Service (gRPC) | 30 / 30 | 69,8 | 69,8 | 100 % | 33 % | — |
+| **Omar Ezzeddine** | API Gateway | 22 / 22 | 36,5 | 36,5 | 100 % | 17 % | — |
+| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 28 / 28 | 52,3 | 52,3 | 100 % | 25 % | — |
+| **Yessine Koubaa** | Asset Service (REST) | 25 / 25 | 50,3 | 50,3 | 100 % | 24 % | — |
+| **Équipe** | | 60 / 60 | 209 | 209 | 100 % | 100 % | |
 
 ## Innovation par membre (en plus du travail minimum)
 
@@ -58,12 +57,8 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | Sprint 2 – SOAP, gRPC & appels | 2026-11-23 → 2026-11-29 | 10 / 10 | 40 / 40 (100 %) |
 | Sprint 3 – Intégration & qualité | 2026-11-30 → 2026-12-06 | 15 / 15 | 48 / 48 (100 %) |
 | Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 17 / 17 | 64 / 64 (100 %) |
-| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 22 / 26 | 112 / 134 (84 %) |
+| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 25 / 26 | 126 / 134 (94 %) |
 
 ## Obligatoire restant (Must have)
 
-| ID | Tâche | Responsable(s) | Statut |
-|---|---|---|---|
-| US-033 | Compléter le README | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours |
-| US-034 | Rédiger le rapport final (8 à 12 pages) | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours |
-| US-035 | Préparer la démonstration et la soutenance | Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa | 🟡 En cours |
+_Tout le travail obligatoire est terminé._
