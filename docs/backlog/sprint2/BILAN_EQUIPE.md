@@ -29,9 +29,9 @@ Le travail exigé par le sujet : son service, la Gateway, les tests, Docker, la 
 
 | Membre | Rôle | Tâches terminées | Points faits | Points attribués | Avancement | Part de l'équipe | Reste à faire |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Mohamed Triki** | Maintenance Service (gRPC) | 30 / 31 | 69,8 | 73,8 | 95 % | 33 % | US-081 |
-| **Omar Ezzeddine** | API Gateway | 22 / 24 | 36,5 | 43,5 | 84 % | 17 % | US-081, US-082 |
-| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 28 / 29 | 52,3 | 57,3 | 91 % | 25 % | US-083 |
+| **Mohamed Triki** | Maintenance Service (gRPC) | 30 / 33 | 69,8 | 85,8 | 81 % | 33 % | US-081, US-082, US-083 |
+| **Omar Ezzeddine** | API Gateway | 22 / 22 | 36,5 | 36,5 | 100 % | 17 % | — |
+| **Ibrahim Ben Abdallah** | Warranty Service (SOAP) | 28 / 28 | 52,3 | 52,3 | 100 % | 25 % | — |
 | **Yessine Koubaa** | Asset Service (REST) | 25 / 25 | 50,3 | 50,3 | 100 % | 24 % | — |
 | **Équipe** | | 60 / 63 | 209 | 225 | 93 % | 100 % | |
 
@@ -41,10 +41,10 @@ Tâches libres de l'épic EP-11 : chacun choisit de les prendre, elles s'ajouten
 
 | Membre | Tâches terminées | Points faits | Tâches |
 |---|---:|---:|---|
-| **Mohamed Triki** | 17 / 19 | 95,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077 |
+| **Mohamed Triki** | 17 / 20 | 95,5 | US-039, US-040, US-042, US-043, US-064, US-065, US-066, US-067, US-068, US-069, US-070, US-071, US-072, US-073, US-075, US-076, US-077 |
 | **Omar Ezzeddine** | 0 / 0 | 0 | — |
 | **Ibrahim Ben Abdallah** | 2 / 2 | 7,5 | US-041, US-068 |
-| **Yessine Koubaa** | 1 / 3 | 3 | US-074 |
+| **Yessine Koubaa** | 1 / 1 | 3 | US-074 |
 
 _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas un temps passé ni une note._
 
@@ -56,9 +56,9 @@ _Les points sont l'estimation de l'effort de chaque tâche (backlog.json), pas u
 | Sprint 1 – Architecture & REST | 2026-11-15 → 2026-11-22 | 10 / 10 | 33 / 33 (100 %) |
 | Sprint 2 – SOAP, gRPC & appels | 2026-11-23 → 2026-11-29 | 10 / 10 | 40 / 40 (100 %) |
 | Sprint 3 – Intégration & qualité | 2026-11-30 → 2026-12-06 | 15 / 15 | 48 / 48 (100 %) |
-| Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-13 | 17 / 17 | 64 / 64 (100 %) |
-| Sprint 5 – Finalisation | 2026-12-14 → 2026-12-30 | 25 / 25 | 126 / 126 (100 %) |
-| Sprint 6 – Évolutions | 2026-12-31 → 2027-01-13 | 0 / 6 | 0 / 35 (0 %) |
+| Sprint 4 – Docker & résilience | 2026-12-07 → 2026-12-08 | 17 / 17 | 64 / 64 (100 %) |
+| Sprint 5 – Finalisation | 2026-12-09 → 2026-12-10 | 25 / 25 | 126 / 126 (100 %) |
+| Sprint 6 – Évolutions | 2026-12-10 → 2027-12-30 | 0 / 6 | 0 / 35 (0 %) |
 
 ## Obligatoire restant (Must have)
 

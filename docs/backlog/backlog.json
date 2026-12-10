@@ -74,23 +74,23 @@
       "id": "S4",
       "title": "Sprint 4 – Docker & résilience",
       "start": "2026-12-07",
-      "end": "2026-12-13",
+      "end": "2026-12-08",
       "goal": "Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience.",
       "review": "### Revue de sprint\n- **Objectif atteint (17/17, 64/64 points).** Un Dockerfile multi-stage par service et un Docker Compose complet (7 services, 6 bases PostgreSQL, RabbitMQ, Keycloak, Prometheus, Grafana, Jaeger, MailHog) démarré en une commande ; configuration externalisée, Actuator et healthchecks ; migration H2 → PostgreSQL (BUG-001 corrigé) ; Resilience4j côté Asset Service et circuit breaker avec repli 503 côté Gateway ; identifiant de corrélation dans les logs ; CI GitHub Actions avec Newman ; supervision Prometheus et Grafana.\n- **Images et Compose (US-044, US-049) :** JRE 17 Alpine et jar Spring Boot en couches, images 21 % plus légères (3 669 Mo → 2 909 Mo pour les 7 services) ; limites CPU / mémoire sur chaque conteneur, bases non exposées hors du fichier `docker-compose.dev.yml` ; stack complète `healthy` avec ces limites et collection Newman rejouée dessus.\n- **Livraison :** commit « Sprint 4 — Docker & résilience » sur `main`.\n\n### Rétrospective\n- **Ce qui a bien marché :** la stack Docker complète a servi de banc d’essai à chaque fonctionnalité (pannes simulées, captures du rapport) ; la plupart des éléments du sprint ont été livrés en avance pendant le Sprint 3.\n- **À améliorer :** US-044 et US-049 sont restées longtemps à faire et ont été reprises en fin de sprint ; l’environnement Docker local (WSL, Docker Desktop ancien) a bloqué les vérifications.\n- **Actions :** garder Docker Desktop à jour sur les postes de démonstration ; tester le lancement sur une machine neuve (US-051) avant la soutenance ; finir rapport, README et démonstration (Sprint 5)."
     },
     {
       "id": "S5",
       "title": "Sprint 5 – Finalisation",
-      "start": "2026-12-14",
-      "end": "2026-12-30",
+      "start": "2026-12-09",
+      "end": "2026-12-10",
       "goal": "Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration.",
       "review": "### Revue de sprint\n- **Objectif atteint (25/25 éléments, 126/126 points).** Rapport final avec page de garde et captures réelles par cas (temps réel, audit, GraphQL), annexes, guide de soutenance et scénario de démonstration en PDF ; README aligné sur le rapport ; schéma d’architecture final et version simplifiée ; lancement validé sur une machine sans cache (US-051).\n- **Fonctionnalités livrées :** sécurité Keycloak (3 rôles, comptes de test admin / agent / employe), portail employé limité à ses pages, notifications temps réel, messagerie, escalade, alertes de garantie et emails (relais Gmail facultatif depuis MailHog), outbox, traçage Jaeger, audit infalsifiable (Event Sourcing) et reporting GraphQL (CQRS).\n- **Correctifs de fin de sprint :** GraphiQL (PR #161), portail employé (PR #162), délais de démarrage des healthchecks (PR #163).\n- **Reporté :** US-078 (license-service, facultative) passe au Sprint 6, avec les perspectives du rapport final.\n\n### Rétrospective\n- **Ce qui a bien marché :** la démonstration a été répétée sur la vraie stack Docker ; chaque capture du rapport vient de l’application lancée ; les pannes provoquées ont fait apparaître de vrais bugs, corrigés et testés.\n- **À améliorer :** beaucoup de documentation produite en fin de sprint ; rapport et README ont dû être réalignés plusieurs fois.\n- **Actions :** écrire la documentation dans la PR qui livre la fonctionnalité ; garder un seul texte source (le rapport) dont le README reprend les tableaux."
     },
     {
       "id": "S6",
       "title": "Sprint 6 – Évolutions",
-      "start": "2026-12-31",
-      "end": "2027-01-13",
+      "start": "2026-12-10",
+      "end": "2027-12-30",
       "goal": "Réaliser les perspectives du rapport final : QR code et application mobile, déploiement Kubernetes, alertes Prometheus, tests de contrat entre services, et le license-service reporté du Sprint 5."
     }
   ],
@@ -2995,7 +2995,7 @@
       "sprint": "S6",
       "component": "asset",
       "assignees": [
-        "yessine"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -3020,8 +3020,7 @@
       "sprint": "S6",
       "component": "infra",
       "assignees": [
-        "mohamed",
-        "yessine"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -3049,8 +3048,7 @@
       "sprint": "S6",
       "component": "infra",
       "assignees": [
-        "mohamed",
-        "omar"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -3076,7 +3074,7 @@
       "sprint": "S6",
       "component": "infra",
       "assignees": [
-        "omar"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],
@@ -3101,7 +3099,7 @@
       "sprint": "S6",
       "component": "infra",
       "assignees": [
-        "ibrahim"
+        "mohamed"
       ],
       "status": "todo",
       "refs": [],

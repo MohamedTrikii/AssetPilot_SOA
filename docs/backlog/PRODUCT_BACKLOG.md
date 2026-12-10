@@ -12,10 +12,10 @@
 
 | Membre | GitHub | Rôle | Éléments | Points | Terminés | Fait (part) | Reste à faire (part) | Total (part) |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 50 | 237 | 47 | 165,3 | 16,0 | **181,3** |
-| Omar Ezzeddine | @oyr1234 | API Gateway | 24 | 83 | 22 | 36,5 | 7,0 | **43,5** |
-| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 31 | 107 | 30 | 59,8 | 5,0 | **64,8** |
-| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 28 | 106 | 26 | 53,3 | 7,0 | **60,3** |
+| Mohamed Triki | @MohamedTrikii | Maintenance Service (gRPC) | 53 | 248 | 47 | 165,3 | 35,0 | **200,3** |
+| Omar Ezzeddine | @oyr1234 | API Gateway | 22 | 72 | 22 | 36,5 | 0,0 | **36,5** |
+| Ibrahim Ben Abdallah | @Ibrahim5501 | Warranty Service (SOAP) | 30 | 102 | 30 | 59,8 | 0,0 | **59,8** |
+| Yessine Koubaa | @yesinekoubaa | Asset Service (REST) | 26 | 95 | 26 | 53,3 | 0,0 | **53,3** |
 
 _Un élément affecté à plusieurs membres est une tâche collective ; le premier nommé est le responsable principal._  
 _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et « Reste à faire » donnent la part réelle de chacun (tâche partagée divisée entre ses membres)._
@@ -30,9 +30,9 @@ _Éléments et Points comptent chaque tâche partagée en entier. « Fait » et 
 | **Sprint 1 – Architecture & REST** | 2026-11-15 → 2026-11-22 | Architecture et configuration initiales ; Asset Service REST avec OpenAPI ; contrats XSD et .proto ; Gateway initialisée. | 10 | 33 |
 | **Sprint 2 – SOAP, gRPC & appels** | 2026-11-23 → 2026-11-29 | Opérations SOAP et SOAP Fault ; RPC gRPC unaire et streaming ; appels interservices réels. | 10 | 40 |
 | **Sprint 3 – Intégration & qualité** | 2026-11-30 → 2026-12-06 | Routes Gateway finalisées, intégration des composants, tests unitaires et d'intégration. | 15 | 48 |
-| **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-13 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
-| **Sprint 5 – Finalisation** | 2026-12-14 → 2026-12-30 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 25 | 126 |
-| **Sprint 6 – Évolutions** | 2026-12-31 → 2027-01-13 | Réaliser les perspectives du rapport final : QR code et application mobile, déploiement Kubernetes, alertes Prometheus, tests de contrat entre services, et le license-service reporté du Sprint 5. | 6 | 35 |
+| **Sprint 4 – Docker & résilience** | 2026-12-07 → 2026-12-08 | Dockerfiles multi-stage, Docker Compose, configuration externalisée, healthchecks, Actuator et résilience. | 17 | 64 |
+| **Sprint 5 – Finalisation** | 2026-12-09 → 2026-12-10 | Tests finaux, documentation, rapport de 8 à 12 pages, collection de tests et démonstration. | 25 | 126 |
+| **Sprint 6 – Évolutions** | 2026-12-10 → 2027-12-30 | Réaliser les perspectives du rapport final : QR code et application mobile, déploiement Kubernetes, alertes Prometheus, tests de contrat entre services, et le license-service reporté du Sprint 5. | 6 | 35 |
 
 ## Couverture de la grille d’évaluation
 
@@ -158,7 +158,7 @@ Composant : Infra / Docker / CI · 7 éléments · 26 pts
 | US-038 | Tester les routes de la Gateway | Tâche technique | Must have | 3 | S3 | Omar Ezzeddine, Mohamed Triki | 🟢 Terminée | B13 |
 | US-050 | Exécuter automatiquement la collection Postman (Newman) | User story | Should have | 3 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-061 | Tester la couche web de l'Asset Service (@WebMvcTest) | User story | Should have | 3 | S3 | Yessine Koubaa | 🟢 Terminée |  |
-| US-083 | Tests de contrat entre services (REST, SOAP, gRPC) | User story | Should have | 5 | S6 | Ibrahim Ben Abdallah | 🔵 À faire |  |
+| US-083 | Tests de contrat entre services (REST, SOAP, gRPC) | User story | Should have | 5 | S6 | Mohamed Triki | 🔵 À faire |  |
 
 ### EP-09 — Conteneurisation et résilience
 
@@ -178,8 +178,8 @@ Composant : Infra / Docker / CI · 13 éléments · 51 pts
 | US-045 | Script de démonstration de la panne du Warranty Service | User story | Must have | 1 | S4 | Ibrahim Ben Abdallah | 🟢 Terminée |  |
 | US-049 | Durcir le docker-compose.yml | User story | Should have | 3 | S4 | Omar Ezzeddine | 🟢 Terminée |  |
 | US-062 | Supervision des services avec Prometheus et Grafana | User story | Should have | 7 | S4 | Mohamed Triki | 🟢 Terminée |  |
-| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | User story | Could have | 8 | S6 | Mohamed Triki, Omar Ezzeddine | 🔵 À faire |  |
-| US-082 | Alertes Prometheus : prévenir l'équipe avant les utilisateurs | User story | Should have | 3 | S6 | Omar Ezzeddine | 🔵 À faire |  |
+| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | User story | Could have | 8 | S6 | Mohamed Triki | 🔵 À faire |  |
+| US-082 | Alertes Prometheus : prévenir l'équipe avant les utilisateurs | User story | Should have | 3 | S6 | Mohamed Triki | 🔵 À faire |  |
 
 ### EP-10 — Documentation et livraison
 
@@ -222,14 +222,14 @@ Composant : Infra / Docker / CI · 22 éléments · 125 pts
 | US-076 | Nouveau microservice audit-service : journal d'audit infalsifiable (Event Sourcing) | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-077 | Nouveau microservice reporting-service : tableau de bord GraphQL alimenté par CQRS | User story | Could have | 8 | S5 | Mohamed Triki | 🟢 Terminée |  |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | User story | Could have | 8 | S6 | Mohamed Triki | 🔵 À faire |  |
-| US-079 | Étiquette QR code pour chaque équipement | User story | Should have | 3 | S6 | Yessine Koubaa | 🔵 À faire |  |
-| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | User story | Could have | 8 | S6 | Mohamed Triki, Yessine Koubaa | 🔵 À faire |  |
+| US-079 | Étiquette QR code pour chaque équipement | User story | Should have | 3 | S6 | Mohamed Triki | 🔵 À faire |  |
+| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | User story | Could have | 8 | S6 | Mohamed Triki | 🔵 À faire |  |
 
 ## Tâches de chaque membre
 
 ### Mohamed Triki — Maintenance Service (gRPC)
 
-50 éléments (28 individuels, 22 partagés) · 237 pts · 47 terminés
+53 éléments (33 individuels, 20 partagés) · 248 pts · 47 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -281,12 +281,15 @@ Composant : Infra / Docker / CI · 22 éléments · 125 pts
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | Ibrahim Ben Abdallah | 🟢 Terminée |
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Innovation et créativité (en plus du travail minimum) | S6 | 8 | — | 🔵 À faire |
-| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | Innovation et créativité (en plus du travail minimum) | S6 | 8 | Yessine Koubaa | 🔵 À faire |
-| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | Conteneurisation et résilience | S6 | 8 | Omar Ezzeddine | 🔵 À faire |
+| US-079 | Étiquette QR code pour chaque équipement | Innovation et créativité (en plus du travail minimum) | S6 | 3 | — | 🔵 À faire |
+| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | Innovation et créativité (en plus du travail minimum) | S6 | 8 | — | 🔵 À faire |
+| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | Conteneurisation et résilience | S6 | 8 | — | 🔵 À faire |
+| US-082 | Alertes Prometheus : prévenir l'équipe avant les utilisateurs | Conteneurisation et résilience | S6 | 3 | — | 🔵 À faire |
+| US-083 | Tests de contrat entre services (REST, SOAP, gRPC) | Qualité et tests | S6 | 5 | — | 🔵 À faire |
 
 ### Omar Ezzeddine — API Gateway
 
-24 éléments (8 individuels, 16 partagés) · 83 pts · 22 terminés
+22 éléments (7 individuels, 15 partagés) · 72 pts · 22 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -312,12 +315,10 @@ Composant : Infra / Docker / CI · 22 éléments · 125 pts
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
-| US-082 | Alertes Prometheus : prévenir l'équipe avant les utilisateurs | Conteneurisation et résilience | S6 | 3 | — | 🔵 À faire |
-| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | Conteneurisation et résilience | S6 | 8 | Mohamed Triki | 🔵 À faire |
 
 ### Ibrahim Ben Abdallah — Warranty Service (SOAP)
 
-31 éléments (14 individuels, 17 partagés) · 107 pts · 30 terminés
+30 éléments (13 individuels, 17 partagés) · 102 pts · 30 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -351,11 +352,10 @@ Composant : Infra / Docker / CI · 22 éléments · 125 pts
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 | US-068 | Notifications en temps réel dans le frontend | Innovation et créativité (en plus du travail minimum) | S5 | 5 | Mohamed Triki | 🟢 Terminée |
-| US-083 | Tests de contrat entre services (REST, SOAP, gRPC) | Qualité et tests | S6 | 5 | — | 🔵 À faire |
 
 ### Yessine Koubaa — Asset Service (REST)
 
-28 éléments (11 individuels, 17 partagés) · 106 pts · 26 terminés
+26 éléments (10 individuels, 16 partagés) · 95 pts · 26 terminés
 
 | ID | Tâche | Partie | Sprint | Pts | Avec | Statut |
 |---|---|---|---|---:|---|---|
@@ -385,8 +385,6 @@ Composant : Infra / Docker / CI · 22 éléments · 125 pts
 | US-033 | Compléter le README | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
 | US-034 | Rédiger le rapport final (8 à 12 pages) | Documentation et livraison | S5 | 8 | toute l’équipe | 🟢 Terminée |
 | US-035 | Préparer la démonstration et la soutenance | Documentation et livraison | S5 | 3 | toute l’équipe | 🟢 Terminée |
-| US-079 | Étiquette QR code pour chaque équipement | Innovation et créativité (en plus du travail minimum) | S6 | 3 | — | 🔵 À faire |
-| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | Innovation et créativité (en plus du travail minimum) | S6 | 8 | Mohamed Triki | 🔵 À faire |
 
 ## Détail des éléments
 
@@ -1761,7 +1759,7 @@ _En tant que service IT, je veux gérer les licences logicielles (produits, siè
 
 _En tant qu'agent IT, je veux imprimer une étiquette QR code pour chaque équipement afin qu'on puisse ouvrir sa fiche en le scannant._
 
-**Épic :** EP-11 · **Sprint :** S6 · **Points :** 3 · **Responsable(s) :** Yessine Koubaa · **Grille :** BONUS
+**Épic :** EP-11 · **Sprint :** S6 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
 
 **Critères d’acceptation**
 
@@ -1775,7 +1773,7 @@ _En tant qu'agent IT, je veux imprimer une étiquette QR code pour chaque équip
 
 _En tant qu'employé ou technicien, je veux scanner le QR code d'un équipement avec mon téléphone afin de déclarer une panne ou ouvrir sa fiche sans rien taper._
 
-**Épic :** EP-11 · **Sprint :** S6 · **Points :** 8 · **Responsable(s) :** Mohamed Triki, Yessine Koubaa · **Grille :** BONUS
+**Épic :** EP-11 · **Sprint :** S6 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
 
 **Critères d’acceptation**
 
@@ -1792,7 +1790,7 @@ _En tant qu'employé ou technicien, je veux scanner le QR code d'un équipement 
 
 _En tant qu'équipe d'exploitation, je veux déployer AssetPilot sur Kubernetes afin de lancer plusieurs instances de chaque service et de redémarrer automatiquement celles qui tombent._
 
-**Épic :** EP-09 · **Sprint :** S6 · **Points :** 8 · **Responsable(s) :** Mohamed Triki, Omar Ezzeddine · **Grille :** BONUS
+**Épic :** EP-09 · **Sprint :** S6 · **Points :** 8 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
 
 **Critères d’acceptation**
 
@@ -1807,7 +1805,7 @@ _En tant qu'équipe d'exploitation, je veux déployer AssetPilot sur Kubernetes 
 
 _En tant qu'équipe IT, je veux être alertée automatiquement quand un service tombe ou se dégrade afin d'intervenir avant que les utilisateurs ne s'en rendent compte._
 
-**Épic :** EP-09 · **Sprint :** S6 · **Points :** 3 · **Responsable(s) :** Omar Ezzeddine · **Grille :** BONUS
+**Épic :** EP-09 · **Sprint :** S6 · **Points :** 3 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
 
 **Critères d’acceptation**
 
@@ -1821,7 +1819,7 @@ _En tant qu'équipe IT, je veux être alertée automatiquement quand un service 
 
 _En tant que développeur, je veux des tests de contrat entre services afin qu'une modification d'un contrat qui casse un consommateur soit détectée en CI._
 
-**Épic :** EP-08 · **Sprint :** S6 · **Points :** 5 · **Responsable(s) :** Ibrahim Ben Abdallah · **Grille :** BONUS
+**Épic :** EP-08 · **Sprint :** S6 · **Points :** 5 · **Responsable(s) :** Mohamed Triki · **Grille :** BONUS
 
 **Critères d’acceptation**
 
