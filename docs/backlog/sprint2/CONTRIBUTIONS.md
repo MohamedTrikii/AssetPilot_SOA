@@ -16,7 +16,7 @@
 
 **Rôle :** Maintenance Service (gRPC) · GitHub @MohamedTrikii  
 **En bref :** Maintenance gRPC (unaire, streaming, statuts, deadlines) · Resilience4j · PostgreSQL et Flyway · Prometheus et Grafana · RabbitMQ et Notification Service · Keycloak · front-end React · CI GitHub Actions · traçage Jaeger · outbox · messagerie  
-**Travail minimum :** 30 / 30 tâches terminées · 69,8 / 69,8 points (part réelle, tâches partagées divisées)  
+**Travail minimum :** 30 / 33 tâches terminées · 69,8 / 85,8 points (part réelle, tâches partagées divisées)  
 **Innovation :** 17 tâche(s) terminée(s) · 95,5 points, en plus du travail minimum
 
 ### Terminé — son service et le travail obligatoire
@@ -81,6 +81,11 @@
 | ID | Tâche | Priorité | Statut | Avec |
 |---|---|---|---|---|
 | US-078 | Nouveau microservice license-service : gestion des licences logicielles (REST HATEOAS, gRPC, SOAP) | Could have | 🔵 À faire | — |
+| US-079 | Étiquette QR code pour chaque équipement | Should have | 🔵 À faire | — |
+| US-080 | Application mobile : scanner un équipement pour ouvrir sa fiche ou déclarer une panne | Could have | 🔵 À faire | — |
+| US-081 | Déploiement Kubernetes : plusieurs instances et sondes de santé | Could have | 🔵 À faire | — |
+| US-082 | Alertes Prometheus : prévenir l'équipe avant les utilisateurs | Should have | 🔵 À faire | — |
+| US-083 | Tests de contrat entre services (REST, SOAP, gRPC) | Should have | 🔵 À faire | — |
 
 <a id="omar"></a>
 

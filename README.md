@@ -39,7 +39,7 @@ Un employé déclare une panne en un clic : le service IT la reçoit en direct, 
 | 📈 **Observable** | Prometheus, Grafana et traces distribuées Jaeger ; journal d'audit infalsifiable (chaîne SHA-256) |
 | 🚀 **Une commande** | `docker compose up -d --build` démarre toute la plateforme ; CI GitHub Actions sur chaque Pull Request |
 
-**Contexte :** mini-projet *Architecture SOA et Services Web*, IIT, classe 3 GLID G1 (2026/2027), encadré par Dr. Ing. Ghada Feki. Réalisé en Scrum par quatre étudiants, en six sprints (S0 à S5), tous clôturés.
+**Contexte :** mini-projet *Architecture SOA et Services Web*, IIT, classe 3 GLID G1 (2026/2027), encadré par Dr. Ing. Ghada Feki. Réalisé en Scrum par quatre étudiants, en sprints : la version livrée couvre S0 à S5 (tous clôturés) ; le [Sprint 6](docs/backlog/sprints/S6.md) réalise les perspectives du rapport.
 
 ## Vue d'ensemble
 
@@ -722,7 +722,7 @@ Les vrais problèmes sont apparus en provoquant de vraies pannes. Chacun a été
 | Le navigateur ne parle pas gRPC, mais le suivi devait être en direct | Relais du streaming gRPC en SSE |
 | Savoir quel service est tombé et où une requête bloque | Prometheus, Grafana, Jaeger |
 
-**Perspectives :** une application mobile sur la même Gateway, avec un QR code sur chaque équipement pour ouvrir sa fiche ou déclarer une panne ; Kubernetes (plusieurs instances, sondes de santé) ; alertes Prometheus et tests de contrat entre services.
+**Perspectives :** une application mobile sur la même Gateway, avec un QR code sur chaque équipement pour ouvrir sa fiche ou déclarer une panne ; Kubernetes (plusieurs instances, sondes de santé) ; alertes Prometheus et tests de contrat entre services. Elles sont planifiées au [Sprint 6 – Évolutions](docs/backlog/sprints/S6.md) (US-078 à US-083), avec le license-service.
 
 ## Branches et suivi
 
