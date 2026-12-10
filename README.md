@@ -19,7 +19,7 @@ Un employé déclare une panne en un clic : le service IT la reçoit en direct, 
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-événements-FF6600?logo=rabbitmq&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-OIDC%20%2F%20JWT-4D4D4D?logo=keycloak)
 
-[Rapport final (PDF)](docs/rapport/RAPPORT.pdf) · [Scénario de démonstration](docs/soutenance/SCENARIO_DEMO.md) · [Lancer en une commande](#lancement) · [Captures](#en-images)
+[Rapport final (PDF)](docs/rapport/RAPPORT.pdf) · [Lancer en une commande](#lancement) · [Captures](#en-images)
 
 <img src="docs/rapport/captures/rt-messagerie.png" alt="Intervention suivie en temps réel, avec la discussion entre l'employé et le service IT" width="900">
 
@@ -739,7 +739,6 @@ Les vrais problèmes sont apparus en provoquant de vraies pannes. Chacun a été
 | [Annexes du rapport](docs/rapport/ANNEXES.pdf) · [source](docs/rapport/ANNEXES.md) | Cas de démonstration complets avec captures, traçabilité Git par membre, tailles des images |
 | [Schéma d'architecture](docs/architecture/architecture.png) · [version simplifiée](docs/architecture/architecture-simple.png) · [source Mermaid](docs/architecture/architecture.mmd) | Services, bases, Gateway, protocoles, sens des appels et événements |
 | [Guide de soutenance](docs/soutenance/SOUTENANCE.md) · [PDF](docs/soutenance/SOUTENANCE.pdf) | Liste de vérification, déroulé et commandes, plan B, questions types |
-| [Scénario de la démonstration](docs/soutenance/SCENARIO_DEMO.md) · [PDF](docs/soutenance/SCENARIO_DEMO.pdf) | Démo en 5 minutes, version complète et version technique, pas à pas |
 | [Démonstration en captures](docs/soutenance/CAPTURES.md) · [PDF](docs/soutenance/CAPTURES.pdf) | Chaque service et chaque outil en captures réelles (plan B) |
 | [Dépannage](#dépannage) | Ports occupés, mémoire Docker, volumes à réinitialiser, 401, 504 |
 | [Architecture et configuration](docs/architecture-configuration.md) | Détail des services, ports, variables d'environnement, persistance |
