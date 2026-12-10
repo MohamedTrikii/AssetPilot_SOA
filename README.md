@@ -1,15 +1,123 @@
+<div align="center">
+
 # AssetPilot
 
+**Gestion du parc informatique d'une entreprise, en architecture orientée services.**
+Un employé déclare une panne en un clic : le service IT la reçoit en direct, la planifie et la suit jusqu'à la réparation.
+
 [![CI](https://github.com/MohamedTrikii/AssetPilot_SOA/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/MohamedTrikii/AssetPilot_SOA/actions/workflows/ci.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
+![Java 17](https://img.shields.io/badge/Java-17-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-Plateforme de gestion du parc informatique — Mini-projet Architecture SOA et Services Web.
+![REST](https://img.shields.io/badge/REST-OpenAPI-85EA2D?logo=swagger&logoColor=black)
+![SOAP](https://img.shields.io/badge/SOAP-XSD%20%2F%20WSDL-555)
+![gRPC](https://img.shields.io/badge/gRPC-streaming-244c5a)
+![GraphQL](https://img.shields.io/badge/GraphQL-CQRS-E10098?logo=graphql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-événements-FF6600?logo=rabbitmq&logoColor=white)
+![Keycloak](https://img.shields.io/badge/Keycloak-OIDC%20%2F%20JWT-4D4D4D?logo=keycloak)
 
-**Encadrante :** Dr. Ing. Ghada Feki
-**Classe :** 3 GLID G1 — 2026/2027
+[Rapport final (PDF)](docs/rapport/RAPPORT.pdf) · [Scénario de démonstration](docs/soutenance/SCENARIO_DEMO.md) · [Lancer en une commande](#lancement) · [Captures](#en-images)
 
-**Statut :** projet terminé — sprints S0 à S5 clôturés, soutenance le 10 décembre 2026.
+<img src="docs/rapport/captures/rt-messagerie.png" alt="Intervention suivie en temps réel, avec la discussion entre l'employé et le service IT" width="900">
 
-**À lire d'abord :** [rapport final (PDF)](docs/rapport/RAPPORT.pdf) · [scénario de la démonstration](docs/soutenance/SCENARIO_DEMO.md) · [lancement en une commande](#lancement)
+*Une intervention suivie en direct (streaming gRPC relayé en SSE) et la discussion avec le service IT.*
+
+</div>
+
+## En bref
+
+| | |
+|---|---|
+| 🧩 **7 microservices** | Gateway, Asset, Warranty, Maintenance, Notification, Audit, Reporting : chacun dans son conteneur, avec **sa propre base PostgreSQL** |
+| 🔌 **5 styles d'échange** | REST, SOAP, gRPC (avec streaming), GraphQL et événements RabbitMQ, chacun là où il a du sens |
+| 🛡️ **Résistant aux pannes** | Circuit breaker, retry, timeout, outbox transactionnelle : un service qui tombe ne bloque pas les autres |
+| ⚡ **Temps réel** | Suivi d'intervention, notifications et messagerie poussés au navigateur sans recharger la page |
+| 🔐 **Sécurisé** | Keycloak (OIDC, JWT), trois rôles vérifiés par la Gateway à chaque requête |
+| 📈 **Observable** | Prometheus, Grafana et traces distribuées Jaeger ; journal d'audit infalsifiable (chaîne SHA-256) |
+| 🚀 **Une commande** | `docker compose up -d --build` démarre toute la plateforme ; CI GitHub Actions sur chaque Pull Request |
+
+**Contexte :** mini-projet *Architecture SOA et Services Web*, IIT, classe 3 GLID G1 (2026/2027), encadré par Dr. Ing. Ghada Feki. Réalisé en Scrum par quatre étudiants, en six sprints (S0 à S5), tous clôturés.
+
+## Vue d'ensemble
+
+```mermaid
+flowchart LR
+    classDef client fill:#eef2ff,stroke:#4f46e5,color:#1e1b4b
+    classDef edge fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef svc fill:#ecfdf5,stroke:#059669,color:#022c22
+    classDef infra fill:#fdf2f8,stroke:#db2777,color:#500724
+
+    FE["🖥️ Navigateur<br/>React"]:::client
+    KC["🔐 Keycloak<br/>connexion"]:::edge
+    GW["🚪 API Gateway<br/>porte d'entrée unique"]:::edge
+
+    AS["📦 Asset<br/>équipements"]:::svc
+    WS["🛡️ Warranty<br/>garanties"]:::svc
+    MS["🔧 Maintenance<br/>pannes"]:::svc
+    NS["🔔 Notification<br/>alertes"]:::svc
+    RS["📊 Reporting<br/>tableau de bord"]:::svc
+    AU["📜 Audit<br/>journal"]:::svc
+
+    MQ{{"🐇 RabbitMQ<br/>événements"}}:::infra
+
+    FE --> GW
+    FE -.-> KC
+    GW -- REST --> AS
+    GW -- GraphQL --> RS
+    AS -- SOAP --> WS
+    AS -- gRPC --> MS
+    AS -- gRPC --> NS
+    RS -- gRPC --> AU
+    AS -. événement .-> MQ
+    MS -. événement .-> MQ
+    MQ -.-> NS
+    MQ -.-> AU
+    MQ -.-> RS
+```
+
+*Flèches pleines : appels directs ; pointillés : événements. Schéma détaillé (ports, bases, observabilité) : [Architecture](#architecture).*
+
+### Une panne, de bout en bout
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor E as Employée
+    participant GW as Gateway
+    participant AS as Asset (REST)
+    participant WS as Warranty (SOAP)
+    participant MS as Maintenance (gRPC)
+    participant MQ as RabbitMQ
+    participant NS as Notification
+    actor IT as Service IT
+
+    E->>GW: POST /equipments/{id}/maintenance-requests (JWT)
+    GW->>AS: requête authentifiée
+    AS->>WS: CheckWarranty
+    WS-->>AS: couverte (ou repli « inconnue » si Warranty est en panne)
+    AS->>MS: CreateMaintenanceRequest
+    MS-->>AS: demande créée
+    AS-->>E: 201 Created
+    MS--)MQ: maintenance.request.created (outbox)
+    MQ--)NS: événement
+    NS--)IT: 🔔 notification en direct (gRPC → SSE) et email
+    IT->>MS: planifier, démarrer, terminer
+    MS--)E: statut en direct (streaming gRPC → SSE)
+```
+
+## En images
+
+| | |
+|:---:|:---:|
+| <img src="docs/soutenance/captures/03-front-tableau-de-bord.png" alt="Tableau de bord" width="420"><br/>**Tableau de bord** du service IT | <img src="docs/soutenance/captures/09-front-declarer-panne.png" alt="Déclarer une panne" width="420"><br/>**Déclarer une panne** : REST → SOAP → gRPC |
+| <img src="docs/soutenance/captures/07-front-garantie-soap.png" alt="Garantie lue en SOAP" width="420"><br/>**Garantie** lue chez le fournisseur en SOAP | <img src="docs/soutenance/captures/18-portail-mes-equipements.png" alt="Portail employé" width="420"><br/>**Portail employé** : il ne voit que son matériel |
+| <img src="docs/rapport/captures/rt-notifications.png" alt="Notifications en temps réel" width="420"><br/>**Notifications** en temps réel | <img src="docs/soutenance/captures/32-graphiql-dashboard.png" alt="GraphQL" width="420"><br/>**Tableau de bord GraphQL** (CQRS) |
+| <img src="docs/soutenance/captures/37-grafana-tableau.png" alt="Grafana" width="420"><br/>**Supervision** Grafana : services et circuits | <img src="docs/soutenance/captures/39-jaeger-trace.png" alt="Jaeger" width="420"><br/>**Trace distribuée** Jaeger, de service en service |
+
+Toutes les captures viennent de l'application réelle lancée avec Docker. Plus de 40 captures, service par service : [démonstration en captures](docs/soutenance/CAPTURES.md).
 
 ## Le problème
 
@@ -638,3 +746,8 @@ Les vrais problèmes sont apparus en provoquant de vraies pannes. Chacun a été
 | [Contrats](docs/contracts) | OpenAPI, `.proto`, XSD et WSDL |
 | [Événements](docs/events/README.md) | Exchange RabbitMQ, clés de routage, outbox, DLQ, escalade |
 | [Backlog](docs/backlog/README.md) | Product Backlog, sprints, revues et rétrospectives |
+
+## Licence
+
+Distribué sous licence [MIT](LICENSE) — © 2026 Mohamed Triki, Omar Ezzeddine, Ibrahim Ben Abdallah, Yessine Koubaa.
+Les données de démonstration (sociétés, employés, équipements) sont fictives.
